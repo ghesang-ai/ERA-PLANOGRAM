@@ -34,10 +34,9 @@
   {
    "key": "s26-ultra-case",
    "name": "S26 Ultra Case",
-   "target": 2,
+   "target": 1,
    "types": [
-    "Type 1",
-    "Type 2"
+    "1 model"
    ],
    "selected": false
   },
@@ -99,17 +98,8 @@
    "selected": false
   },
   {
-   "key": "watch8-classic",
-   "name": "Watch8 Classic",
-   "target": 1,
-   "types": [
-    "1 model"
-   ],
-   "selected": false
-  },
-  {
-   "key": "watch9-40mm",
-   "name": "Watch9 40mm",
+   "key": "watch-ultra2",
+   "name": "Watch Ultra 2",
    "target": 1,
    "types": [
     "1 model"
@@ -119,6 +109,15 @@
   {
    "key": "watch9-44mm",
    "name": "Watch9 44mm",
+   "target": 1,
+   "types": [
+    "1 model"
+   ],
+   "selected": false
+  },
+  {
+   "key": "watch9-40mm",
+   "name": "Watch9 40mm",
    "target": 1,
    "types": [
     "1 model"
@@ -164,15 +163,6 @@
   {
    "key": "buds-core",
    "name": "Buds Core",
-   "target": 1,
-   "types": [
-    "1 model"
-   ],
-   "selected": false
-  },
-  {
-   "key": "fit3",
-   "name": "Fit3",
    "target": 1,
    "types": [
     "1 model"
