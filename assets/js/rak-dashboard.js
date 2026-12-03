@@ -16,7 +16,7 @@ function loadMonth(month) {
   rakApi({ month: month }).then(function(j) {
     _rk.json   = j;
     _rk.month  = j.month;
-    _rk.months = j.availableMonths && j.availableMonths.length ? j.availableMonths : [j.month];
+    _rk.months = j.availableMonths && j.availableMonths.length ? j.availableMonths.slice(0, 2) : [j.month];
     buildStores(j);
     rakTopbarTime();
     renderAll();

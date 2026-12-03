@@ -118,8 +118,8 @@ async function fetchData(params) {
     window._eraFilteredData = json.data.slice();
     populateAreaFilter(json.data);
 
-    // Update month filter dropdown
-    renderMonthFilter(json.availableMonths || [], json.activeMonth || '');
+    // Update month filter dropdown — hanya 2 periode terakhir, biar tidak kepenuhan
+    renderMonthFilter((json.availableMonths || []).slice(0, 2), json.activeMonth || '');
 
     renderHeroStats(json.data);
     renderSummaryCards(json.data);

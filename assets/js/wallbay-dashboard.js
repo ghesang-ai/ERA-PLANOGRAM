@@ -35,7 +35,7 @@ function loadMonth(month) {
   fetch(url.toString()).then(function(r) { return r.json(); }).then(function(j) {
     if (j.status !== 'success') throw new Error(j.message || 'API error');
     _wb.month  = j.activeMonth || month;
-    _wb.months = j.availableMonths && j.availableMonths.length ? j.availableMonths : [_wb.month];
+    _wb.months = j.availableMonths && j.availableMonths.length ? j.availableMonths.slice(0, 2) : [_wb.month];
     buildStores(j.data || []);
     rakTopbarTime();
     renderAll();

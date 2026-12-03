@@ -62,7 +62,7 @@ function loadMonth(month) {
   erfApi({ month: month }).then(function(j) {
     _ef.json   = j;
     _ef.month  = j.month;
-    _ef.months = j.availableMonths && j.availableMonths.length ? j.availableMonths : [j.month];
+    _ef.months = j.availableMonths && j.availableMonths.length ? j.availableMonths.slice(0, 2) : [j.month];
     buildStores(j);
     rakTopbarTime();
     renderAll();

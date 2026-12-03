@@ -58,7 +58,7 @@ function loadMonth(month) {
   wbApi({ month: month }).then(function(j) {
     _wb.json   = j;
     _wb.month  = j.month;
-    _wb.months = j.availableMonths && j.availableMonths.length ? j.availableMonths : [j.month];
+    _wb.months = j.availableMonths && j.availableMonths.length ? j.availableMonths.slice(0, 2) : [j.month];
     buildStores(j);
     rakTopbarTime();
     renderAll();
