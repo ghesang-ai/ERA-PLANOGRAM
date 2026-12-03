@@ -35,6 +35,7 @@ document.addEventListener('DOMContentLoaded', function() {
   window.addEventListener('beforeunload', function(ev) {
     if (!_rkSubmitted && rkPendingCount() > 0) { ev.preventDefault(); ev.returnValue = ''; }
   });
+  if (typeof flowAutoStart === 'function') flowAutoStart(verifyPlantCode, function() { return !!_rk.cfg; });
 });
 
 // ── Step 1: verifikasi Plant Code ──
@@ -364,6 +365,7 @@ async function submitRak() {
     document.getElementById('success-sub').textContent =
       _rk.store.name + ' · ' + j2.fotoCount + ' foto · Qty display ' + j2.qtyActual + '/' + j2.qtyTarget + ' model';
     document.getElementById('success-overlay').style.display = 'flex';
+    if (typeof flowInjectNextButton === 'function') flowInjectNextButton('.success-actions');
     updateProgress(4);
     renderItems();
   } catch (err) {

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Input Data Toko — ERA-PLANOGRAM</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/submit.css">
+</head>
+<body class="submit-page">
+
+  <!-- HEADER -->
+  <header class="submit-header">
+    <div class="submit-header-inner">
+      <div class="brand">
+        <div class="brand-badge">ERA</div>
+        <div>
+          <div class="site-title">ERA-PLANOGRAM</div>
+          <div class="site-sub">Input Data Toko · Region 5</div>
+        </div>
+      </div>
+      <a href="index.html" class="btn btn-outline btn-sm">← Hub</a>
+    </div>
+  </header>
+
+  <main class="submit-main">
+
+    <!-- ── Identitas Toko ── -->
+    <div class="form-card" id="step-identity">
+      <div class="form-card-header">
+        <div class="step-badge">1</div>
+        <div>
+          <div class="form-card-title">Mulai Input Data Toko</div>
+          <div class="form-card-sub">Masukkan Plant Code — sistem akan menentukan modul apa saja yang perlu diisi untuk toko ini.</div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="input-plant-code">Plant Code <span class="required">*</span></label>
+        <div class="input-verify-row">
+          <input
+            type="text"
+            id="input-plant-code"
+            class="field-input"
+            placeholder="Contoh: E646"
+            maxlength="20"
+            autocomplete="off"
+            style="text-transform:uppercase"
+          >
+          <button class="btn btn-primary" id="btn-verify" onclick="verifyPlantCode()">Verifikasi</button>
+        </div>
+        <div id="verify-result" class="verify-result" style="display:none"></div>
+      </div>
+
+      <!-- Store info card -->
+      <div class="store-info-card" id="store-info" style="display:none">
+        <div class="store-info-icon">🏪</div>
+        <div class="store-info-body">
+          <div class="store-info-name" id="info-store-name">-</div>
+          <div class="store-info-meta">
+            <span id="info-plant-code">-</span>
+            <span class="dot">·</span>
+            <span class="store-brand-pill" id="info-brand-pill">-</span>
+          </div>
+        </div>
+        <div class="store-info-check">✓</div>
+      </div>
+    </div>
+
+    <!-- ── Preview alur ── -->
+    <div class="form-card" id="flow-preview" style="display:none">
+      <div class="form-card-header">
+        <div class="step-badge">2</div>
+        <div>
+          <div class="form-card-title">Modul yang Perlu Diisi</div>
+          <div class="form-card-sub">Ditentukan otomatis dari brand toko. Isi satu per satu, sistem akan membawa Anda ke modul berikutnya.</div>
+        </div>
+      </div>
+
+      <div id="flow-step-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px"></div>
+
+      <div class="submit-actions">
+        <div class="btn-submit-wrap">
+          <a class="btn-submit-inner" id="btn-start-flow" href="#">
+            <span class="btn-submit-icon">🚀</span>
+            <div class="btn-submit-label">
+              <span>Mulai Isi Data</span>
+              <span>Lanjut otomatis ke modul berikutnya setelah tiap submit</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <style>
+    .flow-step-row {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--gray-50, #f8fafc); border: 1px solid var(--gray-200, #e2e8f0);
+      border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 600; color: var(--gray-700, #334155);
+    }
+    .flow-step-no {
+      display: flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--blue, #2563eb); color: #fff; font-size: 12px; font-weight: 800; flex-shrink: 0;
+    }
+  </style>
+
+  <script src="assets/js/config.js?v=3"></script>
+  <script src="assets/js/flow-chain.js?v=1"></script>
+  <script src="assets/js/input-toko.js?v=2"></script>
+</body>
+</html>

@@ -43,6 +43,7 @@ document.addEventListener('DOMContentLoaded', function() {
   window.addEventListener('beforeunload', function(ev) {
     if (!_wbSubmitted && rkPendingCount() > 0) { ev.preventDefault(); ev.returnValue = ''; }
   });
+  if (typeof flowAutoStart === 'function') flowAutoStart(verifyPlantCode, function() { return !!_wb.cfg; });
 });
 
 // ── Step 1: verifikasi Plant Code (async — cek ke sheet master, harus brand toko Erafone) ──
@@ -387,6 +388,7 @@ async function submitRak() {
     document.getElementById('success-sub').textContent =
       _wb.store.name + ' · ' + j2.fotoCount + ' foto · Titik terisi ' + j2.qtyActual + '/' + j2.qtyTarget;
     document.getElementById('success-overlay').style.display = 'flex';
+    if (typeof flowInjectNextButton === 'function') flowInjectNextButton('.success-actions');
     updateProgress(4);
     renderItems();
   } catch (err) {

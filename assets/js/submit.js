@@ -53,6 +53,7 @@ document.addEventListener('DOMContentLoaded', function() {
       this.value = this.value.toUpperCase();
     });
   }
+  if (typeof flowAutoStart === 'function') flowAutoStart(verifyPlantCode, function() { return true; });
 });
 
 function loadDeviceData() {
@@ -518,6 +519,7 @@ function doActualSubmit(fotoMap) {
         var detailBtn = document.getElementById('btn-see-detail');
         if (detailBtn) detailBtn.href = 'store-detail.html?code=' + encodeURIComponent(_pendingPlantCode);
         document.getElementById('success-overlay').style.display = 'flex';
+        if (typeof flowInjectNextButton === 'function') flowInjectNextButton('.success-actions');
         updateProgress(4);
       } else {
         showToast('❌ ' + (json.message || 'Gagal menyimpan data. Coba lagi.'));
