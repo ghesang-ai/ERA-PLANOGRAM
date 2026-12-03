@@ -8,8 +8,8 @@
 
 var FLOW_LABELS = {
   'submit.html':         '📱 LDU & Wallbay',
-  'rak-samsung.html':    '🗄️ Rak Aksesoris Samsung',
-  'rak-erafone.html':    '🗄️ Rak Aksesoris Erafone',
+  'rak-samsung.html':    '🗄️ Rak Aksesoris',
+  'rak-erafone.html':    '🗄️ Rak Aksesoris',
   'wall-branding.html':  '🎨 Wall Branding'
 };
 

@@ -85,7 +85,7 @@ function flowDisplayLabels(flow) {
   flow.forEach(function(page) {
     if (page === 'submit.html') {
       labels.push('📱 LDU');
-      labels.push('🏬 Foto Wallbay');
+      labels.push('🏬 Wallbay');
     } else {
       labels.push(FLOW_LABELS[page] || page);
     }
