@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Wall Branding Erafone — ERA-PLANOGRAM</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/rak.css?v=2">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <a class="topbar-back-btn" href="wall-branding-dashboard.html">← Wall Branding Erafone</a>
+    <div class="topbar-brand-pill">ERAJAYA DIGITAL · REGION 5</div>
+    <div class="topbar-right">
+      <a class="topbar-upload-btn" href="wall-branding.html" style="background:#d97706;margin-right:6px">Input Wall Branding</a>
+      <a class="topbar-upload-btn" style="background:#16a34a;cursor:pointer" onclick="exportStoreWb()">📥 Export</a>
+    </div>
+  </div>
+
+  <div class="page-body" id="view">
+    <div class="state-cell"><span class="spinner"></span>Memuat data...</div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="assets/js/config.js?v=3"></script>
+  <script src="assets/js/rak-common.js?v=2"></script>
+  <script src="assets/js/wall-branding-detail.js?v=1"></script>
+</body>
+</html>

@@ -40,7 +40,7 @@ function setModule(m, silent) {
   document.getElementById('mod-rak').classList.toggle('active', isRak());
   document.getElementById('rmd-what').textContent = isRak() ? 'Status submit Rak Aksesoris Samsung'
     : isFoto() ? 'Status upload Foto LDU & Wallbay (toko yang sudah submit LDU)' : 'Status submit checklist LDU';
-  document.getElementById('rmd-back').href = isRak() ? 'rak-dashboard.html' : 'index.html';
+  document.getElementById('rmd-back').href = isRak() ? 'rak-dashboard.html' : isFoto() ? 'wallbay-dashboard.html' : 'ldu-dashboard.html';
   var brand = document.getElementById('rmd-filter-brand');
   brand.style.display = isRak() ? 'none' : '';
   if (isRak()) brand.value = '';

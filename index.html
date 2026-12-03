@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ERA-PLANOGRAM Dashboard · Region 5</title>
+  <title>ERA-PLANOGRAM · Region 5</title>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/rak.css?v=2">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="assets/css/hub.css?v=1">
 </head>
 <body>
 
@@ -17,296 +16,32 @@
       <div class="topbar-brand-pill"><span class="topbar-brand-full">ERAJAYA DIGITAL · REGION 5</span><span class="topbar-brand-short">ERAJAYA · R5</span></div>
     </div>
     <div class="topbar-right">
-      <span class="topbar-updated" id="topbar-updated">Last updated: —</span>
-      <button class="topbar-icon-btn" onclick="openHeaderSettings()" title="Pengaturan Header">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      </button>
-      <button class="topbar-icon-btn" onclick="refreshData()" title="Refresh Data">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-      </button>
       <a href="reminder.html" class="topbar-upload-btn" style="background:#7c3aed;margin-right:6px">🤖 Reminder</a>
-      <a href="issues.html" class="topbar-upload-btn" style="background:#dc2626;margin-right:6px">⚠️ Issues</a>
-      <a href="submit.html" class="topbar-upload-btn">↑ Input LDU</a>
+      <a href="issues.html" class="topbar-upload-btn" style="background:#dc2626">⚠️ Issues</a>
     </div>
   </div>
 
-  <!-- NAVIGASI MODUL -->
-  <div class="modbar"><div class="modbar-in">
-    <a class="mod-tab active" href="index.html">📱 LDU &amp; Wallbay</a>
-    <a class="mod-tab" href="rak-dashboard.html">🗄️ Rak Aksesoris <span class="new">BARU</span></a>
+  <!-- HERO BANNER -->
+  <div class="hero-banner-wrap"><div class="hero-banner">
+    <img src="assets/img/banner-default.jpg" alt="ERA-PLANOGRAM" class="hero-banner-img">
   </div></div>
 
-  <!-- HERO BANNER -->
-  <div class="hero-banner-wrap"><div class="hero-banner" id="hero-banner">
-    <img id="hero-banner-img" src="assets/img/banner-default.jpg" alt="ERA-PLANOGRAM Banner" class="hero-banner-img">
-    <div class="hero-banner-bg">
-      <!-- Decorative circles -->
-      <div class="hero-circle hero-circle--1"></div>
-      <div class="hero-circle hero-circle--2"></div>
-      <div class="hero-circle hero-circle--3"></div>
-    </div>
-    <div class="hero-content">
-      <div class="hero-left">
-        <div class="hero-eyebrow">ERAJAYA DIGITAL · VMD &amp; RMO</div>
-        <div class="hero-title">ERA-PLANOGRAM</div>
-        <div class="hero-sub">Live Demo Unit Monitoring Dashboard · Region 5</div>
-        <div class="hero-countdown" id="hero-countdown" style="display:none">
-          <div class="hero-cd-label" id="hero-cd-label">Berakhir dalam</div>
-          <div class="hero-cd-timer">
-            <div class="hero-cd-unit"><span class="hero-cd-num" id="cd-d">00</span><div class="hero-cd-sub">HARI</div></div>
-            <span class="hero-cd-sep">:</span>
-            <div class="hero-cd-unit"><span class="hero-cd-num" id="cd-h">00</span><div class="hero-cd-sub">JAM</div></div>
-            <span class="hero-cd-sep">:</span>
-            <div class="hero-cd-unit"><span class="hero-cd-num" id="cd-m">00</span><div class="hero-cd-sub">MENIT</div></div>
-            <span class="hero-cd-sep">:</span>
-            <div class="hero-cd-unit"><span class="hero-cd-num" id="cd-s">00</span><div class="hero-cd-sub">DETIK</div></div>
-          </div>
-        </div>
-        <div class="hero-actions">
-          <a href="submit.html" class="hero-btn-primary">📝 Input LDU</a>
-          <button class="hero-btn-ghost" onclick="exportFilteredExcel()">📥 Export Excel</button>
-        </div>
-      </div>
-      <div class="hero-right">
-        <div class="hero-stat-grid">
-          <div class="hero-stat">
-            <div class="hero-stat-val" id="hs-toko">—</div>
-            <div class="hero-stat-label">Total Toko</div>
-          </div>
-          <div class="hero-stat">
-            <div class="hero-stat-val" id="hs-submit">—</div>
-            <div class="hero-stat-label">Sudah Submit</div>
-          </div>
-          <div class="hero-stat">
-            <div class="hero-stat-val" id="hs-bulan">—</div>
-            <div class="hero-stat-label">Submit Bulan Ini</div>
-          </div>
-          <div class="hero-stat">
-            <div class="hero-stat-val" id="hs-ldu">—</div>
-            <div class="hero-stat-label">Total Unit LDU</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div></div><!-- /hero-banner-wrap -->
-
   <div class="page-body">
-
-    <!-- SUMMARY CARDS -->
-    <div class="summary-grid" id="summary-cards" style="margin-bottom:1.5rem">
-      <div class="summary-card sc--submit"><div class="state-cell"><span class="spinner"></span></div></div>
-      <div class="summary-card sc--pending"></div>
-      <div class="summary-card sc--ldu"></div>
+    <div class="rak-head">
+      <div class="rak-head-logo" style="font-size:22px;display:flex;align-items:center;justify-content:center">🧭</div>
+      <div><h1>ERA-PLANOGRAM</h1><p>VMD &amp; Planogram Monitoring · Region 5 — pilih modul di bawah untuk mulai.</p></div>
     </div>
 
-    <!-- BRAND COMPLIANCE -->
-    <div class="section-label">Compliance per Brand Toko</div>
-    <div class="brand-scroll" id="brand-compliance-cards">
-      <div class="brand-card" style="color:var(--gray-400);font-size:13px">Memuat...</div>
-    </div>
-
-    <!-- CHARTS ROW -->
-    <div class="charts-row">
-      <!-- Trend Chart -->
-      <div class="chart-card">
-        <div class="chart-card-header">
-          <div>
-            <div class="chart-title">📈 Trend Compliance</div>
-            <div class="chart-sub">Simulasi 7 hari terakhir</div>
-          </div>
-          <select class="chart-select" id="trend-range">
-            <option>7 Hari Terakhir</option>
-            <option>30 Hari Terakhir</option>
-          </select>
-        </div>
-        <canvas id="trend-chart" height="160"></canvas>
-      </div>
-
-      <!-- Top Stores -->
-      <div class="chart-card">
-        <div class="chart-card-header">
-          <div>
-            <div class="chart-title">🏆 Top LDU Toko</div>
-            <div class="chart-sub">Toko dengan unit LDU terbanyak</div>
-          </div>
-        </div>
-        <div id="top-stores-list"></div>
-      </div>
-
-      <!-- Donut -->
-      <div class="chart-card" style="display:flex;flex-direction:column;align-items:center">
-        <div class="chart-card-header" style="width:100%">
-          <div>
-            <div class="chart-title">📊 Status Submit</div>
-            <div class="chart-sub">Keseluruhan toko</div>
-          </div>
-        </div>
-        <div class="donut-wrap">
-          <canvas id="donut-chart" width="160" height="160"></canvas>
-          <div class="donut-center" id="donut-center">
-            <div class="donut-total">—</div>
-            <div class="donut-label">Total</div>
-          </div>
-        </div>
-        <div class="donut-legend" id="donut-legend" style="width:100%;margin-top:12px"></div>
-      </div>
-    </div>
-
-    <!-- MONTH FILTER -->
-    <div id="month-filter-wrap" style="display:none;align-items:center;gap:6px;flex-wrap:wrap;padding:0 0 10px 0"></div>
-
-    <!-- QUICK STATUS FILTER -->
-    <div class="quick-filter-bar" id="quick-filter-bar">
-      <button class="qf-pill qf-pill--all active" id="qf-all" onclick="setQuickFilter('')">
-        🏪 Semua Toko <span class="qf-count" id="qf-count-all">—</span>
-      </button>
-      <button class="qf-pill qf-pill--submitted" id="qf-submitted" onclick="setQuickFilter('submitted_this_month')">
-        ✅ Sudah Submit Bulan Ini <span class="qf-count" id="qf-count-submitted">—</span>
-      </button>
-      <button class="qf-pill qf-pill--pending" id="qf-pending" onclick="setQuickFilter('pending_this_month')">
-        ⏳ Belum Submit Bulan Ini <span class="qf-count" id="qf-count-pending">—</span>
-      </button>
-      <button class="qf-pill qf-pill--nofoto" id="qf-nofoto" onclick="setQuickFilter('nofoto_this_month')">
-        📷 Submit tapi Belum Ada Foto <span class="qf-count" id="qf-count-nofoto">—</span>
-      </button>
-      <a class="qf-remind" href="reminder.html?modul=foto-ldu" title="Kirim reminder WhatsApp ke toko yang belum upload foto">🤖 Kirim Reminder Foto</a>
-    </div>
-
-    <!-- TABLE TOOLBAR -->
-    <div class="table-toolbar">
-      <span class="table-toolbar-title">Data Toko Terkini</span>
-      <div class="table-search-wrap">
-        <span class="table-search-icon">🔍</span>
-        <input type="text" id="search-store" placeholder="Cari toko atau Plant Code..." oninput="applyFilters()">
-      </div>
-      <select class="toolbar-select" id="filter-brand" onchange="applyFilters()">
-        <option value="">Semua Brand</option>
-        <option value="erafone">Erafone</option>
-        <option value="ibox">iBox</option>
-        <option value="samsung store">Samsung Store</option>
-        <option value="xiaomi store">Xiaomi Store</option>
-        <option value="huawei store">Huawei Store</option>
-        <option value="honor store">Honor Store</option>
-        <option value="megastore">Megastore</option>
-        <option value="lainnya">Lainnya</option>
-      </select>
-      <select class="toolbar-select" id="filter-area" onchange="applyFilters()">
-        <option value="">Semua Area</option>
-      </select>
-      <select class="toolbar-select" id="filter-status" onchange="resetQuickFilterOnDropdownChange()">
-        <option value="">Semua Status</option>
-        <option value="Submitted">Sudah Submit</option>
-        <option value="Pending">Belum Submit</option>
-      </select>
-      <select class="toolbar-select toolbar-select--period" id="filter-period" onchange="resetQuickFilterOnDropdownChange()">
-        <option value="">Semua Periode</option>
-        <option value="this_month">📅 Bulan Ini</option>
-        <option value="last_month">📆 Bulan Lalu</option>
-        <option value="older">🕐 Lebih Lama</option>
-        <option value="never">❌ Belum Pernah</option>
-      </select>
-      <span class="filter-count" id="filter-count">—</span>
-      <div class="view-toggle">
-        <button class="toggle-btn active" id="btn-summary-view" onclick="setView('summary')">Summary</button>
-        <button class="toggle-btn" id="btn-full-view" onclick="setView('full')">Full 32 Brand</button>
-      </div>
-      <button class="btn btn-ghost" onclick="exportFilteredExcel()" style="height:36px;font-size:12px">📥 Export</button>
-    </div>
-
-    <!-- TABLE -->
-    <div class="table-wrap" id="table-wrap">
-      <table class="data-table" id="main-table">
-        <thead id="table-head">
-          <tr>
-            <th>Plant Code</th><th>Nama Toko</th><th>Brand</th><th>Status</th>
-            <th>Apple</th><th>Samsung</th><th>Oppo</th><th>Xiaomi</th><th>Huawei</th>
-            <th>Total LDU</th><th>Foto</th><th>Last Submit</th><th>Aksi</th>
-          </tr>
-        </thead>
-        <tbody id="table-body">
-          <tr><td colspan="13" class="state-cell"><span class="spinner"></span>Memuat data...</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-  </div><!-- /page-body -->
-
-  <!-- HEADER SETTINGS MODAL -->
-  <div class="hs-overlay" id="hs-overlay" style="display:none" onclick="if(event.target===this)closeHeaderSettings()">
-    <div class="hs-modal">
-      <div class="hs-modal-header">
-        <div class="hs-modal-icon">⚙️</div>
-        <div>
-          <div class="hs-modal-title">Pengaturan Header</div>
-          <div class="hs-modal-sub">Ubah tampilan hero section dashboard</div>
-        </div>
-        <button class="hs-close" onclick="closeHeaderSettings()">✕</button>
-      </div>
-
-      <div class="hs-modal-body">
-        <!-- Countdown -->
-        <div class="hs-field-group">
-          <label class="hs-label">Label Countdown</label>
-          <input type="text" id="hs-cd-label" class="hs-input" placeholder="Contoh: Kampanye berakhir dalam">
-        </div>
-        <div class="hs-field-group">
-          <label class="hs-label">Tanggal Akhir Kampanye <span class="hs-hint">(untuk countdown)</span></label>
-          <input type="datetime-local" id="hs-cd-date" class="hs-input">
-          <div class="hs-field-note">Countdown akan menghitung mundur ke tanggal ini</div>
-        </div>
-
-        <div class="hs-divider">BACKGROUND HERO</div>
-
-        <!-- Image upload -->
-        <div class="hs-field-group">
-          <label class="hs-label">Gambar Background <span class="hs-hint">(opsional) · 700 × 105 px</span></label>
-          <div class="hs-upload-area" id="hs-upload-area">
-            <div id="hs-upload-empty">
-              <div class="hs-upload-icon">🖼️</div>
-              <div class="hs-upload-text">Klik atau drag gambar ke sini</div>
-              <div class="hs-upload-hint">PNG, JPG, GIF · Disarankan 700×105px</div>
-              <input type="file" id="hs-file-input" accept="image/*" style="display:none" onchange="onHsImageUpload(event)">
-              <button class="hs-upload-btn" onclick="document.getElementById('hs-file-input').click()">Pilih Gambar</button>
-            </div>
-            <div id="hs-upload-preview" style="display:none">
-              <img id="hs-preview-img" src="" alt="preview" style="width:100%;height:105px;object-fit:cover;border-radius:8px;display:block">
-              <button class="hs-remove-btn" onclick="removeHsImage()">✕ Hapus</button>
-            </div>
-          </div>
-          <div class="hs-field-note">Gambar akan jadi background hero. Hapus gambar untuk kembali ke warna solid.</div>
-        </div>
-
-        <!-- Color + preview -->
-        <div class="hs-color-row">
-          <div class="hs-field-group" style="flex:1">
-            <label class="hs-label">Warna Solid <span class="hs-hint">(jika tanpa gambar)</span></label>
-            <div class="hs-color-input-wrap">
-              <input type="color" id="hs-color-picker" value="#1e3a8a" oninput="updateHsColorPreview()">
-              <input type="text" id="hs-color-hex" class="hs-input hs-input--hex" placeholder="#1e3a8a" oninput="syncHsColorFromHex()">
-            </div>
-          </div>
-          <div class="hs-color-preview-card" id="hs-color-preview">
-            <div class="hs-cp-eyebrow">ERA-PLANOGRAM</div>
-            <div class="hs-cp-title">LIVE DEMO UNIT</div>
-            <div class="hs-cp-sub">Monitoring Dashboard · Region 5</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="hs-modal-footer">
-        <button class="hs-btn-reset" onclick="resetHsDefaults()">Reset Default</button>
-        <button class="hs-btn-save" onclick="saveHeaderSettings()">Simpan Perubahan</button>
-      </div>
-    </div>
+    <div class="section-label">Modul</div>
+    <div class="hub-grid" id="hub-grid"></div>
   </div>
 
   <footer class="footer">
-    ERA-PLANOGRAM · VMD Region 5 · Erajaya Digital ·
-    <span id="last-updated" style="color:var(--blue)"></span>
+    ERA-PLANOGRAM · VMD Region 5 · Erajaya Digital
   </footer>
 
-  <script src="assets/js/config.js"></script>
-  <script src="assets/js/export.js?v=3"></script>
-  <script src="assets/js/main.js?v=4"></script>
+  <script src="assets/js/config.js?v=3"></script>
+  <script src="assets/js/rak-common.js?v=2"></script>
+  <script src="assets/js/hub.js?v=1"></script>
 </body>
 </html>

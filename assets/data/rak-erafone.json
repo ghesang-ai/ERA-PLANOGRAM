@@ -1,0 +1,47 @@
+{
+ "_note": "Data Rak Aksesoris Erafone. Berbeda dari rak-samsung.json: TIDAK ada daftar 'stores' statis di sini — universe toko Erafone diturunkan dinamis dari sheet master (CONFIG.API_URL) memakai CONFIG.detectBrandToko(storeName) === 'Erafone', bukan dari katalog toko tetap. Tracking per BRAND aksesoris (qty + foto), bukan per-SKU/model seperti Samsung. target = qty default per brand (placeholder, edit sesuai kebutuhan display toko).",
+ "items": [
+  {
+   "key": "lamina",
+   "name": "Lamina",
+   "target": 1,
+   "types": ["Qty 1"],
+   "selected": false
+  },
+  {
+   "key": "loops",
+   "name": "Loops",
+   "target": 1,
+   "types": ["Qty 1"],
+   "selected": false
+  },
+  {
+   "key": "anker",
+   "name": "Anker",
+   "target": 1,
+   "types": ["Qty 1"],
+   "selected": false
+  },
+  {
+   "key": "jbl",
+   "name": "JBL",
+   "target": 1,
+   "types": ["Qty 1"],
+   "selected": false
+  },
+  {
+   "key": "marshall",
+   "name": "Marshall",
+   "target": 1,
+   "types": ["Qty 1"],
+   "selected": false
+  },
+  {
+   "key": "shokz",
+   "name": "Shokz",
+   "target": 1,
+   "types": ["Qty 1"],
+   "selected": false
+  }
+ ]
+}

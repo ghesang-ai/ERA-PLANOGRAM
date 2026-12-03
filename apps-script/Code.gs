@@ -763,6 +763,311 @@ function getRakSamsung(params) {
   return { status: 'success', month: month, availableMonths: availableMonths, lastByStore: lastByStore, data: store ? (out[0] || null) : out };
 }
 
+// ============================================================
+// RAK AKSESORIS ERAFONE — halaman rak-erafone.html
+// Struktur identik dengan RAK_SAMSUNG di atas, hanya sheet/folder Drive beda.
+// Universe toko Erafone TIDAK pakai katalog statis seperti rak-samsung.json —
+// diturunkan dinamis dari sheet master (CONFIG.detectBrandToko di sisi client).
+// ============================================================
+const ERAFONE_SHEET   = 'RAK_ERAFONE';
+const ERAFONE_FOLDER  = 'Rak Aksesoris Erafone';
+const ERAFONE_HEADERS = ['submit_month','plant_code','store_name','first_submit','last_updated',
+                         'qty_actual','qty_target','items_kurang','foto_count','items_json'];
+
+function getErafoneSheet(ss) {
+  var existed = !!ss.getSheetByName(ERAFONE_SHEET);
+  var sheet = getOrCreateSheetWithHeaders(ss, ERAFONE_SHEET, ERAFONE_HEADERS);
+  if (!existed) sheet.getRange(1, 1, sheet.getMaxRows(), 5).setNumberFormat('@');
+  return sheet;
+}
+
+// ── Upload 1 foto aksesoris Erafone ke Drive (validasi sama seperti uploadRakFoto) ──
+function uploadErafoneFoto(payload) {
+  var plantCode = (payload.plantCode || '').toUpperCase().trim();
+  var storeName = (payload.storeName || plantCode).trim();
+  var itemKey   = (payload.itemKey || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  var fileData  = payload.fileData || '';
+  var meta      = payload.meta || null;
+
+  if (!plantCode || !itemKey || !fileData) return { status: 'error', message: 'Data upload tidak lengkap.' };
+  if (!meta || typeof meta.lat !== 'number' || typeof meta.lng !== 'number' || !meta.takenAt) {
+    return { status: 'error', message: 'Metadata foto (GPS/tanggal) tidak lengkap. Ambil foto langsung dari kamera.' };
+  }
+  var takenAtMs = new Date(meta.takenAt).getTime();
+  if (isNaN(takenAtMs)) return { status: 'error', message: 'Format tanggal foto tidak valid.' };
+  var ageMin = (Date.now() - takenAtMs) / 60000;
+  if (ageMin > FOTO_MAX_AGE_MIN || ageMin < -5) {
+    var batas = FOTO_MAX_AGE_MIN >= 60 ? (FOTO_MAX_AGE_MIN / 60) + ' jam' : FOTO_MAX_AGE_MIN + ' menit';
+    return { status: 'error', message: 'Foto harus baru diambil (maks ' + batas + ' sebelum upload). Ambil ulang foto dari kamera.' };
+  }
+
+  var base64 = fileData.replace(/^data:image\/\w+;base64,/, '');
+  var blob   = Utilities.newBlob(Utilities.base64Decode(base64), 'image/jpeg', itemKey + '.jpg');
+
+  var root        = DriveApp.getFolderById(FOTO_ROOT_FOLDER_ID);
+  var erafoneFolder = getOrCreateFolder(root, ERAFONE_FOLDER);
+  var monthFolder = getOrCreateFolder(erafoneFolder, Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM MMMM'));
+  var tokoFolder  = getOrCreateFolder(monthFolder, plantCode + ' ' + storeName);
+
+  var existing = tokoFolder.getFilesByName(itemKey + '.jpg');
+  while (existing.hasNext()) existing.next().setTrashed(true);
+
+  var file = tokoFolder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+  return {
+    status: 'success',
+    url: 'https://drive.google.com/file/d/' + file.getId() + '/view',
+    fileId: file.getId(),
+    meta: { takenAt: meta.takenAt, device: meta.device || '', lat: meta.lat, lng: meta.lng,
+            address: reverseGeocodeSafe(meta.lat, meta.lng) }
+  };
+}
+
+// ── Simpan / update data Rak Aksesoris Erafone toko untuk bulan berjalan ──
+function saveRakErafone(payload) {
+  var plantCode = (payload.plantCode || '').toUpperCase().trim();
+  var storeName = (payload.storeName || plantCode).toString().trim();
+  var items     = payload.items;
+  if (!plantCode) return { status: 'error', message: 'Plant Code kosong' };
+  if (!Array.isArray(items) || items.length === 0 || items.length > 60) return { status: 'error', message: 'Daftar item tidak valid' };
+
+  var qtyActual = 0, qtyTarget = 0, kurang = 0, fotoCount = 0;
+  var clean = items.map(function(it) {
+    var target   = Math.max(1, parseInt(it.target, 10) || 1);
+    var hasPhoto = !!(it.photoUrl && String(it.photoUrl).indexOf('https://drive.google.com/') === 0);
+    var ok       = (Array.isArray(it.ok) ? it.ok : []).slice(0, target).map(function(v) { return !!v; });
+    var qty      = hasPhoto ? Math.min(target, ok.filter(Boolean).length) : 0;
+    qtyTarget += target; qtyActual += qty;
+    if (qty < target) kurang++;
+    if (hasPhoto) fotoCount++;
+    var m = it.meta || null;
+    return {
+      key: String(it.key || '').slice(0, 60), name: String(it.name || '').slice(0, 80),
+      target: target, types: Array.isArray(it.types) ? it.types.map(String).slice(0, 8) : [],
+      ok: ok, qty: qty,
+      photoUrl: hasPhoto ? String(it.photoUrl) : '', fileId: hasPhoto ? String(it.fileId || '') : '',
+      meta: (hasPhoto && m) ? { takenAt: m.takenAt || '', device: m.device || '', lat: m.lat, lng: m.lng, address: m.address || '' } : null
+    };
+  });
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var ss    = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = getErafoneSheet(ss);
+    var month = rakMonthNow();
+    var now   = rakNowStr();
+
+    var lastRow = sheet.getLastRow(), rowIdx = -1, firstSubmit = now;
+    if (lastRow > 1) {
+      var keys = sheet.getRange(2, 1, lastRow - 1, 4).getValues();
+      for (var i = 0; i < keys.length; i++) {
+        if (rmdReadMonth(keys[i][0]) === month && String(keys[i][1]).trim().toUpperCase() === plantCode) {
+          rowIdx = i + 2;
+          firstSubmit = keys[i][3] ? keys[i][3].toString() : now;
+          break;
+        }
+      }
+    }
+    var values = [month, plantCode, storeName, firstSubmit, now, qtyActual, qtyTarget, kurang, fotoCount, JSON.stringify(clean)];
+    if (rowIdx === -1) rowIdx = lastRow + 1;
+    sheet.getRange(rowIdx, 1, 1, ERAFONE_HEADERS.length).setValues([values]);
+    return { status: 'success', month: month, qtyActual: qtyActual, qtyTarget: qtyTarget, itemsKurang: kurang, fotoCount: fotoCount };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ── Baca data Rak Erafone. ?store=S041&month=2026-09 → 1 toko; tanpa store → semua toko di bulan itu ──
+function getRakErafone(params) {
+  var ss    = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(ERAFONE_SHEET);
+  var month = (params.month || '').toString().trim() || rakMonthNow();
+  var store = (params.store || '').toString().trim().toUpperCase();
+  if (!sheet || sheet.getLastRow() < 2) {
+    return { status: 'success', month: month, availableMonths: [rakMonthNow()], lastByStore: {}, data: store ? null : [] };
+  }
+
+  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, ERAFONE_HEADERS.length).getValues();
+  var months = {}, lastByStore = {};
+  months[rakMonthNow()] = true;
+  rows.forEach(function(r) {
+    var m = rmdReadMonth(r[0]); if (!m) return;
+    months[m] = true;
+    var pc = String(r[1]).trim().toUpperCase(), lu = rakStr(r[4]);
+    if (pc && lu > (lastByStore[pc] || '')) lastByStore[pc] = lu;
+  });
+  var availableMonths = Object.keys(months).sort().reverse();
+
+  var out = [];
+  rows.forEach(function(r) {
+    if (rmdReadMonth(r[0]) !== month) return;
+    if (store && String(r[1]).trim().toUpperCase() !== store) return;
+    var items = [];
+    try { items = JSON.parse(r[9] || '[]'); } catch (e) {}
+    out.push({
+      month: month, plantCode: String(r[1]).trim(), storeName: r[2],
+      firstSubmit: rakStr(r[3]), lastUpdated: rakStr(r[4]),
+      qtyActual: r[5], qtyTarget: r[6], itemsKurang: r[7], fotoCount: r[8], items: items
+    });
+  });
+  return { status: 'success', month: month, availableMonths: availableMonths, lastByStore: lastByStore, data: store ? (out[0] || null) : out };
+}
+
+// ============================================================
+// WALL BRANDING ERAFONE — halaman wall-branding.html
+// Struktur identik dengan RAK_ERAFONE di atas, hanya sheet/folder Drive beda dan tiap item
+// punya field tambahan "ukuran" (teks bebas, mis. "300x200 cm") yang diisi manual per toko.
+// Item = titik lokasi branding (bukan per brand HP): Depan Toko, Kaca/Etalase, Pilar, Kasir, Ceiling.
+// Scope toko sama seperti Rak Erafone: diturunkan dinamis dari sheet master via detectBrandToko.
+// ============================================================
+const WALL_BRANDING_SHEET  = 'WALL_BRANDING';
+const WALL_BRANDING_FOLDER = 'Wall Branding Erafone';
+const WALL_BRANDING_HEADERS = ['submit_month','plant_code','store_name','first_submit','last_updated',
+                               'qty_actual','qty_target','items_kurang','foto_count','items_json'];
+
+function getWallBrandingSheet(ss) {
+  var existed = !!ss.getSheetByName(WALL_BRANDING_SHEET);
+  var sheet = getOrCreateSheetWithHeaders(ss, WALL_BRANDING_SHEET, WALL_BRANDING_HEADERS);
+  if (!existed) sheet.getRange(1, 1, sheet.getMaxRows(), 5).setNumberFormat('@');
+  return sheet;
+}
+
+// ── Upload 1 foto titik Wall Branding ke Drive (validasi sama seperti uploadRakFoto) ──
+function uploadWallBrandingFoto(payload) {
+  var plantCode = (payload.plantCode || '').toUpperCase().trim();
+  var storeName = (payload.storeName || plantCode).trim();
+  var itemKey   = (payload.itemKey || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  var fileData  = payload.fileData || '';
+  var meta      = payload.meta || null;
+
+  if (!plantCode || !itemKey || !fileData) return { status: 'error', message: 'Data upload tidak lengkap.' };
+  if (!meta || typeof meta.lat !== 'number' || typeof meta.lng !== 'number' || !meta.takenAt) {
+    return { status: 'error', message: 'Metadata foto (GPS/tanggal) tidak lengkap. Ambil foto langsung dari kamera.' };
+  }
+  var takenAtMs = new Date(meta.takenAt).getTime();
+  if (isNaN(takenAtMs)) return { status: 'error', message: 'Format tanggal foto tidak valid.' };
+  var ageMin = (Date.now() - takenAtMs) / 60000;
+  if (ageMin > FOTO_MAX_AGE_MIN || ageMin < -5) {
+    var batas = FOTO_MAX_AGE_MIN >= 60 ? (FOTO_MAX_AGE_MIN / 60) + ' jam' : FOTO_MAX_AGE_MIN + ' menit';
+    return { status: 'error', message: 'Foto harus baru diambil (maks ' + batas + ' sebelum upload). Ambil ulang foto dari kamera.' };
+  }
+
+  var base64 = fileData.replace(/^data:image\/\w+;base64,/, '');
+  var blob   = Utilities.newBlob(Utilities.base64Decode(base64), 'image/jpeg', itemKey + '.jpg');
+
+  var root          = DriveApp.getFolderById(FOTO_ROOT_FOLDER_ID);
+  var brandingFolder = getOrCreateFolder(root, WALL_BRANDING_FOLDER);
+  var monthFolder     = getOrCreateFolder(brandingFolder, Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM MMMM'));
+  var tokoFolder      = getOrCreateFolder(monthFolder, plantCode + ' ' + storeName);
+
+  var existing = tokoFolder.getFilesByName(itemKey + '.jpg');
+  while (existing.hasNext()) existing.next().setTrashed(true);
+
+  var file = tokoFolder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+  return {
+    status: 'success',
+    url: 'https://drive.google.com/file/d/' + file.getId() + '/view',
+    fileId: file.getId(),
+    meta: { takenAt: meta.takenAt, device: meta.device || '', lat: meta.lat, lng: meta.lng,
+            address: reverseGeocodeSafe(meta.lat, meta.lng) }
+  };
+}
+
+// ── Simpan / update data Wall Branding toko untuk bulan berjalan ──
+function saveWallBranding(payload) {
+  var plantCode = (payload.plantCode || '').toUpperCase().trim();
+  var storeName = (payload.storeName || plantCode).toString().trim();
+  var items     = payload.items;
+  if (!plantCode) return { status: 'error', message: 'Plant Code kosong' };
+  if (!Array.isArray(items) || items.length === 0 || items.length > 60) return { status: 'error', message: 'Daftar item tidak valid' };
+
+  var qtyActual = 0, qtyTarget = 0, kurang = 0, fotoCount = 0;
+  var clean = items.map(function(it) {
+    var target   = Math.max(1, parseInt(it.target, 10) || 1);
+    var hasPhoto = !!(it.photoUrl && String(it.photoUrl).indexOf('https://drive.google.com/') === 0);
+    var ok       = (Array.isArray(it.ok) ? it.ok : []).slice(0, target).map(function(v) { return !!v; });
+    var qty      = hasPhoto ? Math.min(target, ok.filter(Boolean).length) : 0;
+    qtyTarget += target; qtyActual += qty;
+    if (qty < target) kurang++;
+    if (hasPhoto) fotoCount++;
+    var m = it.meta || null;
+    return {
+      key: String(it.key || '').slice(0, 60), name: String(it.name || '').slice(0, 80),
+      target: target, types: Array.isArray(it.types) ? it.types.map(String).slice(0, 8) : [],
+      ok: ok, qty: qty, ukuran: String(it.ukuran || '').slice(0, 60),
+      photoUrl: hasPhoto ? String(it.photoUrl) : '', fileId: hasPhoto ? String(it.fileId || '') : '',
+      meta: (hasPhoto && m) ? { takenAt: m.takenAt || '', device: m.device || '', lat: m.lat, lng: m.lng, address: m.address || '' } : null
+    };
+  });
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var ss    = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = getWallBrandingSheet(ss);
+    var month = rakMonthNow();
+    var now   = rakNowStr();
+
+    var lastRow = sheet.getLastRow(), rowIdx = -1, firstSubmit = now;
+    if (lastRow > 1) {
+      var keys = sheet.getRange(2, 1, lastRow - 1, 4).getValues();
+      for (var i = 0; i < keys.length; i++) {
+        if (rmdReadMonth(keys[i][0]) === month && String(keys[i][1]).trim().toUpperCase() === plantCode) {
+          rowIdx = i + 2;
+          firstSubmit = keys[i][3] ? keys[i][3].toString() : now;
+          break;
+        }
+      }
+    }
+    var values = [month, plantCode, storeName, firstSubmit, now, qtyActual, qtyTarget, kurang, fotoCount, JSON.stringify(clean)];
+    if (rowIdx === -1) rowIdx = lastRow + 1;
+    sheet.getRange(rowIdx, 1, 1, WALL_BRANDING_HEADERS.length).setValues([values]);
+    return { status: 'success', month: month, qtyActual: qtyActual, qtyTarget: qtyTarget, itemsKurang: kurang, fotoCount: fotoCount };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ── Baca data Wall Branding. ?store=E027&month=2026-09 → 1 toko; tanpa store → semua toko di bulan itu ──
+function getWallBranding(params) {
+  var ss    = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(WALL_BRANDING_SHEET);
+  var month = (params.month || '').toString().trim() || rakMonthNow();
+  var store = (params.store || '').toString().trim().toUpperCase();
+  if (!sheet || sheet.getLastRow() < 2) {
+    return { status: 'success', month: month, availableMonths: [rakMonthNow()], lastByStore: {}, data: store ? null : [] };
+  }
+
+  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, WALL_BRANDING_HEADERS.length).getValues();
+  var months = {}, lastByStore = {};
+  months[rakMonthNow()] = true;
+  rows.forEach(function(r) {
+    var m = rmdReadMonth(r[0]); if (!m) return;
+    months[m] = true;
+    var pc = String(r[1]).trim().toUpperCase(), lu = rakStr(r[4]);
+    if (pc && lu > (lastByStore[pc] || '')) lastByStore[pc] = lu;
+  });
+  var availableMonths = Object.keys(months).sort().reverse();
+
+  var out = [];
+  rows.forEach(function(r) {
+    if (rmdReadMonth(r[0]) !== month) return;
+    if (store && String(r[1]).trim().toUpperCase() !== store) return;
+    var items = [];
+    try { items = JSON.parse(r[9] || '[]'); } catch (e) {}
+    out.push({
+      month: month, plantCode: String(r[1]).trim(), storeName: r[2],
+      firstSubmit: rakStr(r[3]), lastUpdated: rakStr(r[4]),
+      qtyActual: r[5], qtyTarget: r[6], itemsKurang: r[7], fotoCount: r[8], items: items
+    });
+  });
+  return { status: 'success', month: month, availableMonths: availableMonths, lastByStore: lastByStore, data: store ? (out[0] || null) : out };
+}
+
 // ── doPost ──
 function doPost(e) {
   try {
@@ -773,6 +1078,10 @@ function doPost(e) {
     if (action === 'saveFotoUrls')  return jsonOut(saveFotoUrls(body));
     if (action === 'uploadRakFoto') return jsonOut(uploadRakFoto(body));
     if (action === 'saveRakSamsung') return jsonOut(saveRakSamsung(body));
+    if (action === 'uploadErafoneFoto') return jsonOut(uploadErafoneFoto(body));
+    if (action === 'saveRakErafone')    return jsonOut(saveRakErafone(body));
+    if (action === 'uploadWallBrandingFoto') return jsonOut(uploadWallBrandingFoto(body));
+    if (action === 'saveWallBranding')       return jsonOut(saveWallBranding(body));
     if (action === 'addDevice')     return jsonOut(addDevice(body));
     if (action === 'editDevice')    return jsonOut(editDevice(body));
     if (action === 'returDevice')   return jsonOut(returDevice(body));
@@ -832,6 +1141,8 @@ function doGet(e) {
     if (params.action === 'getLog')       return jsonOut(getLog(params));
     if (params.action === 'getIssues')    return jsonOut(getIssues(ss, params));
     if (params.action === 'getRakSamsung') return jsonOut(getRakSamsung(params));
+    if (params.action === 'getRakErafone') return jsonOut(getRakErafone(params));
+    if (params.action === 'getWallBranding') return jsonOut(getWallBranding(params));
 
     // ── Auto Reminder (WhatsApp / Fonnte) ──
     if (params.action === 'getReminderData')     return jsonOut(getReminderData(params));
