@@ -1182,9 +1182,14 @@ function doGet(e) {
       if (m) monthSet[m] = true;
     });
     const availableMonths = Object.keys(monthSet).sort().reverse(); // ["2026-07","2026-06",...]
+    // Bulan kalender berjalan harus selalu ada di pilihan periode, walau belum ada
+    // submission bulan ini — supaya dashboard default ke bulan berjalan, bukan ke
+    // bulan terakhir yang kebetulan ada datanya.
+    const thisMonth = rakMonthNow();
+    if (availableMonths.indexOf(thisMonth) === -1) availableMonths.unshift(thisMonth);
 
     // Tentukan bulan yang dipakai: filterMonth, atau bulan terbaru MILIK toko ini
-    // (kalau filter per-toko), atau bulan terbaru di seluruh sheet (kalau tidak difilter).
+    // (kalau filter per-toko), atau bulan kalender berjalan (kalau tidak difilter).
     // Tidak boleh pakai bulan terbaru GLOBAL untuk toko spesifik — toko yang belum
     // submit bulan terbaru akan salah dianggap "tidak ditemukan".
     let activeMonth = filterMonth;
@@ -1198,9 +1203,9 @@ function doGet(e) {
           if (m) storeMonths[m] = true;
         });
         const storeAvailableMonths = Object.keys(storeMonths).sort().reverse();
-        activeMonth = storeAvailableMonths[0] || availableMonths[0] || '';
+        activeMonth = storeAvailableMonths[0] || thisMonth;
       } else {
-        activeMonth = availableMonths[0] || '';
+        activeMonth = thisMonth;
       }
     }
 
