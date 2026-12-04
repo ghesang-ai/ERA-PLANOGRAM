@@ -799,3 +799,95 @@ th.col-brand-full { font-size: 10px; padding: 6px; white-space: normal; text-ali
 .foto-pill--none { background: #ffedd5; color: #c2410c; }
 .qf-remind { display: flex; align-items: center; padding: 8px 16px; border-radius: 999px; border: 2px dashed #c4b5fd; background: #faf5ff; color: #6d28d9; font-size: 13px; font-weight: 700; text-decoration: none; }
 .qf-remind:hover { background: #f5f3ff; border-color: #a78bfa; }
+
+/* ══════════════════════════════════════════════════════════════
+   MOBILE POLISH (iPhone / Safari) — diletakkan paling akhir agar menang.
+   ══════════════════════════════════════════════════════════════ */
+
+/* Pengaman: jangan sampai halaman bisa digeser ke samping. Kalau ada 1 elemen
+   melebar, Safari iOS "zoom out" seluruh halaman → muncul celah putih di kanan. */
+html, body { max-width: 100%; overflow-x: hidden; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
+
+/* Item grid/flex boleh menyusut (default min-width:auto bikin canvas Chart.js melebar) */
+.charts-row > *, .summary-grid > *, .brand-scroll > * { min-width: 0; }
+.chart-card canvas { max-width: 100% !important; }
+
+@media (max-width: 768px) {
+  /* ── TOPBAR 2 baris rapi ──
+     Baris 1: ← Hub · brand pill ............ ⚙ ⟳
+     Baris 2: [Reminder] [Issues] [Input]  (lebar sama rata) */
+  .topbar { padding: 8px 12px 10px; gap: 8px; row-gap: 8px; align-items: center; }
+  .topbar-right { display: contents; }
+  .topbar-left { order: 1; flex: 1 1 auto; min-width: 0; gap: 6px; }
+  .topbar-left .topbar-back-btn { margin-right: 0 !important; padding: 6px 8px; }
+  .topbar-brand-pill { white-space: nowrap; }
+  .topbar-icon-btn { order: 2; width: 36px; height: 36px; flex: 0 0 auto; }
+  .topbar::after { content: ''; order: 3; flex-basis: 100%; height: 0; }
+  .topbar-upload-btn {
+    order: 4; flex: 1 1 0; min-width: 0; margin: 0 !important;
+    justify-content: center; white-space: nowrap;
+    font-size: 12px; padding: 0 8px; height: 38px; border-radius: 10px; gap: 4px;
+  }
+  .tb-hide-m { display: none; }
+  .topbar-right > .btn { order: 4; flex: 1 1 0; margin: 0 !important; justify-content: center; white-space: nowrap; }
+
+  /* ── KARTU STATISTIK: 2 kolom ringkas, bukan 1 kartu setinggi layar ── */
+  .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .summary-card { padding: 14px; border-radius: 14px; }
+  .summary-card::after { width: 80px; height: 80px; bottom: -30px; right: -25px; }
+  .sc-top { margin-bottom: 8px; }
+  .sc-icon { width: 32px; height: 32px; border-radius: 9px; font-size: 16px; }
+  .sc-badge { font-size: 9px; padding: 2px 6px; max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sc-value { font-size: 28px; letter-spacing: -1px; }
+  .sc-value span { font-size: 13px; }
+  .sc-label { font-size: 12px; line-height: 1.3; margin-top: 4px; }
+  .sc-bar { margin-top: 10px; height: 4px; }
+  .sc-foot { font-size: 10px; line-height: 1.35; }
+
+  /* ── GRAFIK ── */
+  .chart-card { padding: 16px; }
+  .chart-card-header { flex-wrap: wrap; gap: 8px; }
+
+  /* ── Tombol & input lebih nyaman disentuh jari ── */
+  .chart-select, .toolbar-select, .table-search-wrap input { min-height: 38px; font-size: 14px; }
+
+  /* ── Toolbar tabel dashboard: cari 1 baris penuh, filter 2 per baris ── */
+  .table-toolbar .table-search-wrap { flex: 1 1 100%; min-width: 0; }
+  .table-search-wrap input { height: 40px; font-size: 14px; }
+  .table-toolbar .toolbar-select { flex: 1 1 calc(50% - 3px); min-width: 0; height: 40px; font-size: 13px; }
+
+  /* ── Quick filter (Semua / Sudah / Belum / Belum Foto): geser horizontal ── */
+  .quick-filter-bar { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 8px; margin-left: -1rem; margin-right: -1rem; padding: 2px 1rem 4px; }
+  .quick-filter-bar::-webkit-scrollbar { display: none; }
+  .qf-pill, .qf-remind { flex: 0 0 auto; white-space: nowrap; padding: 8px 14px; font-size: 13px; }
+
+  /* ── Tabel lebar: geser di dalam tabel, bukan seluruh halaman ── */
+  .issues-table, .rmd-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .issues-table th, .rmd-table th { white-space: nowrap; }
+
+  /* ── Header halaman Issues & Reminder ── */
+  .issues-header, .rmd-header { flex-wrap: wrap; padding: 12px 16px; row-gap: 10px; }
+  .issues-header > div:last-child, .rmd-header > div:last-child { margin-left: 0 !important; width: 100%; }
+  .issues-header > div:last-child > *, .rmd-header > div:last-child > * { flex: 1 1 auto; text-align: center; white-space: nowrap; min-height: 38px; }
+  .issues-header > div:nth-child(2), .rmd-header > div:nth-child(2) { flex: 1 1 100%; order: 1; }
+  .issues-header > a, .rmd-header > a { flex: 1 1 100%; }
+  .issues-header > div:last-child, .rmd-header > div:last-child { order: 2; }
+  body .issues-stat { min-width: calc(50% - 6px); padding: 12px; }
+  .issues-stat-num { font-size: 24px; }
+  body .issues-toolbar input, body .rmd-toolbar input.rmd-search { min-width: 0; flex: 1 1 100%; font-size: 14px; }
+  body .issues-toolbar select, body .rmd-toolbar select { flex: 1 1 calc(50% - 4px); min-width: 0; font-size: 14px; }
+
+  /* ── Reminder: tab modul & kartu level jadi geser horizontal, hemat tinggi ── */
+  body .rmd-mods, body .rmd-levels { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+  .rmd-mods::-webkit-scrollbar, .rmd-levels::-webkit-scrollbar { display: none; }
+  body .rmd-mod { flex: 0 0 auto; white-space: nowrap; }
+  body .rmd-level { flex: 0 0 72%; min-width: 0; }
+}
+
+/* iPhone kecil (SE, mini) */
+@media (max-width: 380px) {
+  .topbar-upload-btn { font-size: 11px; padding: 0 6px; }
+  .tb-hide-xs { display: none; }
+  .sc-value { font-size: 24px; }
+}
