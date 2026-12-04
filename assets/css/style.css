@@ -712,8 +712,10 @@ th.col-brand-full { font-size: 10px; padding: 6px; white-space: normal; text-ali
 }
 
 @media (max-width: 768px) {
-  /* Topbar */
-  .topbar { padding: 0 1rem; height: 44px; }
+  /* Topbar — kalau tombol kanan tidak muat di satu baris, bungkus rapi ke baris ke-2
+     daripada numpuk/terpotong di layar sempit (iPhone dll). */
+  .topbar { flex-wrap: wrap; height: auto; min-height: 44px; padding: 8px 1rem; row-gap: 8px; }
+  .topbar-right { width: 100%; justify-content: flex-end; flex-wrap: wrap; row-gap: 6px; }
   .topbar-brand-pill { font-size: 10px; padding: 3px 10px; }
   .topbar-brand-full { display: none; }
   .topbar-brand-short { display: inline; }
