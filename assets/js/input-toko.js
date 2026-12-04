@@ -1,7 +1,8 @@
 // assets/js/input-toko.js — ERA-PLANOGRAM "1 Link Input Toko"
 // Satu pintu masuk untuk Store Leader: verifikasi Plant Code sekali, deteksi brand toko
 // (CONFIG.detectBrandToko), lalu susun urutan modul yang perlu diisi toko itu:
-//   - LDU & Wallbay (submit.html)      : semua toko
+//   - LDU (submit.html)                 : semua toko
+//   - Wallbay (wallbay.html)            : semua toko
 //   - Rak Aksesoris Samsung             : toko ber-brand "Samsung Store"
 //   - Rak Aksesoris Erafone             : toko ber-brand "Erafone"
 //   - Wall Branding                     : toko ber-brand "Erafone"
@@ -72,25 +73,14 @@ async function verifyPlantCode() {
 
 // LDU & Wallbay berlaku untuk semua toko; Rak Aksesoris & Wall Branding tergantung brand.
 function buildFlow(brand) {
-  var flow = ['submit.html'];
+  var flow = ['submit.html', 'wallbay.html'];
   if (brand === 'Samsung Store') flow.push('rak-samsung.html');
   if (brand === 'Erafone') { flow.push('rak-erafone.html'); flow.push('wall-branding.html'); }
   return flow;
 }
 
-// Halaman submit.html memuat LDU & Wallbay dalam satu form, tapi ditampilkan
-// sebagai 2 baris terpisah di preview supaya jelas ini 2 modul yang berbeda.
 function flowDisplayLabels(flow) {
-  var labels = [];
-  flow.forEach(function(page) {
-    if (page === 'submit.html') {
-      labels.push('📱 LDU');
-      labels.push('🏬 Wallbay');
-    } else {
-      labels.push(FLOW_LABELS[page] || page);
-    }
-  });
-  return labels;
+  return flow.map(function(page) { return FLOW_LABELS[page] || page; });
 }
 
 function renderFlowPreview() {

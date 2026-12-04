@@ -22,6 +22,12 @@ const CONFIG = {
   // Brand smartphone utama untuk kolom tabel
   BRAND_LDU_DISPLAY: ['Apple', 'Samsung', 'Oppo', 'Xiaomi', 'Huawei'],
 
+  // Brand yang di-compliance-kan di modul Wallbay (2 foto wajib per brand per toko)
+  BRAND_WALLBAY_COLUMNS: [
+    'Apple', 'Samsung', 'Oppo', 'Vivo', 'Xiaomi', 'Infinix',
+    'Realme', 'Tecno', 'Honor', 'Huawei', 'ZTE/Nubia', 'Motorola'
+  ],
+
   // Brand toko (untuk filter & summary compliance)
   BRAND_TOKO: ['Erafone', 'iBox', 'Samsung Store', 'Xiaomi Store', 'Huawei Store', 'Honor Store', 'Megastore', 'Lainnya'],
 

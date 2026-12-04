@@ -2,7 +2,7 @@
 // Requires: config.js, rak-common.js (dipakai untuk helper format/escape bersama)
 // Sumber data: Apps Script default GET (sheet ERA-PLANOGRAM) — kolom <Brand>_Wallbay_Foto / <Brand>_Wallbay2_Foto.
 
-var DISPLAY_BRANDS = CONFIG.BRAND_LDU_DISPLAY; // ['Apple','Samsung','Oppo','Xiaomi','Huawei']
+var DISPLAY_BRANDS = CONFIG.BRAND_WALLBAY_COLUMNS; // 12 brand compliance Wallbay
 var _wb = { month: '', months: [], stores: [], filtered: [], qf: '' };
 
 document.addEventListener('DOMContentLoaded', function() {

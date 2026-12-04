@@ -89,9 +89,9 @@ function loadLduWallbayStats() {
     ];
 
     var subs = rows.filter(function(r) { return rowSubmitMonthHub(r, activeMonth); });
-    var filled = 0, slots = subs.length * CONFIG.BRAND_LDU_DISPLAY.length * 2;
+    var filled = 0, slots = subs.length * CONFIG.BRAND_WALLBAY_COLUMNS.length * 2;
     subs.forEach(function(r) {
-      CONFIG.BRAND_LDU_DISPLAY.forEach(function(b) {
+      CONFIG.BRAND_WALLBAY_COLUMNS.forEach(function(b) {
         if (r[b + '_Wallbay_Foto']) filled++;
         if (r[b + '_Wallbay2_Foto']) filled++;
       });

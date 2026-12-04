@@ -7,7 +7,8 @@
 // Halaman yang diakses langsung (tanpa ?code=) tidak terpengaruh sama sekali.
 
 var FLOW_LABELS = {
-  'submit.html':         '📱 LDU & Wallbay',
+  'submit.html':         '📱 LDU',
+  'wallbay.html':        '🏬 Wallbay',
   'rak-samsung.html':    '🗄️ Rak Aksesoris',
   'rak-erafone.html':    '🗄️ Rak Aksesoris',
   'wall-branding.html':  '🎨 Wall Branding'
