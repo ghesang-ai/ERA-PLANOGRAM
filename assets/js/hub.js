@@ -20,7 +20,7 @@ var HUB_CARDS = [
     sub: 'Qty display aksesoris Samsung per toko, lengkap dengan foto bukti pemasangan.',
     href: 'rak-dashboard.html' },
   { key: 'wallbranding', accent: 'amber', icon: '🎨', eyebrow: 'MODUL VMD', title: 'Wall Branding',
-    sub: 'Qty/ukuran dan foto titik Wall Branding toko Erafone (Depan Toko, Kaca, Pilar, Kasir, Ceiling).',
+    sub: 'Lebar/Tinggi dan foto titik Wall Branding toko Erafone (Instore, Pilar, Kasir, Custom).',
     href: 'wall-branding-dashboard.html' }
 ];
 

@@ -74,10 +74,12 @@ function load() {
 function setTab(t) { _d.tab = t; history.replaceState(null, '', location.search.replace(/&tab=\w+/, '') + (t === 'qty' ? '&tab=qty' : '')); render(); }
 function setMonth(m) { _d.month = m; load(); }
 
-// qty, ukuran & foto satu titik lokasi dari data tersimpan
+// qty, ukuran (Lebar x Tinggi, cm — konsep sama seperti Wallbay) & foto satu titik lokasi dari data tersimpan
 function stateOf(it) {
   var s = _d.byKey[it.key];
-  return { has: !!(s && s.photoUrl), qty: s ? Number(s.qty) || 0 : 0, ok: s && s.ok ? s.ok : [], ukuran: s ? (s.ukuran || '') : '', s: s || null };
+  var lebar = s ? (s.lebar || '') : '', tinggi = s ? (s.tinggi || '') : '';
+  var ukuran = (lebar || tinggi) ? (lebar || '?') + ' x ' + (tinggi || '?') + ' cm' : '';
+  return { has: !!(s && s.photoUrl), qty: s ? Number(s.qty) || 0 : 0, ok: s && s.ok ? s.ok : [], ukuran: ukuran, lebar: lebar, tinggi: tinggi, s: s || null };
 }
 
 function totals() {

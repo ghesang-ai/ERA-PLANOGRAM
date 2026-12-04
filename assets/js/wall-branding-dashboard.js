@@ -253,7 +253,7 @@ function exportRakExcel() {
       if (!d.sub) { o[it.name] = ''; o[it.name + ' (Ukuran)'] = ''; return; }
       var saved = (d.row.items || []).filter(function(x) { return x.key === it.key; })[0];
       o[it.name] = (saved ? Number(saved.qty) || 0 : 0) + '/' + it.target;
-      o[it.name + ' (Ukuran)'] = saved ? (saved.ukuran || '') : '';
+      o[it.name + ' (Ukuran)'] = saved && (saved.lebar || saved.tinggi) ? (saved.lebar || '?') + 'x' + (saved.tinggi || '?') + ' cm' : '';
     });
     return o;
   });

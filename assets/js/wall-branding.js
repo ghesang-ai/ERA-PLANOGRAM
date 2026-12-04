@@ -3,14 +3,15 @@
 //           formatFotoAge, FOTO_MAX_AGE_MIN). Tidak memakai fungsi LDU di foto-upload.js.
 //
 // Mirip rak-erafone.js (verifikasi Plant Code async ke sheet master + detectBrandToko === 'Erafone',
-// tanpa katalog toko statis), bedanya tiap item/titik lokasi punya field tambahan "ukuran" (teks bebas).
+// tanpa katalog toko statis), bedanya tiap item/titik lokasi punya field tambahan Lebar & Tinggi (cm,
+// konsep sama seperti modul Wallbay).
 
 var _wb = {
   cfg:    null,   // isi assets/data/wall-branding.json ({ items: [...] })
   areas:  {},     // isi assets/data/store-areas.json (plantCode -> area)
   store:  null,   // { code, name, area }
   items:  [],     // = _wb.cfg.items (semua titik lokasi berlaku untuk semua toko Erafone)
-  st:     {},     // key -> { ok:[bool], file:{base64,meta}|null, url, fileId, meta, err, ukuran }
+  st:     {},     // key -> { ok:[bool], file:{base64,meta}|null, url, fileId, meta, err, lebar, tinggi }
   month:  ''
 };
 var _wbSubmitted = false;
@@ -85,7 +86,7 @@ async function verifyPlantCode() {
   _wb.month = rkMonthNow();
   _wb.items = _wb.cfg.items;
   _wb.st = {};
-  _wb.items.forEach(function(it) { _wb.st[it.key] = { ok: it.types.map(function() { return true; }), file: null, url: '', fileId: '', meta: null, err: '', ukuran: '' }; });
+  _wb.items.forEach(function(it) { _wb.st[it.key] = { ok: it.types.map(function() { return true; }), file: null, url: '', fileId: '', meta: null, err: '', lebar: '', tinggi: '' }; });
   _wbSubmitted = false;
 
   document.getElementById('verify-result').style.display = 'none';
@@ -120,7 +121,7 @@ function loadPreviousSubmit() {
       json.data.items.forEach(function(saved) {
         var s = _wb.st[saved.key];
         if (!s) return;
-        s.ukuran = saved.ukuran || '';
+        s.lebar = saved.lebar || ''; s.tinggi = saved.tinggi || '';
         if (!saved.photoUrl) return;
         s.url = saved.photoUrl; s.fileId = saved.fileId || rkFileId(saved.photoUrl); s.meta = saved.meta || null;
         if (saved.ok && saved.ok.length === s.ok.length) s.ok = saved.ok;
@@ -157,8 +158,8 @@ function rkThumbSrc(s) {
   return '';
 }
 
-function setUkuran(key, val) {
-  _wb.st[key].ukuran = val;
+function setWbSize(key, which, val) {
+  _wb.st[key][which] = val;
   updateSummary();
 }
 
@@ -200,8 +201,14 @@ function renderItems() {
           '<div class="rak-body">' +
             '<div class="rak-top"><div class="rak-name"><span class="rak-no">' + no + '.</span>' + escHtml(it.name) + '</div>' + pill + '</div>' +
             '<div class="rak-hint">' + hint + '</div>' +
-            '<input type="text" class="field-input" style="padding:7px 10px;font-size:13px" placeholder="Ukuran, misal 300x200 cm" ' +
-              'value="' + escHtml(s.ukuran) + '" oninput="setUkuran(\'' + it.key + '\',this.value)">' +
+            '<div class="wb-size-row">' +
+              '<div class="wb-size-field"><div class="field-label">Lebar (cm)</div>' +
+                '<input type="number" inputmode="decimal" min="0" class="field-input wb-size-input" placeholder="cm" ' +
+                  'value="' + escHtml(s.lebar) + '" oninput="setWbSize(\'' + it.key + '\',\'lebar\',this.value)"></div>' +
+              '<div class="wb-size-field"><div class="field-label">Tinggi (cm)</div>' +
+                '<input type="number" inputmode="decimal" min="0" class="field-input wb-size-input" placeholder="cm" ' +
+                  'value="' + escHtml(s.tinggi) + '" oninput="setWbSize(\'' + it.key + '\',\'tinggi\',this.value)"></div>' +
+            '</div>' +
             '<div class="rak-actions">' +
               '<label class="rak-btn" for="rf-' + it.key + '">' + (has ? '🔄 Ganti Foto' : '📷 Ambil / Pilih Foto') + '</label>' +
               '<input type="file" id="rf-' + it.key + '" accept="image/*" style="display:none" onchange="onRakFoto(\'' + it.key + '\',this)">' +
@@ -377,7 +384,7 @@ async function submitRak() {
       items: _wb.items.map(function(it) {
         var s = _wb.st[it.key], has = rkHasPhoto(it.key);
         return { key: it.key, name: it.name, target: it.target, types: it.types, ok: s.ok, qty: rkQty(it),
-                 ukuran: s.ukuran || '', photoUrl: has ? s.url : '', fileId: has ? s.fileId : '', meta: has ? s.meta : null };
+                 lebar: s.lebar || '', tinggi: s.tinggi || '', photoUrl: has ? s.url : '', fileId: has ? s.fileId : '', meta: has ? s.meta : null };
       })
     };
     var r2 = await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) });

@@ -1,37 +1,30 @@
 {
- "_note": "Data Wall Branding Erafone. TIDAK ada daftar 'stores' statis — universe toko diturunkan dinamis dari sheet master (sama seperti rak-erafone.json) via CONFIG.detectBrandToko(storeName) === 'Erafone'. Item di sini = TITIK LOKASI branding dinding (bukan per brand HP). target = qty titik yang perlu ada di toko (default 1, editable). Tiap titik diisi qty + ukuran (teks bebas cm/m) + foto saat submit.",
+ "_note": "Data Wall Branding Erafone. TIDAK ada daftar 'stores' statis — universe toko diturunkan dinamis dari sheet master (sama seperti rak-erafone.json) via CONFIG.detectBrandToko(storeName) === 'Erafone'. Item di sini = TITIK LOKASI branding dinding (bukan per brand HP). target = qty titik yang perlu ada di toko (default 1, editable). Tiap titik diisi Lebar & Tinggi (cm, seperti modul Wallbay) + foto saat submit.",
  "items": [
   {
-   "key": "depan-toko",
-   "name": "Branding Depan Toko",
-   "target": 1,
-   "types": ["Qty 1"],
-   "selected": false
-  },
-  {
-   "key": "kaca-etalase",
-   "name": "Branding Kaca/Etalase",
+   "key": "instore",
+   "name": "Wallbranding Instore",
    "target": 1,
    "types": ["Qty 1"],
    "selected": false
   },
   {
    "key": "pilar",
-   "name": "Branding Pilar",
+   "name": "Wallbranding Pilar",
    "target": 1,
    "types": ["Qty 1"],
    "selected": false
   },
   {
    "key": "kasir",
-   "name": "Branding Kasir",
+   "name": "Wallbranding Kasir",
    "target": 1,
    "types": ["Qty 1"],
    "selected": false
   },
   {
-   "key": "ceiling",
-   "name": "Branding Ceiling/Langit-langit",
+   "key": "custom",
+   "name": "Wallbranding Custom",
    "target": 1,
    "types": ["Qty 1"],
    "selected": false

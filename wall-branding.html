@@ -7,6 +7,12 @@
   <link rel="stylesheet" href="assets/css/style.css?v=3">
   <link rel="stylesheet" href="assets/css/submit.css">
   <link rel="stylesheet" href="assets/css/rak-samsung.css?v=1">
+  <style>
+    .wb-size-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 10px; }
+    .wb-size-field .field-label { margin-bottom: 4px; font-size: 11.5px; }
+    .wb-size-input { padding: 8px 10px; font-size: 14px; }
+    @media (max-width: 360px) { .wb-size-row { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body class="submit-page rak-page">
 
@@ -72,7 +78,7 @@
         <div class="step-badge">2</div>
         <div>
           <div class="form-card-title">Update Titik Wall Branding</div>
-          <div class="form-card-sub">Isi ukuran (cm/m) &amp; upload 1 foto per titik lokasi</div>
+          <div class="form-card-sub">Isi Lebar &amp; Tinggi (cm) &amp; upload 1 foto per titik lokasi</div>
         </div>
         <div class="ldu-total-badge" id="items-badge">0 / 0 item</div>
       </div>
@@ -85,7 +91,7 @@
           <li><b>Jangan</b> upload screenshot</li>
           <li>Jika ada titik yang belum ada branding, <b>tidak perlu upload</b> foto titik tersebut</li>
           <li>Foto harus <b>baru diambil dari kamera</b> (maks 2 jam) dan izin lokasi harus aktif</li>
-          <li>Isi <b>ukuran</b> branding (contoh: <code>300x200 cm</code>) sebelum / sesudah upload foto</li>
+          <li>Isi <b>Lebar &amp; Tinggi (cm)</b> branding titik tsb sebelum / sesudah upload foto</li>
         </ul>
       </div>
 
@@ -159,6 +165,6 @@
   <script src="assets/js/vendor/exifr.min.js"></script>
   <script src="assets/js/foto-upload.js?v=4"></script>
   <script src="assets/js/flow-chain.js?v=2"></script>
-  <script src="assets/js/wall-branding.js?v=2"></script>
+  <script src="assets/js/wall-branding.js?v=3"></script>
 </body>
 </html>

@@ -918,8 +918,8 @@ function getRakErafone(params) {
 // ============================================================
 // WALL BRANDING ERAFONE — halaman wall-branding.html
 // Struktur identik dengan RAK_ERAFONE di atas, hanya sheet/folder Drive beda dan tiap item
-// punya field tambahan "ukuran" (teks bebas, mis. "300x200 cm") yang diisi manual per toko.
-// Item = titik lokasi branding (bukan per brand HP): Depan Toko, Kaca/Etalase, Pilar, Kasir, Ceiling.
+// punya field tambahan "lebar" & "tinggi" (angka cm, konsep sama seperti modul Wallbay) yang diisi manual per toko.
+// Item = titik lokasi branding (bukan per brand HP): Wallbranding Instore, Pilar, Kasir, Custom.
 // Scope toko sama seperti Rak Erafone: diturunkan dinamis dari sheet master via detectBrandToko.
 // ============================================================
 const WALL_BRANDING_SHEET  = 'WALL_BRANDING';
@@ -998,7 +998,7 @@ function saveWallBranding(payload) {
     return {
       key: String(it.key || '').slice(0, 60), name: String(it.name || '').slice(0, 80),
       target: target, types: Array.isArray(it.types) ? it.types.map(String).slice(0, 8) : [],
-      ok: ok, qty: qty, ukuran: String(it.ukuran || '').slice(0, 60),
+      ok: ok, qty: qty, lebar: String(it.lebar || '').slice(0, 20), tinggi: String(it.tinggi || '').slice(0, 20),
       photoUrl: hasPhoto ? String(it.photoUrl) : '', fileId: hasPhoto ? String(it.fileId || '') : '',
       meta: (hasPhoto && m) ? { takenAt: m.takenAt || '', device: m.device || '', lat: m.lat, lng: m.lng, address: m.address || '' } : null
     };
