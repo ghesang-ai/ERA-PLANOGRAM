@@ -4,10 +4,9 @@
 .submit-page { background: var(--gray-50); }
 
 .submit-header {
-  background: white;
-  border-bottom: 1px solid var(--gray-200);
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #4f46e5 100%);
   position: sticky; top: 0; z-index: 100;
-  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  box-shadow: 0 4px 24px rgba(37,99,235,.3);
 }
 .submit-header-inner {
   max-width: 720px; margin: 0 auto;
