@@ -7,6 +7,18 @@
   <link rel="stylesheet" href="assets/css/style.css?v=3">
   <link rel="stylesheet" href="assets/css/submit.css">
   <link rel="stylesheet" href="assets/css/rak-samsung.css?v=1">
+  <style>
+    .brand-picker-toolbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+    .brand-picker-count { font-size:12.5px; color:#64748b; font-weight:700; white-space:nowrap; }
+    .brand-chip-wrap { display:flex; flex-wrap:wrap; gap:8px; max-height:320px; overflow-y:auto; padding:4px 2px 4px 0; margin-bottom:4px; }
+    .brand-chip { padding:7px 13px; border-radius:999px; border:1.5px solid #e2e8f0; background:#fff; font-size:12.5px; font-weight:700; color:#475569; cursor:pointer; transition:.12s; user-select:none; white-space:nowrap; display:flex; align-items:center; gap:5px; }
+    .brand-chip:hover { border-color:#93c5fd; background:#f8fafc; }
+    .brand-chip.active { background:#2563eb; border-color:#2563eb; color:#fff; }
+    .brand-chip .ck { font-size:11px; opacity:.9; }
+    .bp-quick-btn { font-size:12px; font-weight:700; padding:6px 12px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; color:#334155; cursor:pointer; }
+    .bp-quick-btn:hover { background:#f1f5f9; }
+    .bp-empty-step3 { padding:28px 16px; text-align:center; color:#94a3b8; font-size:13.5px; }
+  </style>
 </head>
 <body class="submit-page rak-page">
 
@@ -66,10 +78,35 @@
       </div>
     </div>
 
-    <!-- ── STEP 2: Update Qty Display Acc + Foto ── -->
-    <div class="form-card form-card--disabled" id="step-items">
+    <!-- ── STEP 2: Pilih Brand ── -->
+    <div class="form-card form-card--disabled" id="step-pick">
       <div class="form-card-header">
         <div class="step-badge">2</div>
+        <div>
+          <div class="form-card-title">Brand Apa Saja yang Ada Display di Toko Ini?</div>
+          <div class="form-card-sub">Tap brand yang ada — hanya brand terpilih yang perlu diisi qty &amp; foto di bawah</div>
+        </div>
+        <div class="ldu-total-badge" id="pick-badge">0 / 0 dipilih</div>
+      </div>
+
+      <div id="pick-carry-banner" class="rak-banner" style="display:none"></div>
+
+      <div class="brand-picker-toolbar">
+        <div class="checklist-search-wrap" style="flex:1;min-width:160px">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="bp-search" placeholder="Cari brand..." oninput="renderChips()">
+        </div>
+        <button type="button" class="bp-quick-btn" onclick="clearPicks()">✕ Kosongkan</button>
+        <span class="brand-picker-count" id="bp-count">0 brand dipilih</span>
+      </div>
+
+      <div class="brand-chip-wrap" id="brand-chips"></div>
+    </div>
+
+    <!-- ── STEP 3: Update Qty Display Acc + Foto ── -->
+    <div class="form-card form-card--disabled" id="step-items">
+      <div class="form-card-header">
+        <div class="step-badge">3</div>
         <div>
           <div class="form-card-title">Update Qty Display Acc</div>
           <div class="form-card-sub">Upload 1 foto per brand aksesoris · Isi qty yang ter-display</div>
@@ -83,7 +120,7 @@
         <ul>
           <li>Foto dengan mode <b>potrait / vertikal</b> (rasio 3:4) agar pas di frame</li>
           <li><b>Jangan</b> upload screenshot</li>
-          <li>Jika ada brand yang kosong, <b>tidak perlu upload</b> foto brand tersebut</li>
+          <li>Hanya brand yang kamu pilih di Step 2 yang muncul di sini</li>
           <li>Foto harus <b>baru diambil dari kamera</b> (maks 2 jam) dan izin lokasi harus aktif</li>
         </ul>
       </div>
@@ -93,10 +130,10 @@
       <div class="checklist-filter-bar">
         <div class="checklist-search-wrap">
           <span class="search-icon">🔍</span>
-          <input type="text" id="rk-search" placeholder="Cari brand..." oninput="renderItems()">
+          <input type="text" id="rk-search" placeholder="Cari brand terpilih..." oninput="renderItems()">
         </div>
         <select id="rk-filter" onchange="renderItems()">
-          <option value="">Semua brand</option>
+          <option value="">Semua brand terpilih</option>
           <option value="empty">Belum ada foto</option>
           <option value="filled">Sudah ada foto</option>
         </select>
@@ -108,10 +145,10 @@
       </div>
     </div>
 
-    <!-- ── STEP 3: Konfirmasi ── -->
+    <!-- ── STEP 4: Konfirmasi ── -->
     <div class="form-card form-card--disabled" id="step-submit">
       <div class="form-card-header">
-        <div class="step-badge">3</div>
+        <div class="step-badge">4</div>
         <div>
           <div class="form-card-title">Konfirmasi &amp; Kirim</div>
           <div class="form-card-sub">Periksa ringkasan sebelum mengirim</div>
@@ -158,6 +195,6 @@
   <script src="assets/js/vendor/exifr.min.js"></script>
   <script src="assets/js/foto-upload.js?v=4"></script>
   <script src="assets/js/flow-chain.js?v=2"></script>
-  <script src="assets/js/rak-erafone.js?v=2"></script>
+  <script src="assets/js/rak-erafone.js?v=3"></script>
 </body>
 </html>

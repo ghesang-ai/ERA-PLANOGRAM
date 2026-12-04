@@ -768,6 +768,10 @@ function getRakSamsung(params) {
 // Struktur identik dengan RAK_SAMSUNG di atas, hanya sheet/folder Drive beda.
 // Universe toko Erafone TIDAK pakai katalog statis seperti rak-samsung.json —
 // diturunkan dinamis dari sheet master (CONFIG.detectBrandToko di sisi client).
+// Daftar brand aksesoris (rak-erafone.json) ada 95 brand — tidak semua toko punya semua brand,
+// jadi tiap item punya field "selected" (dikirim dari client, lihat Step "Pilih Brand" di
+// rak-erafone.js) menandai brand mana yang memang dipajang toko ini; field ini disimpan balik
+// ke items_json supaya pilihan brand toko ter-ingat otomatis bulan berikutnya.
 // ============================================================
 const ERAFONE_SHEET   = 'RAK_ERAFONE';
 const ERAFONE_FOLDER  = 'Rak Aksesoris Erafone';
@@ -830,7 +834,7 @@ function saveRakErafone(payload) {
   var storeName = (payload.storeName || plantCode).toString().trim();
   var items     = payload.items;
   if (!plantCode) return { status: 'error', message: 'Plant Code kosong' };
-  if (!Array.isArray(items) || items.length === 0 || items.length > 60) return { status: 'error', message: 'Daftar item tidak valid' };
+  if (!Array.isArray(items) || items.length === 0 || items.length > 120) return { status: 'error', message: 'Daftar item tidak valid' };
 
   var qtyActual = 0, qtyTarget = 0, kurang = 0, fotoCount = 0;
   var clean = items.map(function(it) {
@@ -845,7 +849,7 @@ function saveRakErafone(payload) {
     return {
       key: String(it.key || '').slice(0, 60), name: String(it.name || '').slice(0, 80),
       target: target, types: Array.isArray(it.types) ? it.types.map(String).slice(0, 8) : [],
-      ok: ok, qty: qty,
+      ok: ok, qty: qty, selected: !!it.selected,
       photoUrl: hasPhoto ? String(it.photoUrl) : '', fileId: hasPhoto ? String(it.fileId || '') : '',
       meta: (hasPhoto && m) ? { takenAt: m.takenAt || '', device: m.device || '', lat: m.lat, lng: m.lng, address: m.address || '' } : null
     };

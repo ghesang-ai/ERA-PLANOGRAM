@@ -5,12 +5,18 @@
 // Beda dari rak-samsung.js: TIDAK ada katalog toko statis (rak-samsung.json punya "stores").
 // Verifikasi Plant Code di sini ASYNC — toko divalidasi langsung dari sheet master
 // (CONFIG.API_URL) lalu dicek CONFIG.detectBrandToko(storeName) === 'Erafone'.
+//
+// Daftar brand ada 95 (rak-erafone.json), tidak semua toko punya semua brand, jadi ada Step
+// "Pilih Brand" (_ef.picked) sebelum Step Qty & Foto supaya hanya brand relevan yang perlu
+// diisi/discroll. Brand yang dipilih ikut disimpan ke sheet (field "selected" per item) supaya
+// bulan berikutnya pilihan brand toko ini otomatis ter-ingat (lihat loadPreviousSubmit()).
 
 var _ef = {
   cfg:    null,   // isi assets/data/rak-erafone.json ({ items: [...] })
   areas:  {},     // isi assets/data/store-areas.json (plantCode -> area)
   store:  null,   // { code, name, area }
-  items:  [],     // = _ef.cfg.items (semua brand berlaku untuk semua toko Erafone)
+  items:  [],     // = _ef.cfg.items (semua 95 brand, dipakai sebagai master list Step 2)
+  picked: {},     // key -> true (brand yang dicentang di Step 2)
   st:     {},     // key -> { ok:[bool], file:{base64,meta}|null, url, fileId, meta, err }
   month:  ''
 };
@@ -85,6 +91,7 @@ async function verifyPlantCode() {
   _ef.store = { code: code, name: storeName, area: _ef.areas[code] || '-' };
   _ef.month = rkMonthNow();
   _ef.items = _ef.cfg.items;
+  _ef.picked = {};
   _ef.st = {};
   _ef.items.forEach(function(it) { _ef.st[it.key] = { ok: it.types.map(function() { return true; }), file: null, url: '', fileId: '', meta: null, err: '' }; });
   _efSubmitted = false;
@@ -93,17 +100,26 @@ async function verifyPlantCode() {
   document.getElementById('info-store-name').textContent = storeName;
   document.getElementById('info-plant-code').textContent = code;
   document.getElementById('info-area').textContent = _ef.store.area;
-  document.getElementById('info-item-count').textContent = '🗄️ ' + _ef.items.length + ' brand perlu diupdate';
+  document.getElementById('info-item-count').textContent = '🗄️ ' + _ef.items.length + ' brand aksesoris tersedia dipilih';
   document.getElementById('store-info').style.display = 'flex';
 
   unlockSteps();
   updateProgress(2);
-  loadPreviousSubmit();
+  renderChips();
   renderItems();
-  setTimeout(function() { document.getElementById('step-items').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+  loadPreviousSubmit();
+  setTimeout(function() { document.getElementById('step-pick').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
 }
 
-// Pre-fill dari submit sebelumnya bulan ini (supaya bisa melengkapi brand yang kosong)
+function prevMonthStr(ym) {
+  var p = ym.split('-'), y = parseInt(p[0], 10), m = parseInt(p[1], 10) - 1;
+  if (m < 1) { m = 12; y -= 1; }
+  return y + '-' + String(m).padStart(2, '0');
+}
+
+// Pre-fill dari submit sebelumnya bulan ini (supaya bisa melengkapi brand yang kosong).
+// Kalau belum ada submit bulan ini sama sekali, coba carry-forward daftar brand (bukan foto)
+// dari bulan lalu supaya toko tidak perlu pilih ulang brand dari nol tiap bulan.
 function loadPreviousSubmit() {
   var banner = document.getElementById('prev-submit-banner');
   banner.style.display = 'none';
@@ -116,11 +132,16 @@ function loadPreviousSubmit() {
     .then(function(r) { return r.json(); })
     .then(function(json) {
       if (!_ef.store || _ef.store.code !== code) return;          // sudah ganti toko
-      if (json.status !== 'success' || !json.data || !json.data.items) return;
+      if (json.status !== 'success' || !json.data || !json.data.items) {
+        loadPrevMonthSelection(code);
+        return;
+      }
       var filled = 0;
       json.data.items.forEach(function(saved) {
         var s = _ef.st[saved.key];
-        if (!s || !saved.photoUrl) return;
+        if (!s) return;
+        if (saved.selected || saved.photoUrl) _ef.picked[saved.key] = true;
+        if (!saved.photoUrl) return;
         s.url = saved.photoUrl; s.fileId = saved.fileId || rkFileId(saved.photoUrl); s.meta = saved.meta || null;
         if (saved.ok && saved.ok.length === s.ok.length) s.ok = saved.ok;
         filled++;
@@ -130,9 +151,38 @@ function loadPreviousSubmit() {
         banner.innerHTML = '<span style="font-size:16px">✅</span><div><strong>Submit bulan ini terdeteksi (' + filled + ' brand sudah ada foto)</strong>' +
           '<div style="font-size:12px;margin-top:2px">Brand yang sudah ada foto tidak perlu diupload ulang. Lengkapi yang kosong lalu kirim lagi.</div></div>';
       }
+      renderChips();
       renderItems();
     })
     .catch(function() { /* offline / belum ada data: form tetap jalan */ });
+}
+
+// Belum ada submit bulan ini: tarik daftar brand (bukan fotonya) dari submit bulan lalu
+function loadPrevMonthSelection(code) {
+  var url = new URL(CONFIG.API_URL);
+  url.searchParams.set('action', 'getRakErafone');
+  url.searchParams.set('store', code);
+  url.searchParams.set('month', prevMonthStr(_ef.month));
+  fetch(url.toString())
+    .then(function(r) { return r.json(); })
+    .then(function(json) {
+      if (!_ef.store || _ef.store.code !== code) return;
+      if (json.status !== 'success' || !json.data || !json.data.items) return;
+      var carried = 0;
+      json.data.items.forEach(function(saved) {
+        if (!_ef.st[saved.key]) return;
+        if (saved.selected) { _ef.picked[saved.key] = true; carried++; }
+      });
+      if (carried > 0) {
+        var banner = document.getElementById('pick-carry-banner');
+        banner.style.display = 'flex';
+        banner.innerHTML = '<span style="font-size:16px">📋</span><div><strong>' + carried + ' brand di-carry otomatis dari submit bulan lalu</strong>' +
+          '<div style="font-size:12px;margin-top:2px">Cek lagi apakah masih sesuai, lalu lengkapi foto &amp; qty bulan ini.</div></div>';
+        renderChips();
+        renderItems();
+      }
+    })
+    .catch(function() { /* offline / belum ada histori: form tetap jalan, pilih manual */ });
 }
 
 function rkFileId(url) {
@@ -156,13 +206,59 @@ function rkThumbSrc(s) {
   return '';
 }
 
-// ── Step 2: daftar brand ──
+// ── Step 2: pilih brand (chip picker) ──
+function renderChips() {
+  if (!_ef.store) return;
+  var q = (document.getElementById('bp-search').value || '').toLowerCase();
+  var visible = _ef.items.filter(function(it) { return !q || it.name.toLowerCase().indexOf(q) !== -1; });
+  document.getElementById('brand-chips').innerHTML = visible.map(function(it) {
+    var active = !!_ef.picked[it.key];
+    return '<div class="brand-chip' + (active ? ' active' : '') + '" onclick="toggleBrand(\'' + it.key + '\')">' +
+      '<span class="ck">' + (active ? '✓' : '+') + '</span>' + escHtml(it.name) + '</div>';
+  }).join('') || '<div class="cl-empty">Tidak ada brand ditemukan</div>';
+  updatePickCount();
+}
+
+function toggleBrand(key) {
+  if (_ef.picked[key]) delete _ef.picked[key]; else _ef.picked[key] = true;
+  renderChips();
+  renderItems();
+}
+
+function clearPicks() {
+  _ef.picked = {};
+  renderChips();
+  renderItems();
+}
+
+function updatePickCount() {
+  var n = Object.keys(_ef.picked).length;
+  document.getElementById('bp-count').textContent = n + ' brand dipilih';
+  document.getElementById('pick-badge').textContent = n + ' / ' + _ef.items.length + ' dipilih';
+}
+
+// Brand yang perlu ditampilkan di Step 3: yang dicentang di Step 2, ATAU yang sudah ada data
+// (foto/qty) — supaya brand dengan data nyata tidak pernah hilang diam-diam walau tidak dicentang.
+function visibleBrandList() {
+  return _ef.items.filter(function(it) { return _ef.picked[it.key] || rkHasPhoto(it.key); });
+}
+
+// ── Step 3: daftar brand terpilih ──
 function renderItems() {
   if (!_ef.store) return;
   var q = (document.getElementById('rk-search').value || '').toLowerCase();
   var f = document.getElementById('rk-filter').value;
 
-  var visible = _ef.items.filter(function(it, i) {
+  var picked = visibleBrandList();
+  if (picked.length === 0) {
+    document.getElementById('items-badge').textContent = '0 / 0 item';
+    document.getElementById('rk-count').textContent = '0 item';
+    document.getElementById('rak-list').innerHTML = '<div class="bp-empty-step3">👆 Pilih brand dulu di Step 2 — brand yang kamu tap akan muncul di sini untuk diisi qty &amp; foto.</div>';
+    updateSummary();
+    return;
+  }
+
+  var visible = picked.filter(function(it) {
     if (q && it.name.toLowerCase().indexOf(q) === -1) return false;
     if (f === 'empty'  && rkHasPhoto(it.key))  return false;
     if (f === 'filled' && !rkHasPhoto(it.key)) return false;
@@ -217,9 +313,10 @@ function renderItems() {
 }
 
 function updateItemsBadge() {
-  var filled = _ef.items.filter(function(it) { return rkHasPhoto(it.key); }).length;
+  var picked = visibleBrandList();
+  var filled = picked.filter(function(it) { return rkHasPhoto(it.key); }).length;
   var badge = document.getElementById('items-badge');
-  badge.textContent = filled + ' / ' + _ef.items.length + ' item';
+  badge.textContent = filled + ' / ' + picked.length + ' item';
   badge.classList.toggle('badge-has-value', filled > 0);
 }
 
@@ -311,24 +408,34 @@ function rkCropCompress(file, cb) {
   reader.readAsDataURL(file);
 }
 
-// ── Step 3: ringkasan ──
+// ── Step 4: ringkasan ──
 function updateSummary() {
   if (!_ef.store) return;
-  var filled = _ef.items.filter(function(it) { return rkHasPhoto(it.key); });
-  var empty  = _ef.items.filter(function(it) { return !rkHasPhoto(it.key); });
-  var target = _ef.items.reduce(function(a, it) { return a + it.target; }, 0);
-  var actual = _ef.items.reduce(function(a, it) { return a + rkQty(it); }, 0);
+  var picked = visibleBrandList();
+  var filled = picked.filter(function(it) { return rkHasPhoto(it.key); });
+  var empty  = picked.filter(function(it) { return !rkHasPhoto(it.key); });
+  var target = picked.reduce(function(a, it) { return a + it.target; }, 0);
+  var actual = picked.reduce(function(a, it) { return a + rkQty(it); }, 0);
   var pct    = target ? Math.round(actual / target * 100) : 0;
+
+  if (picked.length === 0) {
+    document.getElementById('submit-summary').innerHTML =
+      '<div class="summary-row"><div class="summary-label">Status</div><div class="summary-value" style="color:#94a3b8">Belum ada brand dipilih di Step 2</div></div>';
+    document.getElementById('btn-submit').disabled = true;
+    return;
+  }
 
   document.getElementById('submit-summary').innerHTML =
     '<div class="summary-row"><div class="summary-label">Toko</div><div class="summary-value"><strong>' + escHtml(_ef.store.name) + '</strong></div></div>' +
     '<div class="summary-row"><div class="summary-label">Plant Code</div><div class="summary-value"><code>' + escHtml(_ef.store.code) + '</code> · Periode ' + rkMonthLabel(_ef.month) + '</div></div>' +
-    '<div class="summary-row"><div class="summary-label">Brand Ada Foto</div><div class="summary-value"><strong style="font-size:18px;color:var(--blue)">' + filled.length + '</strong> dari ' + _ef.items.length + ' brand' +
+    '<div class="summary-row"><div class="summary-label">Brand Dipilih</div><div class="summary-value"><strong>' + picked.length + '</strong> dari ' + _ef.items.length + ' total brand</div></div>' +
+    '<div class="summary-row"><div class="summary-label">Brand Ada Foto</div><div class="summary-value"><strong style="font-size:18px;color:var(--blue)">' + filled.length + '</strong> dari ' + picked.length + ' brand terpilih' +
       (rkPendingCount() ? ' <span style="color:var(--gray-400);font-size:12px">(' + rkPendingCount() + ' foto baru akan diupload)</span>' : '') + '</div></div>' +
     '<div class="summary-row"><div class="summary-label">Qty Display</div><div class="summary-value"><strong>' + actual + ' / ' + target + '</strong> unit (' + pct + '%)</div></div>' +
     '<div class="summary-row"><div class="summary-label">Brand Kosong</div><div class="summary-value">' +
       (empty.length ? '<div class="rak-miss">' + empty.map(function(it) { return '<span>' + escHtml(it.name) + '</span>'; }).join('') + '</div>'
-                    : '<span style="color:#15803d;font-weight:600">Semua brand sudah ada foto 🎉</span>') + '</div></div>';
+                    : '<span style="color:#15803d;font-weight:600">Semua brand terpilih sudah ada foto 🎉</span>') + '</div></div>';
+  document.getElementById('btn-submit').disabled = false;
 }
 
 function rkMonthLabel(m) {
@@ -340,13 +447,15 @@ function rkMonthLabel(m) {
 // ── Kirim: upload foto baru satu per satu → simpan data ──
 async function submitRak() {
   if (!_ef.store) { showToast('Verifikasi Plant Code terlebih dahulu.'); return; }
-  var filled = _ef.items.filter(function(it) { return rkHasPhoto(it.key); });
+  var picked = visibleBrandList();
+  if (picked.length === 0) { showToast('⚠️ Pilih minimal 1 brand di Step 2 terlebih dahulu.'); return; }
+  var filled = picked.filter(function(it) { return rkHasPhoto(it.key); });
   if (filled.length === 0) { showToast('⚠️ Belum ada foto. Upload minimal 1 brand sebelum mengirim.'); return; }
 
   var btn = document.getElementById('btn-submit'), txt = document.getElementById('btn-submit-text');
   btn.disabled = true;
 
-  var todo = _ef.items.filter(function(it) { return _ef.st[it.key].file; });
+  var todo = picked.filter(function(it) { return _ef.st[it.key].file; });
   var failed = 0;
   for (var i = 0; i < todo.length; i++) {
     var it = todo[i], s = _ef.st[it.key];
@@ -381,9 +490,10 @@ async function submitRak() {
   try {
     var payload = {
       action: 'saveRakErafone', plantCode: _ef.store.code, storeName: _ef.store.name,
-      items: _ef.items.map(function(it) {
+      items: visibleBrandList().map(function(it) {
         var s = _ef.st[it.key], has = rkHasPhoto(it.key);
         return { key: it.key, name: it.name, target: it.target, types: it.types, ok: s.ok, qty: rkQty(it),
+                 selected: !!_ef.picked[it.key],
                  photoUrl: has ? s.url : '', fileId: has ? s.fileId : '', meta: has ? s.meta : null };
       })
     };
@@ -415,12 +525,16 @@ function closeSuccess() {
 }
 
 function resetForm() {
-  _ef.store = null; _ef.items = []; _ef.st = {}; _efSubmitted = false;
+  _ef.store = null; _ef.items = []; _ef.picked = {}; _ef.st = {}; _efSubmitted = false;
   document.getElementById('input-plant-code').value = '';
   document.getElementById('verify-result').style.display = 'none';
   document.getElementById('store-info').style.display = 'none';
   document.getElementById('prev-submit-banner').style.display = 'none';
+  document.getElementById('pick-carry-banner').style.display = 'none';
   document.getElementById('success-overlay').style.display = 'none';
+  document.getElementById('brand-chips').innerHTML = '';
+  document.getElementById('bp-count').textContent = '0 brand dipilih';
+  document.getElementById('pick-badge').textContent = '0 / 0 dipilih';
   document.getElementById('rak-list').innerHTML = '<div class="cl-empty">Verifikasi Plant Code terlebih dahulu</div>';
   document.getElementById('submit-summary').innerHTML = '';
   lockSteps();
@@ -437,11 +551,13 @@ function showVerifyError(msg) {
 }
 
 function unlockSteps() {
+  document.getElementById('step-pick').classList.remove('form-card--disabled');
   document.getElementById('step-items').classList.remove('form-card--disabled');
   document.getElementById('step-submit').classList.remove('form-card--disabled');
   document.getElementById('btn-submit').disabled = false;
 }
 function lockSteps() {
+  document.getElementById('step-pick').classList.add('form-card--disabled');
   document.getElementById('step-items').classList.add('form-card--disabled');
   document.getElementById('step-submit').classList.add('form-card--disabled');
   document.getElementById('btn-submit').disabled = true;
@@ -449,7 +565,7 @@ function lockSteps() {
 }
 
 function updateProgress(step) {
-  var pct = step === 1 ? 10 : step === 2 ? 50 : step === 3 ? 80 : 100;
+  var pct = step === 1 ? 10 : step === 2 ? 40 : step === 3 ? 70 : 100;
   var bar = document.getElementById('progress-bar');
   if (bar) bar.style.width = pct + '%';
 }
