@@ -1,0 +1,946 @@
+/* ============================================================
+   ERA-UI.CSS — ERA-PLANOGRAM v2 Design System
+   Single source of truth · Vanilla CSS · No build step
+   ============================================================ */
+
+/* ── 0. GOOGLE FONTS ── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* ── 1. DESIGN TOKENS ── */
+:root {
+  /* Brand Blues */
+  --era-blue:       #0078D4;
+  --era-blue-action:#0068BC;
+  --era-blue-hover: #0756A3;
+  --era-cyan:       #00B9F1;
+  --era-ice:        #EAF7FF;
+
+  /* Neutrals */
+  --era-bg:         #F4F8FC;
+  --era-surface:    #FFFFFF;
+  --era-navy:       #10243E;
+  --era-text:       #10243E;
+  --era-secondary:  #475569;
+  --era-muted:      #64748B;
+  --era-border:     #DCE6EF;
+  --era-border-soft:#E8EFF6;
+
+  /* Semantic */
+  --era-success:    #15803D;
+  --era-success-bg: #DCFCE7;
+  --era-warning:    #B45309;
+  --era-warning-bg: #FEF3C7;
+  --era-danger:     #DC2626;
+  --era-danger-bg:  #FEE2E2;
+  --era-info:       #0078D4;
+  --era-info-bg:    #EAF7FF;
+  --era-muted-bg:   #F1F5F9;
+
+  /* Radius */
+  --era-radius-sm:  6px;
+  --era-radius:     8px;
+  --era-radius-md:  12px;
+  --era-radius-lg:  16px;
+  --era-radius-xl:  20px;
+
+  /* Spacing (4px grid) */
+  --era-sp-1:  4px;
+  --era-sp-2:  8px;
+  --era-sp-3:  12px;
+  --era-sp-4:  16px;
+  --era-sp-5:  20px;
+  --era-sp-6:  24px;
+  --era-sp-8:  32px;
+  --era-sp-10: 40px;
+
+  /* Shadow */
+  --era-shadow-xs: 0 1px 2px rgba(16,36,62,.04);
+  --era-shadow-sm: 0 1px 4px rgba(16,36,62,.06), 0 2px 8px rgba(16,36,62,.04);
+  --era-shadow-md: 0 4px 16px rgba(16,36,62,.08), 0 1px 4px rgba(16,36,62,.04);
+
+  /* Typography */
+  --era-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Layout */
+  --era-header-h: 60px;
+  --era-nav-h: 64px;
+  --era-page-px: 32px;
+  --era-page-py: 28px;
+  --era-gap: 24px;
+  --era-gap-sm: 16px;
+  --era-max-w: 1440px;
+
+  /* Touch */
+  --era-touch: 44px;
+}
+
+/* ── 2. RESET & BASE ── */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--era-bg);
+  color: var(--era-text);
+  font-family: var(--era-font);
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, p { margin: 0; }
+a { color: var(--era-blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; }
+[hidden] { display: none !important; }
+svg.lucide { width: 20px; height: 20px; flex-shrink: 0; }
+
+/* ── 3. FOCUS ── */
+:focus-visible {
+  outline: 2px solid var(--era-blue);
+  outline-offset: 2px;
+  border-radius: var(--era-radius-sm);
+}
+
+/* ── 4. TYPOGRAPHY ── */
+.era-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--era-blue-action);
+}
+.era-h1  { font-size: 24px; font-weight: 700; line-height: 1.25; color: var(--era-navy); }
+.era-h2  { font-size: 18px; font-weight: 700; color: var(--era-navy); }
+.era-h3  { font-size: 15px; font-weight: 600; color: var(--era-navy); }
+.era-label { font-size: 12px; font-weight: 600; color: var(--era-muted); }
+.era-caption { font-size: 12px; color: var(--era-muted); }
+.era-muted   { color: var(--era-muted); }
+.era-num     { font-variant-numeric: tabular-nums; font-weight: 700; }
+
+/* ── 5. LAYOUT HELPERS ── */
+.era-row { display: flex; align-items: center; gap: var(--era-sp-3); flex-wrap: wrap; }
+.era-row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--era-sp-3); }
+.era-col { display: flex; flex-direction: column; gap: var(--era-sp-2); }
+.era-grow { flex: 1; min-width: 0; }
+.era-stack { display: grid; gap: var(--era-gap-sm); }
+.era-stack-sm { display: grid; gap: var(--era-sp-2); }
+
+/* ── 6. PAGE WRAPPER ── */
+.era-page {
+  max-width: var(--era-max-w);
+  margin: 0 auto;
+  padding: var(--era-page-py) var(--era-page-px) var(--era-sp-10);
+  display: grid;
+  gap: var(--era-gap);
+}
+
+/* ── 7. CARD ── */
+.era-card {
+  background: var(--era-surface);
+  border: 1px solid var(--era-border);
+  border-radius: var(--era-radius-lg);
+  padding: var(--era-sp-5);
+  box-shadow: var(--era-shadow-xs);
+}
+.era-card-sm { padding: var(--era-sp-4); border-radius: var(--era-radius-md); }
+.era-card-flat { box-shadow: none; }
+
+/* ── 8. KPI CARD ── */
+.era-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--era-sp-4);
+}
+.era-kpi {
+  background: var(--era-surface);
+  border: 1px solid var(--era-border);
+  border-radius: var(--era-radius-lg);
+  padding: var(--era-sp-5);
+  box-shadow: var(--era-shadow-xs);
+  display: grid;
+  gap: var(--era-sp-2);
+  align-content: start;
+  min-height: 148px;
+  cursor: pointer;
+  transition: box-shadow .15s, border-color .15s;
+  text-align: left;
+}
+.era-kpi:hover { box-shadow: var(--era-shadow-sm); border-color: #c4d4e3; }
+.era-kpi:focus-visible { outline: 2px solid var(--era-blue); outline-offset: 2px; }
+.era-kpi-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px; height: 36px;
+  border-radius: var(--era-radius-md);
+  background: var(--era-ice);
+  color: var(--era-blue);
+}
+.era-kpi-icon.danger  { background: var(--era-danger-bg);  color: var(--era-danger); }
+.era-kpi-icon.warning { background: var(--era-warning-bg); color: var(--era-warning); }
+.era-kpi-icon.success { background: var(--era-success-bg); color: var(--era-success); }
+.era-kpi-label  { font-size: 12px; font-weight: 600; color: var(--era-muted); }
+.era-kpi-value  {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--era-navy);
+  font-variant-numeric: tabular-nums;
+}
+.era-kpi-value.danger  { color: var(--era-danger); }
+.era-kpi-value.warning { color: var(--era-warning); }
+.era-kpi-value.success { color: var(--era-success); }
+.era-kpi-value.blue    { color: var(--era-blue); }
+.era-kpi-sub    { font-size: 12px; color: var(--era-muted); }
+
+/* ── 9. STATUS BADGE ── */
+.era-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+.era-badge.success { background: var(--era-success-bg); color: var(--era-success); }
+.era-badge.warning { background: var(--era-warning-bg); color: var(--era-warning); }
+.era-badge.danger  { background: var(--era-danger-bg);  color: var(--era-danger); }
+.era-badge.info    { background: var(--era-info-bg);    color: var(--era-info); }
+.era-badge.muted   { background: var(--era-muted-bg);   color: var(--era-muted); }
+.era-badge.blue    { background: var(--era-ice);        color: var(--era-blue-action); }
+.era-badge-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+/* ── 10. PROGRESS BAR ── */
+.era-progress-wrap {
+  height: 8px;
+  background: var(--era-border);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+.era-progress-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--era-blue);
+  transition: width .4s ease;
+}
+.era-progress-bar.success { background: var(--era-success); }
+.era-progress-bar.warning { background: var(--era-warning); }
+.era-progress-bar.danger  { background: var(--era-danger); }
+
+/* Target marker on progress */
+.era-progress-track { position: relative; }
+.era-target-marker {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 14px;
+  background: var(--era-navy);
+  border-radius: 2px;
+  z-index: 1;
+}
+
+/* ── 11. BUTTON ── */
+.era-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--era-sp-2);
+  min-height: var(--era-touch);
+  padding: 0 var(--era-sp-4);
+  border-radius: var(--era-radius);
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, box-shadow .15s;
+  white-space: nowrap;
+  text-decoration: none !important;
+}
+.era-btn:disabled { opacity: .45; cursor: default; pointer-events: none; }
+
+/* Primary */
+.era-btn-primary {
+  background: var(--era-blue-action);
+  color: #fff;
+  border-color: var(--era-blue-action);
+}
+.era-btn-primary:hover:not(:disabled) { background: var(--era-blue-hover); border-color: var(--era-blue-hover); }
+
+/* Secondary */
+.era-btn-secondary {
+  background: var(--era-ice);
+  color: var(--era-blue-action);
+  border-color: var(--era-border);
+}
+.era-btn-secondary:hover:not(:disabled) { background: #d8eef9; border-color: #b0cfe8; }
+
+/* Ghost */
+.era-btn-ghost {
+  background: transparent;
+  color: var(--era-blue-action);
+  border-color: transparent;
+}
+.era-btn-ghost:hover:not(:disabled) { background: var(--era-ice); }
+
+/* Danger */
+.era-btn-danger {
+  background: var(--era-danger-bg);
+  color: var(--era-danger);
+  border-color: #fca5a5;
+}
+.era-btn-danger:hover:not(:disabled) { background: #fecaca; }
+
+/* Icon-only */
+.era-btn-icon {
+  width: var(--era-touch);
+  min-height: var(--era-touch);
+  padding: 0;
+  border-radius: var(--era-radius);
+  background: transparent;
+  border: 1px solid var(--era-border);
+  color: var(--era-muted);
+}
+.era-btn-icon:hover:not(:disabled) { background: var(--era-ice); color: var(--era-blue); border-color: #b0cfe8; }
+
+/* Button sizes */
+.era-btn-sm { min-height: 32px; padding: 0 12px; font-size: 12px; }
+.era-btn-lg { min-height: 48px; padding: 0 20px; font-size: 15px; }
+
+/* ── 12. FORM CONTROLS ── */
+.era-input,
+.era-select {
+  width: 100%;
+  min-height: var(--era-touch);
+  padding: 0 var(--era-sp-3);
+  border: 1px solid var(--era-border);
+  border-radius: var(--era-radius);
+  background: var(--era-surface);
+  color: var(--era-text);
+  font-size: 14px;
+  transition: border-color .15s, box-shadow .15s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.era-input:focus,
+.era-select:focus {
+  outline: none;
+  border-color: var(--era-blue);
+  box-shadow: 0 0 0 3px rgba(0,120,212,.12);
+}
+.era-input::placeholder { color: var(--era-muted); }
+.era-input[type="search"] { padding-left: 36px; }
+
+/* Search wrapper */
+.era-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 180px;
+}
+.era-search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--era-muted);
+  pointer-events: none;
+  display: flex;
+}
+
+.era-label-text {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--era-secondary);
+  margin-bottom: 6px;
+}
+.era-form-group { display: grid; gap: var(--era-sp-2); }
+.era-filters { display: flex; gap: var(--era-sp-2); flex-wrap: wrap; align-items: center; }
+
+/* ── 13. SEGMENTED CONTROL ── */
+.era-segments {
+  display: flex;
+  background: var(--era-border-soft);
+  border: 1px solid var(--era-border);
+  border-radius: var(--era-radius-md);
+  padding: 3px;
+  gap: 2px;
+}
+.era-segments-btn {
+  flex: 1;
+  min-height: 36px;
+  padding: 0 var(--era-sp-3);
+  border: 0;
+  background: transparent;
+  color: var(--era-muted);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: var(--era-radius-sm);
+  cursor: pointer;
+  transition: background .15s, color .15s, box-shadow .15s;
+  white-space: nowrap;
+}
+.era-segments-btn[aria-pressed="true"] {
+  background: var(--era-surface);
+  color: var(--era-blue-action);
+  font-weight: 600;
+  box-shadow: var(--era-shadow-xs);
+}
+.era-segments-btn:hover:not([aria-pressed="true"]) {
+  background: rgba(255,255,255,.6);
+  color: var(--era-secondary);
+}
+
+/* ── 14. FILTER CHIP ── */
+.era-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border: 1px solid var(--era-border);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--era-secondary);
+  background: var(--era-surface);
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+  min-height: 32px;
+}
+.era-chip:hover, .era-chip[aria-pressed="true"] {
+  background: var(--era-ice);
+  border-color: var(--era-blue);
+  color: var(--era-blue-action);
+}
+.era-chip-close {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--era-muted);
+  color: white;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 9px; line-height: 1; font-weight: 700;
+  cursor: pointer;
+}
+
+/* ── 15. DATA TABLE ── */
+.era-table-wrap {
+  overflow: auto;
+  border: 1px solid var(--era-border);
+  border-radius: var(--era-radius-md);
+  max-height: 540px;
+}
+.era-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 13px;
+  min-width: 600px;
+}
+.era-table th,
+.era-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--era-border-soft);
+  vertical-align: top;
+}
+.era-table th {
+  position: sticky;
+  top: 0;
+  background: var(--era-bg);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--era-muted);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  z-index: 1;
+}
+.era-table th button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-height: 36px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--era-muted);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.era-table th button:hover { color: var(--era-blue); }
+.era-table tbody tr:hover td { background: var(--era-bg); }
+.era-table tbody tr:last-child td { border-bottom: 0; }
+
+/* ── 16. MOBILE CARD LIST (swaps for table on mobile) ── */
+.era-card-list { display: grid; gap: var(--era-sp-3); }
+.era-list-card {
+  background: var(--era-surface);
+  border: 1px solid var(--era-border);
+  border-radius: var(--era-radius-md);
+  padding: var(--era-sp-3) var(--era-sp-4);
+  display: grid;
+  gap: var(--era-sp-2);
+}
+.era-list-card-head { display: flex; align-items: flex-start; gap: var(--era-sp-3); justify-content: space-between; }
+
+/* ── 17. ACCORDION / GROUP ── */
+.era-group {
+  border: 1px solid var(--era-border);
+  border-radius: var(--era-radius-md);
+  overflow: hidden;
+}
+.era-group + .era-group { margin-top: var(--era-sp-2); }
+.era-group-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--era-sp-3);
+  flex-wrap: wrap;
+  padding: var(--era-sp-3) var(--era-sp-4);
+  background: var(--era-surface);
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s;
+  min-height: 60px;
+}
+.era-group-btn:hover { background: var(--era-bg); }
+.era-group-btn[aria-expanded="true"] { background: var(--era-bg); }
+.era-group-body {
+  padding: var(--era-sp-3) var(--era-sp-4);
+  border-top: 1px solid var(--era-border);
+  background: var(--era-surface);
+  display: grid;
+  gap: var(--era-sp-3);
+}
+
+/* ── 18. SKELETON LOADER ── */
+.era-skeleton {
+  background: linear-gradient(90deg, var(--era-border) 25%, #f0f4f8 50%, var(--era-border) 75%);
+  background-size: 200% 100%;
+  border-radius: var(--era-radius-sm);
+  animation: era-shimmer 1.5s infinite;
+}
+@keyframes era-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.era-skel-line   { height: 14px; }
+.era-skel-title  { height: 22px; width: 60%; }
+.era-skel-value  { height: 36px; width: 50%; }
+.era-skel-block  { height: 80px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .era-skeleton { animation: none; }
+}
+
+/* ── 19. SHARED APP HEADER ── */
+.era-header {
+  height: var(--era-header-h);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--era-surface);
+  border-bottom: 1px solid var(--era-border);
+  display: flex;
+  align-items: center;
+  gap: var(--era-sp-3);
+  padding: 0 var(--era-page-px);
+  box-shadow: var(--era-shadow-xs);
+}
+.era-header-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--era-radius-md);
+  background: var(--era-blue-action);
+  color: white;
+  flex-shrink: 0;
+}
+.era-header-brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.era-header-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--era-navy);
+  letter-spacing: .2px;
+}
+.era-header-sub {
+  font-size: 11px;
+  color: var(--era-muted);
+  font-weight: 400;
+}
+.era-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--era-sp-2);
+  margin-left: auto;
+}
+.era-header-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--era-sp-2);
+  min-height: var(--era-touch);
+  padding: 0 var(--era-sp-3);
+  border-radius: var(--era-radius);
+  color: var(--era-blue-action);
+  font-size: 13px;
+  font-weight: 600;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background .15s;
+  flex-shrink: 0;
+}
+.era-header-back:hover { background: var(--era-ice); text-decoration: none; }
+
+/* ── 20. BOTTOM NAV (mobile) ── */
+.era-bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--era-surface);
+  border-top: 1px solid var(--era-border);
+  padding: 4px var(--era-sp-2) calc(4px + env(safe-area-inset-bottom));
+  z-index: 100;
+  box-shadow: 0 -1px 8px rgba(16,36,62,.06);
+}
+.era-nav-items { display: flex; }
+.era-nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-height: var(--era-touch);
+  padding: 6px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--era-muted);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: var(--era-radius-sm);
+  transition: color .15s, background .15s;
+}
+.era-nav-btn.active,
+.era-nav-btn[aria-current="page"] {
+  color: var(--era-blue-action);
+}
+.era-nav-btn:hover { background: var(--era-ice); }
+
+/* ── 21. MODAL / DIALOG ── */
+.era-dialog {
+  border: 0;
+  border-radius: var(--era-radius-xl);
+  padding: var(--era-sp-6);
+  width: min(820px, 94vw);
+  max-height: 85dvh;
+  overflow: auto;
+  color: var(--era-text);
+  box-shadow: 0 8px 32px rgba(16,36,62,.18);
+}
+.era-dialog::backdrop { background: rgba(16,36,62,.55); backdrop-filter: blur(2px); }
+.era-dialog-head {
+  position: sticky;
+  top: calc(-1 * var(--era-sp-6));
+  background: var(--era-surface);
+  z-index: 3;
+  padding: var(--era-sp-3) 0;
+  display: flex;
+  align-items: center;
+  gap: var(--era-sp-3);
+  border-bottom: 1px solid var(--era-border);
+  margin: 0 0 var(--era-sp-4);
+}
+
+/* Bottom sheet on mobile */
+@media (max-width: 767px) {
+  .era-dialog {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: var(--era-radius-xl) var(--era-radius-xl) 0 0;
+    padding: var(--era-sp-4) var(--era-sp-4) calc(var(--era-sp-4) + env(safe-area-inset-bottom));
+  }
+  .era-dialog-head { top: calc(-1 * var(--era-sp-4)); }
+}
+
+/* ── 22. TOAST ── */
+.era-toast {
+  position: fixed;
+  bottom: calc(var(--era-sp-6) + env(safe-area-inset-bottom));
+  right: var(--era-sp-6);
+  background: var(--era-navy);
+  color: white;
+  padding: 12px 20px;
+  border-radius: var(--era-radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 999;
+  max-width: calc(100vw - 32px);
+  box-shadow: var(--era-shadow-md);
+  animation: era-toast-in .2s ease;
+}
+@keyframes era-toast-in {
+  from { transform: translateY(12px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* ── 23. EMPTY STATE ── */
+.era-empty {
+  display: grid;
+  place-items: center;
+  gap: var(--era-sp-3);
+  padding: var(--era-sp-10) var(--era-sp-6);
+  text-align: center;
+  color: var(--era-muted);
+}
+.era-empty-icon {
+  width: 48px; height: 48px;
+  border-radius: var(--era-radius-lg);
+  background: var(--era-muted-bg);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--era-muted);
+  margin: 0 auto;
+}
+.era-empty h3 { font-size: 15px; color: var(--era-secondary); }
+.era-empty p  { font-size: 13px; color: var(--era-muted); max-width: 300px; }
+
+/* ── 24. ERROR STATE ── */
+.era-error-banner {
+  background: var(--era-danger-bg);
+  border: 1px solid #fca5a5;
+  border-radius: var(--era-radius-md);
+  padding: var(--era-sp-4);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--era-sp-3);
+  color: var(--era-danger);
+}
+
+/* ── 25. MENU DROPDOWN ── */
+.era-menu { position: relative; }
+.era-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  background: var(--era-surface);
+  border: 1px solid var(--era-border);
+  border-radius: var(--era-radius-md);
+  padding: var(--era-sp-2);
+  min-width: 200px;
+  box-shadow: var(--era-shadow-md);
+  z-index: 50;
+}
+.era-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--era-sp-2);
+  min-height: 40px;
+  padding: 0 var(--era-sp-3);
+  border: 0;
+  background: transparent;
+  color: var(--era-text);
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: var(--era-radius-sm);
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+}
+.era-menu-item:hover { background: var(--era-bg); color: var(--era-blue); }
+
+/* ── 26. SECTION HEADER ── */
+.era-section-head {
+  display: grid;
+  gap: var(--era-sp-1);
+}
+.era-section-head small { font-size: 12px; color: var(--era-muted); }
+
+/* ── 27. PAGINATION ── */
+.era-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--era-sp-2);
+  padding-top: var(--era-sp-3);
+  border-top: 1px solid var(--era-border);
+}
+.era-pagination-info { font-size: 12px; color: var(--era-muted); }
+.era-pagination-btns { display: flex; align-items: center; gap: var(--era-sp-2); }
+.era-page-num { font-size: 13px; color: var(--era-secondary); font-weight: 500; }
+
+/* ── 28. STICKY ACTION BAR ── */
+.era-action-bar {
+  position: sticky;
+  bottom: 0;
+  background: rgba(255,255,255,.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-top: 1px solid var(--era-border);
+  padding: var(--era-sp-3) var(--era-sp-6);
+  display: flex;
+  align-items: center;
+  gap: var(--era-sp-3);
+  justify-content: flex-end;
+  z-index: 10;
+}
+
+/* ── 29. DIVIDER ── */
+.era-divider {
+  height: 1px;
+  background: var(--era-border);
+  margin: var(--era-sp-3) 0;
+}
+
+/* ── 30. UTILITY ── */
+.era-desktop-only { }
+.era-mobile-only  { display: none !important; }
+.era-text-success { color: var(--era-success); }
+.era-text-warning { color: var(--era-warning); }
+.era-text-danger  { color: var(--era-danger); }
+.era-text-blue    { color: var(--era-blue); }
+.era-text-muted   { color: var(--era-muted); }
+.era-fw-600  { font-weight: 600; }
+.era-fw-700  { font-weight: 700; }
+.era-fs-12   { font-size: 12px; }
+.era-fs-13   { font-size: 13px; }
+.era-nowrap  { white-space: nowrap; }
+.era-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── 31. RESPONSIVE: TABLET ── */
+@media (max-width: 1279px) {
+  .era-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .era-page { padding: 24px; }
+}
+
+/* ── 32. RESPONSIVE: MOBILE ── */
+@media (max-width: 767px) {
+  :root {
+    --era-header-h: 52px;
+    --era-page-px: 16px;
+    --era-page-py: 16px;
+    --era-gap: 16px;
+    --era-gap-sm: 12px;
+  }
+
+  .era-page {
+    padding-bottom: calc(var(--era-nav-h) + env(safe-area-inset-bottom) + 8px);
+  }
+
+  .era-header { padding: 0 var(--era-sp-4); gap: var(--era-sp-2); }
+  .era-header-sub { display: none; }
+
+  .era-h1 { font-size: 20px; }
+  .era-h2 { font-size: 16px; }
+  .era-kpi-value { font-size: 28px; }
+  .era-kpi { min-height: 120px; padding: var(--era-sp-3) var(--era-sp-4); }
+  .era-kpi-grid { gap: var(--era-sp-3); }
+
+  .era-card { padding: var(--era-sp-4); }
+  .era-card-sm { padding: var(--era-sp-3); }
+
+  .era-desktop-only { display: none !important; }
+  .era-mobile-only  { display: inline-flex !important; }
+
+  .era-bottom-nav { display: flex; }
+
+  .era-table-wrap { display: none; }
+  .era-card-list  { display: grid; }
+
+  input, select, textarea { font-size: 16px !important; }
+
+  .era-action-bar { padding: var(--era-sp-3) var(--era-sp-4); }
+
+  .era-toast {
+    bottom: calc(var(--era-nav-h) + env(safe-area-inset-bottom) + var(--era-sp-3));
+    right: var(--era-sp-4);
+  }
+}
+
+/* ── 33. CHARTS ── */
+.era-charts-row {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr;
+  gap: var(--era-gap-sm);
+}
+.era-chartbox { height: 260px; position: relative; }
+.era-donut-box { height: 200px; position: relative; }
+
+@media (max-width: 1024px) {
+  .era-charts-row { grid-template-columns: 1fr; }
+  .era-chartbox { height: 220px; }
+}
+
+/* ── 34. HUB MODULE CARDS ── */
+.era-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--era-gap-sm);
+}
+@media (min-width: 1024px) {
+  .era-hub-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.era-module-card {
+  background: var(--era-surface);
+  border: 1px solid var(--era-border);
+  border-radius: var(--era-radius-lg);
+  padding: var(--era-sp-5);
+  display: grid;
+  gap: var(--era-sp-3);
+  cursor: pointer;
+  transition: box-shadow .15s, border-color .15s, transform .1s;
+  text-decoration: none !important;
+  color: var(--era-text);
+  align-content: start;
+}
+.era-module-card:hover {
+  box-shadow: var(--era-shadow-md);
+  border-color: #c4d4e3;
+  transform: translateY(-1px);
+}
+.era-module-icon {
+  width: 44px; height: 44px;
+  border-radius: var(--era-radius-md);
+  background: var(--era-ice);
+  color: var(--era-blue);
+  display: flex; align-items: center; justify-content: center;
+}
+.era-module-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+.era-module-title   { font-size: 16px; font-weight: 700; color: var(--era-navy); }
+.era-module-sub     { font-size: 13px; color: var(--era-muted); line-height: 1.5; }
+.era-module-stats   { display: flex; gap: var(--era-sp-4); }
+.era-module-stat-val   { font-size: 20px; font-weight: 700; color: var(--era-navy); }
+.era-module-stat-label { font-size: 11px; color: var(--era-muted); }
+.era-module-arrow {
+  margin-left: auto;
+  color: var(--era-muted);
+  display: flex; align-items: center;
+}
+
+@media (max-width: 767px) {
+  .era-hub-grid { grid-template-columns: 1fr; gap: var(--era-sp-3); }
+  .era-module-card { padding: var(--era-sp-4); }
+}

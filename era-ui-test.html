@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERA-UI Design System Test</title>
+  <link rel="stylesheet" href="assets/css/era-ui.css">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+</head>
+<body data-era-page="test">
+
+<!-- HEADER -->
+<header class="era-header">
+  <div class="era-header-logo"><i data-lucide="layout-grid"></i></div>
+  <div class="era-header-brand era-grow">
+    <span class="era-header-name">ERA-PLANOGRAM</span>
+    <span class="era-header-sub">Design System Test · v2</span>
+  </div>
+  <div class="era-header-actions">
+    <button class="era-btn era-btn-icon era-btn-ghost" aria-label="Refresh"><i data-lucide="refresh-cw"></i></button>
+    <button class="era-btn era-btn-primary era-btn-sm era-desktop-only"><i data-lucide="download"></i> Export</button>
+  </div>
+</header>
+
+<main class="era-page">
+
+  <!-- SECTION: KPI GRID -->
+  <section>
+    <div class="era-row" style="margin-bottom:16px">
+      <div class="era-grow">
+        <div class="era-eyebrow">DESIGN SYSTEM · ERA-PLANOGRAM v2</div>
+        <h1 class="era-h1">Foundation Test</h1>
+        <p class="era-caption">Verifikasi semua komponen era-ui.css berjalan benar</p>
+      </div>
+    </div>
+
+    <div class="era-kpi-grid" id="kpi-container">
+      <div class="era-kpi">
+        <div class="era-kpi-icon"><i data-lucide="store"></i></div>
+        <div class="era-kpi-label">Total Toko</div>
+        <strong class="era-kpi-value blue">124</strong>
+        <div class="era-kpi-sub">Region 5</div>
+      </div>
+      <div class="era-kpi">
+        <div class="era-kpi-icon success"><i data-lucide="check-circle"></i></div>
+        <div class="era-kpi-label">Sudah Submit</div>
+        <strong class="era-kpi-value success">98</strong>
+        <div class="era-kpi-sub">79% dari total toko</div>
+      </div>
+      <div class="era-kpi">
+        <div class="era-kpi-icon warning"><i data-lucide="monitor-off"></i></div>
+        <div class="era-kpi-label">Tidak Display</div>
+        <strong class="era-kpi-value warning">24</strong>
+        <div class="era-kpi-sub">Perlu tindak lanjut</div>
+      </div>
+      <div class="era-kpi">
+        <div class="era-kpi-icon danger"><i data-lucide="wrench"></i></div>
+        <div class="era-kpi-label">Rusak</div>
+        <strong class="era-kpi-value danger">3</strong>
+        <div class="era-kpi-sub">Prioritas penanganan</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: BADGES -->
+  <section class="era-card">
+    <h2 class="era-h2" style="margin-bottom:16px">Status Badges</h2>
+    <div class="era-row" style="flex-wrap:wrap;gap:8px">
+      <span class="era-badge success"><span class="era-badge-dot"></span>Selesai · ≥90%</span>
+      <span class="era-badge warning"><span class="era-badge-dot"></span>Tidak Display · 50–89%</span>
+      <span class="era-badge danger"><span class="era-badge-dot"></span>Rusak · &lt;50%</span>
+      <span class="era-badge info"><span class="era-badge-dot"></span>Gentle</span>
+      <span class="era-badge muted"><span class="era-badge-dot"></span>N/A</span>
+      <span class="era-badge blue"><span class="era-badge-dot"></span>Live</span>
+    </div>
+  </section>
+
+  <!-- SECTION: PROGRESS BARS -->
+  <section class="era-card era-stack">
+    <h2 class="era-h2">Progress Bars + Semantic</h2>
+    <div>
+      <div class="era-row" style="margin-bottom:6px;justify-content:space-between">
+        <span class="era-caption">LDU Compliance</span>
+        <span class="era-fw-700 era-text-success">94%</span>
+      </div>
+      <div class="era-progress-wrap"><div class="era-progress-bar success" style="width:94%"></div></div>
+    </div>
+    <div>
+      <div class="era-row" style="margin-bottom:6px;justify-content:space-between">
+        <span class="era-caption">Wallbay Compliance</span>
+        <span class="era-fw-700 era-text-warning">67%</span>
+      </div>
+      <div class="era-progress-wrap"><div class="era-progress-bar warning" style="width:67%"></div></div>
+    </div>
+    <div>
+      <div class="era-row" style="margin-bottom:6px;justify-content:space-between">
+        <span class="era-caption">Rak Aksesoris</span>
+        <span class="era-fw-700 era-text-danger">38%</span>
+      </div>
+      <div class="era-progress-wrap"><div class="era-progress-bar danger" style="width:38%"></div></div>
+    </div>
+  </section>
+
+  <!-- SECTION: BUTTONS -->
+  <section class="era-card era-stack">
+    <h2 class="era-h2">Buttons</h2>
+    <div class="era-row" style="flex-wrap:wrap">
+      <button class="era-btn era-btn-primary"><i data-lucide="upload"></i> Primary</button>
+      <button class="era-btn era-btn-secondary"><i data-lucide="filter"></i> Secondary</button>
+      <button class="era-btn era-btn-ghost"><i data-lucide="refresh-cw"></i> Ghost</button>
+      <button class="era-btn era-btn-danger"><i data-lucide="trash-2"></i> Danger</button>
+      <button class="era-btn era-btn-primary era-btn-sm">Small</button>
+      <button class="era-btn era-btn-primary era-btn-lg">Large</button>
+      <button class="era-btn era-btn-primary" disabled>Disabled</button>
+      <button class="era-btn era-btn-icon" aria-label="Settings"><i data-lucide="settings"></i></button>
+    </div>
+  </section>
+
+  <!-- SECTION: FORM CONTROLS -->
+  <section class="era-card era-stack">
+    <h2 class="era-h2">Form Controls</h2>
+    <div class="era-filters">
+      <div class="era-search-wrap">
+        <span class="era-search-icon"><i data-lucide="search" style="width:16px;height:16px"></i></span>
+        <input type="search" class="era-input" placeholder="Cari toko, device atau SN...">
+      </div>
+      <select class="era-select" style="width:160px">
+        <option value="">Semua Status</option>
+        <option>Rusak</option>
+        <option>Tidak Display</option>
+      </select>
+      <button class="era-btn era-btn-secondary">Reset</button>
+    </div>
+    <div class="era-segments" style="max-width:360px">
+      <button class="era-segments-btn" aria-pressed="true">Per Toko</button>
+      <button class="era-segments-btn" aria-pressed="false">Per Brand</button>
+      <button class="era-segments-btn" aria-pressed="false">Semua Device</button>
+    </div>
+  </section>
+
+  <!-- SECTION: SKELETON -->
+  <section class="era-card era-stack">
+    <h2 class="era-h2">Skeleton Loader</h2>
+    <div class="era-kpi-grid">
+      <div class="era-kpi">
+        <div class="era-skeleton" style="width:36px;height:36px;border-radius:10px"></div>
+        <div class="era-skeleton era-skel-line" style="width:45%"></div>
+        <div class="era-skeleton era-skel-value"></div>
+        <div class="era-skeleton era-skel-line" style="width:60%"></div>
+      </div>
+      <div class="era-kpi">
+        <div class="era-skeleton" style="width:36px;height:36px;border-radius:10px"></div>
+        <div class="era-skeleton era-skel-line" style="width:55%"></div>
+        <div class="era-skeleton era-skel-value"></div>
+        <div class="era-skeleton era-skel-line" style="width:40%"></div>
+      </div>
+      <div class="era-kpi">
+        <div class="era-skeleton" style="width:36px;height:36px;border-radius:10px"></div>
+        <div class="era-skeleton era-skel-line" style="width:50%"></div>
+        <div class="era-skeleton era-skel-value"></div>
+        <div class="era-skeleton era-skel-line" style="width:65%"></div>
+      </div>
+      <div class="era-kpi">
+        <div class="era-skeleton" style="width:36px;height:36px;border-radius:10px"></div>
+        <div class="era-skeleton era-skel-line" style="width:40%"></div>
+        <div class="era-skeleton era-skel-value"></div>
+        <div class="era-skeleton era-skel-line" style="width:55%"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: EMPTY STATE -->
+  <section class="era-card">
+    <div class="era-empty">
+      <div class="era-empty-icon"><i data-lucide="inbox"></i></div>
+      <h3>Tidak ada data ditemukan</h3>
+      <p>Coba ubah pencarian atau filter untuk menemukan data yang kamu cari.</p>
+      <button class="era-btn era-btn-secondary">Reset Filter</button>
+    </div>
+  </section>
+
+  <!-- SECTION: MODULE CARDS (Hub) -->
+  <section>
+    <h2 class="era-h2" style="margin-bottom:16px">Module Cards (Hub)</h2>
+    <div class="era-hub-grid">
+      <div class="era-module-card">
+        <div class="era-row era-row-between">
+          <div class="era-module-icon" style="background:#EAF7FF;color:#0068BC"><i data-lucide="smartphone"></i></div>
+          <span class="era-badge success"><span class="era-badge-dot"></span>Live</span>
+        </div>
+        <div class="era-module-eyebrow era-text-blue">MODUL VMD</div>
+        <div class="era-module-title">LDU</div>
+        <div class="era-module-sub">Checklist unit Live Demo per brand di tiap toko.</div>
+        <div class="era-divider"></div>
+        <div class="era-module-stats">
+          <div><div class="era-module-stat-val">124</div><div class="era-module-stat-label">Toko</div></div>
+          <div><div class="era-module-stat-val">98</div><div class="era-module-stat-label">Submit</div></div>
+          <div><div class="era-module-stat-val">79%</div><div class="era-module-stat-label">Pemenuhan</div></div>
+        </div>
+      </div>
+      <div class="era-module-card">
+        <div class="era-row era-row-between">
+          <div class="era-module-icon" style="background:#f0fdfa;color:#0d9488"><i data-lucide="image"></i></div>
+          <span class="era-badge warning"><span class="era-badge-dot"></span>67%</span>
+        </div>
+        <div class="era-module-eyebrow" style="color:#0d9488">MODUL VMD</div>
+        <div class="era-module-title">Wallbay</div>
+        <div class="era-module-sub">Compliance foto Wallbay per brand — 2 foto wajib per brand.</div>
+        <div class="era-divider"></div>
+        <div class="era-module-stats">
+          <div><div class="era-module-stat-val">82</div><div class="era-module-stat-label">Submit</div></div>
+          <div><div class="era-module-stat-val">1.230</div><div class="era-module-stat-label">Foto</div></div>
+          <div><div class="era-module-stat-val">67%</div><div class="era-module-stat-label">Pemenuhan</div></div>
+        </div>
+      </div>
+      <div class="era-module-card">
+        <div class="era-row era-row-between">
+          <div class="era-module-icon" style="background:#f5f3ff;color:#7c3aed"><i data-lucide="box"></i></div>
+          <span class="era-badge danger"><span class="era-badge-dot"></span>38%</span>
+        </div>
+        <div class="era-module-eyebrow" style="color:#7c3aed">MODUL VMD</div>
+        <div class="era-module-title">Rak Aksesoris</div>
+        <div class="era-module-sub">Qty display aksesoris Samsung per toko + foto bukti.</div>
+        <div class="era-divider"></div>
+        <div class="era-module-stats">
+          <div><div class="era-module-stat-val">45</div><div class="era-module-stat-label">Submit</div></div>
+          <div><div class="era-module-stat-val">540</div><div class="era-module-stat-label">Model</div></div>
+          <div><div class="era-module-stat-val">38%</div><div class="era-module-stat-label">Pemenuhan</div></div>
+        </div>
+      </div>
+      <div class="era-module-card">
+        <div class="era-row era-row-between">
+          <div class="era-module-icon" style="background:#fffbeb;color:#d97706"><i data-lucide="layout"></i></div>
+          <span class="era-badge success"><span class="era-badge-dot"></span>Live</span>
+        </div>
+        <div class="era-module-eyebrow" style="color:#d97706">MODUL VMD</div>
+        <div class="era-module-title">Wall Branding</div>
+        <div class="era-module-sub">Lebar/Tinggi dan foto titik Wall Branding toko Erafone.</div>
+        <div class="era-divider"></div>
+        <div class="era-module-stats">
+          <div><div class="era-module-stat-val">60</div><div class="era-module-stat-label">Submit</div></div>
+          <div><div class="era-module-stat-val">240</div><div class="era-module-stat-label">Titik</div></div>
+          <div><div class="era-module-stat-val">91%</div><div class="era-module-stat-label">Pemenuhan</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: ACCORDION -->
+  <section class="era-card era-stack">
+    <h2 class="era-h2">Accordion / Group</h2>
+    <div class="era-group">
+      <button class="era-group-btn" aria-expanded="true">
+        <i data-lucide="store" class="era-text-blue" style="flex-shrink:0"></i>
+        <span class="era-grow">
+          <strong>ERAFONE SENCY · EFN-001</strong>
+          <small style="display:block;color:var(--era-muted)">Jakarta Barat · Erafone</small>
+        </span>
+        <span class="era-badge danger">3 Rusak</span>
+        <span class="era-badge warning">12 Tidak Display</span>
+        <strong>15</strong>
+        <i data-lucide="chevron-up" style="flex-shrink:0;color:var(--era-muted)"></i>
+      </button>
+      <div class="era-group-body">
+        <p class="era-caption">Device yang bermasalah ditampilkan di sini sebagai tabel desktop / card mobile.</p>
+        <div class="era-row">
+          <span class="era-badge danger">Samsung Galaxy S24 — Rusak</span>
+          <span class="era-badge warning">Apple iPhone 15 — Tidak Display</span>
+        </div>
+      </div>
+    </div>
+    <div class="era-group">
+      <button class="era-group-btn" aria-expanded="false">
+        <i data-lucide="store" class="era-text-blue" style="flex-shrink:0"></i>
+        <span class="era-grow">
+          <strong>ERAFONE BINTARO · EFN-012</strong>
+          <small style="display:block;color:var(--era-muted)">Tangerang Selatan · Erafone</small>
+        </span>
+        <span class="era-badge warning">7 Tidak Display</span>
+        <strong>7</strong>
+        <i data-lucide="chevron-down" style="flex-shrink:0;color:var(--era-muted)"></i>
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="era-bottom-nav">
+  <div class="era-nav-items">
+    <button class="era-nav-btn active">
+      <i data-lucide="house"></i>
+      <span>Home</span>
+    </button>
+    <button class="era-nav-btn">
+      <i data-lucide="smartphone"></i>
+      <span>LDU</span>
+    </button>
+    <button class="era-nav-btn">
+      <i data-lucide="filter"></i>
+      <span>Filter</span>
+    </button>
+    <button class="era-nav-btn">
+      <i data-lucide="triangle-alert"></i>
+      <span>Issues</span>
+    </button>
+  </div>
+</nav>
+
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="assets/js/era-ui.js"></script>
+<script>
+  // Test segments interaction
+  document.querySelectorAll('.era-segments-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var parent = this.closest('.era-segments');
+      parent.querySelectorAll('.era-segments-btn').forEach(function(b) { b.setAttribute('aria-pressed', 'false'); });
+      this.setAttribute('aria-pressed', 'true');
+    });
+  });
+
+  // Test toast
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('[data-lucide="refresh-cw"]')) {
+      EraUI.toast('Design system era-ui.css berhasil dimuat! ✓');
+    }
+  });
+
+  lucide.createIcons();
+</script>
+</body>
+</html>
