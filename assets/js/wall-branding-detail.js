@@ -271,7 +271,11 @@ async function buildCollageCanvas(showQty) {
   var COLS = 9, GAP = 12, HEAD = 36, BORD = 4;
   var gridTop = PAD + titleH + 18, gridBot = noteY - 18, rows = Math.ceil(items.length / COLS);
   var fh = (gridBot - gridTop - (rows - 1) * GAP) / rows;
-  var pw = (fh - HEAD - BORD) * 3 / 4, fw = pw + BORD * 2, ph = fh - HEAD - BORD;
+  var ph = fh - HEAD - BORD, pw = ph * 3 / 4, fw = pw + BORD * 2;
+  // Cap fw so the widest row fits within canvas width
+  var maxInRow = Math.min(COLS, items.length);
+  var maxFw = (CG_W - 2 * PAD - (maxInRow - 1) * GAP) / maxInRow;
+  if (fw > maxFw) { fw = maxFw; pw = fw - BORD * 2; ph = pw * 4 / 3; }
   var failed = 0;
   items.forEach(function(f, i) {
     var row = Math.floor(i / COLS), inRow = Math.min(COLS, items.length - row * COLS), col = i % COLS;
