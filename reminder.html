@@ -1,174 +1,467 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-era-page="auto-reminder">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Auto Reminder — ERA-PLANOGRAM</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=3">
+  <link rel="stylesheet" href="assets/css/era-ui.css">
   <style>
-    .rmd-header { background:#fff; border-bottom:1px solid var(--gray-100); padding:12px 20px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-    .rmd-title  { font-size:16px; font-weight:700; color:var(--gray-800); }
-    .rmd-sub    { font-size:12px; color:var(--gray-400); }
-    .rmd-body   { max-width:1240px; margin:22px auto; padding:0 16px; }
-    .rmd-btn    { padding:7px 14px; border-radius:8px; border:1px solid var(--gray-200); background:#fff; font-size:13px; cursor:pointer; font-weight:600; color:var(--gray-800); }
-    .rmd-btn:hover { background:#f8fafc; }
-    .rmd-btn--primary { background:#7c3aed; border-color:#7c3aed; color:#fff; }
-    .rmd-btn--primary:hover { background:#6d28d9; }
-    .rmd-btn--blast   { background:#ea580c; border-color:#ea580c; color:#fff; }
-    .rmd-btn--blast:hover { background:#c2410c; }
-    .rmd-btn:disabled { opacity:.5; cursor:not-allowed; }
+    /* ── Page-specific overrides ── */
+    .rmd-campaigns   { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
+    .rmd-camp-btn    { flex:1; min-width:160px; padding:12px 16px; border-radius:12px; border:1.5px solid var(--era-border); background:var(--era-surface); font:600 13px var(--era-font); color:var(--era-secondary); cursor:pointer; display:flex; align-items:center; gap:10px; transition:all .15s; }
+    .rmd-camp-btn:hover { border-color:var(--era-blue); color:var(--era-blue); }
+    .rmd-camp-btn.active { border-color:var(--era-blue); background:var(--era-ice); color:var(--era-blue); box-shadow:0 2px 8px rgba(0,120,212,.12); }
+    .rmd-camp-btn .camp-icon { width:32px; height:32px; border-radius:8px; background:var(--era-bg); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .rmd-camp-btn.active .camp-icon { background:#dbeafe; }
+    .rmd-camp-label { display:flex; flex-direction:column; gap:1px; text-align:left; }
+    .rmd-camp-title { font-size:13px; font-weight:700; }
+    .rmd-camp-sub   { font-size:11px; font-weight:400; color:var(--era-muted); }
+    .rmd-camp-btn.active .rmd-camp-sub { color:#2563eb99; }
+    .rmd-camp-new   { font-size:9px; font-weight:800; background:var(--era-blue); color:#fff; border-radius:4px; padding:2px 5px; letter-spacing:.5px; margin-left:auto; }
 
-    .rmd-mods { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
-    .rmd-mod  { padding:9px 16px; border-radius:10px; border:1.5px solid var(--gray-200); background:#fff; font:700 13px var(--font); color:var(--gray-600); cursor:pointer; display:flex; align-items:center; gap:8px; }
-    .rmd-mod:hover { border-color:#c4b5fd; }
-    .rmd-mod.active { background:#f5f3ff; border-color:#7c3aed; color:#6d28d9; box-shadow:0 2px 8px rgba(124,58,237,.15); }
-    .rmd-mod-new { font-size:9px; font-weight:800; background:#7c3aed; color:#fff; border-radius:4px; padding:2px 5px; letter-spacing:.5px; }
-    .rmd-warn { background:#fffbeb; border:1px solid #fde68a; color:#92400e; border-radius:10px; padding:10px 14px; font-size:13px; margin-bottom:16px; }
-    .rmd-warn a { color:#7c3aed; font-weight:700; }
+    /* Level filter cards */
+    .rmd-levels { display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; }
+    .rmd-level-card { flex:1; min-width:170px; padding:14px 16px; border-radius:12px; border:1.5px solid var(--era-border); background:var(--era-surface); cursor:pointer; transition:all .15s; position:relative; }
+    .rmd-level-card:hover { border-color:var(--era-blue); }
+    .rmd-level-card.active-l1 { border-color:#0ea5e9; background:#f0f9ff; }
+    .rmd-level-card.active-l2 { border-color:#d97706; background:#fffbeb; }
+    .rmd-level-card.active-l3 { border-color:var(--era-danger); background:#fff1f2; }
+    .rmd-level-num  { font-size:28px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1; }
+    .rmd-level-num.info    { color:#0284c7; }
+    .rmd-level-num.warning { color:#d97706; }
+    .rmd-level-num.danger  { color:var(--era-danger); }
+    .rmd-level-label { font-size:12px; font-weight:600; margin-top:4px; }
+    .rmd-level-desc  { font-size:11px; color:var(--era-muted); margin-top:2px; }
+    .rmd-level-check { position:absolute; top:10px; right:10px; color:var(--era-blue); display:none; }
+    .rmd-level-card.active-l1 .rmd-level-check,
+    .rmd-level-card.active-l2 .rmd-level-check,
+    .rmd-level-card.active-l3 .rmd-level-check { display:block; }
 
-    .rmd-levels { display:flex; gap:12px; margin-bottom:18px; flex-wrap:wrap; }
-    .rmd-level  { flex:1; min-width:200px; background:#fff; border:1px solid var(--gray-100); border-radius:10px; padding:12px 14px; }
-    .rmd-level-t { font-size:13px; font-weight:700; color:var(--gray-800); margin-bottom:3px; }
-    .rmd-level-d { font-size:11px; color:var(--gray-400); }
-    .rmd-level--1 { border-left:3px solid #16a34a; }
-    .rmd-level--2 { border-left:3px solid #ea580c; }
-    .rmd-level--3 { border-left:3px solid #dc2626; }
+    /* Alert banner */
+    .rmd-alert { display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:12px; background:#fff7ed; border:1px solid #fed7aa; margin-bottom:16px; }
+    .rmd-alert-icon { width:36px; height:36px; border-radius:8px; background:#ea580c; color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .rmd-alert-text { flex:1; font-size:13px; color:#9a3412; }
+    .rmd-alert-text strong { color:#7c2d12; }
 
+    /* Toolbar */
     .rmd-toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
-    .rmd-toolbar input, .rmd-toolbar select { padding:7px 12px; border:1px solid var(--gray-200); border-radius:8px; font-size:13px; outline:none; background:#fff; }
-    .rmd-toolbar input.rmd-search { flex:1; min-width:200px; }
-    .rmd-count { font-size:12px; color:var(--gray-400); margin-left:auto; }
+    .rmd-toolbar-search { flex:1; min-width:200px; }
+    .rmd-count { font-size:12px; color:var(--era-muted); margin-left:auto; white-space:nowrap; }
 
-    .rmd-table  { width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
-    .rmd-table th { padding:10px 12px; font-size:11px; font-weight:700; color:var(--gray-400); text-align:left; background:var(--gray-50); border-bottom:1px solid var(--gray-100); white-space:nowrap; }
-    .rmd-table td { padding:9px 12px; font-size:13px; border-bottom:1px solid var(--gray-50); vertical-align:middle; }
+    /* Desktop table */
+    .rmd-table-wrap { overflow:auto; border-radius:12px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+    .rmd-table { width:100%; border-collapse:collapse; background:var(--era-surface); font-size:13px; }
+    .rmd-table th { padding:10px 12px; font-size:11px; font-weight:700; color:var(--era-muted); background:var(--era-bg); border-bottom:1px solid var(--era-border); text-align:left; white-space:nowrap; }
+    .rmd-table th.sortable { cursor:pointer; user-select:none; }
+    .rmd-table th.sortable:hover { color:var(--era-navy); }
+    .rmd-table td { padding:10px 12px; border-bottom:1px solid #f1f5f9; vertical-align:middle; }
     .rmd-table tr:last-child td { border-bottom:none; }
+    .rmd-table tr.row-submitted td { background:#fafafa; color:var(--era-muted); }
+    .rmd-table tr.row-submitted:hover td { background:#f4f4f5; }
     .rmd-table tr:hover td { background:#f8fafc; }
-    .rmd-table .pc { font-size:11px; color:var(--gray-400); }
+    .rmd-table tr.row-submitted:hover td { background:#f4f4f5; }
+    .rmd-pc { font-size:11px; color:var(--era-muted); font-variant-numeric:tabular-nums; }
+    .rmd-phone-ok  { color:var(--era-secondary); font-size:12.5px; font-variant-numeric:tabular-nums; }
+    .rmd-phone-bad { color:var(--era-danger); font-size:12px; font-weight:600; }
+    .rmd-send-btn  { padding:5px 12px; border-radius:7px; border:1px solid var(--era-blue); background:var(--era-ice); color:var(--era-blue); font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; transition:all .12s; }
+    .rmd-send-btn:hover:not(:disabled) { background:var(--era-blue); color:#fff; }
+    .rmd-send-btn:disabled { opacity:.4; cursor:not-allowed; border-color:var(--era-border); background:var(--era-bg); color:var(--era-muted); }
+    .rmd-hist-btn  { padding:4px 8px; border-radius:6px; border:1px solid var(--era-border); background:var(--era-bg); color:var(--era-secondary); font-size:11px; cursor:pointer; }
+    .rmd-hist-btn:hover { border-color:var(--era-blue); color:var(--era-blue); }
 
-    .lvl-badge { display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px; font-weight:700; white-space:nowrap; }
-    .lvl-1 { background:#dcfce7; color:#15803d; }
-    .lvl-2 { background:#ffedd5; color:#c2410c; }
-    .lvl-3 { background:#fee2e2; color:#dc2626; }
-    .phone-missing { color:#dc2626; font-size:12px; font-weight:600; }
-    .phone-ok { color:var(--gray-600); font-size:12.5px; }
+    /* Mobile recipient card */
+    .rmd-card-list { display:none; flex-direction:column; gap:8px; }
+    .rmd-rec-card  { background:var(--era-surface); border-radius:12px; border:1.5px solid var(--era-border); padding:14px; display:flex; gap:12px; align-items:flex-start; cursor:pointer; transition:border-color .12s; }
+    .rmd-rec-card.selected { border-color:var(--era-blue); background:var(--era-ice); }
+    .rmd-rec-card-cb { margin-top:3px; flex-shrink:0; }
+    .rmd-rec-card-body { flex:1; min-width:0; }
+    .rmd-rec-name  { font-size:14px; font-weight:700; color:var(--era-navy); }
+    .rmd-rec-meta  { font-size:12px; color:var(--era-muted); margin-top:2px; }
+    .rmd-rec-tags  { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+    .rmd-rec-actions { display:flex; gap:8px; margin-top:10px; }
 
-    .st-badge { display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px; font-weight:700; white-space:nowrap; }
-    .st-belum { background:#fee2e2; color:#dc2626; }
-    .st-sudah { background:#dcfce7; color:#15803d; }
-    .rmd-table tr.is-submitted td { background:#fafafa; color:var(--gray-400); }
-    .rmd-table tr.is-submitted:hover td { background:#f4f4f5; }
+    /* Sticky bulk bar */
+    .rmd-bulk-bar { position:fixed; bottom:72px; left:0; right:0; z-index:200; padding:0 16px; pointer-events:none; opacity:0; transform:translateY(16px); transition:all .22s cubic-bezier(.4,0,.2,1); }
+    .rmd-bulk-bar.visible { opacity:1; transform:translateY(0); pointer-events:all; }
+    .rmd-bulk-inner { max-width:1240px; margin:0 auto; background:var(--era-navy); color:#fff; border-radius:16px; padding:12px 16px; display:flex; align-items:center; gap:12px; box-shadow:0 8px 24px rgba(16,36,62,.35); }
+    .rmd-bulk-count { font-size:13px; font-weight:700; flex:1; }
+    .rmd-bulk-cancel { padding:8px 14px; border-radius:8px; background:rgba(255,255,255,.12); border:none; color:#fff; font-size:13px; font-weight:600; cursor:pointer; }
+    .rmd-bulk-send  { padding:8px 16px; border-radius:8px; background:var(--era-blue); border:none; color:#fff; font-size:13px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px; }
+    .rmd-bulk-send:hover { background:var(--era-blue-hover); }
 
-    .rmd-sendone { padding:4px 10px; border-radius:7px; border:1px solid #7c3aed; background:#f5f3ff; color:#6d28d9; font-size:12px; font-weight:700; cursor:pointer; }
-    .rmd-sendone:disabled { opacity:.4; cursor:not-allowed; border-color:var(--gray-200); background:var(--gray-50); color:var(--gray-400); }
+    /* Dry-run badge */
+    .rmd-dryrun-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; background:#fef9c3; border:1px solid #fde047; color:#854d0e; font-size:11px; font-weight:700; }
 
-    .rmd-preview { background:#fff; border:1px solid var(--gray-100); border-radius:12px; margin-top:20px; overflow:hidden; }
-    .rmd-preview-h { padding:12px 16px; border-bottom:1px solid var(--gray-100); font-size:14px; font-weight:700; color:var(--gray-800); }
-    .rmd-tabs { display:flex; gap:4px; padding:10px 16px 0; }
-    .rmd-tab  { padding:6px 12px; font-size:12px; font-weight:600; color:var(--gray-400); border:none; background:none; cursor:pointer; border-bottom:2px solid transparent; }
-    .rmd-tab.active { color:#7c3aed; border-bottom-color:#7c3aed; }
-    .rmd-msg { margin:12px 16px 18px; padding:14px 16px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; font-size:13px; line-height:1.6; white-space:pre-wrap; color:var(--gray-800); }
+    /* ── Modals ── */
+    dialog.rmd-dialog { border:none; border-radius:20px; padding:0; max-width:540px; width:calc(100vw - 32px); box-shadow:0 20px 60px rgba(0,0,0,.2); }
+    dialog.rmd-dialog::backdrop { background:rgba(16,36,62,.45); }
+    .rmd-dialog-head { padding:20px 20px 0; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .rmd-dialog-title { font-size:16px; font-weight:700; color:var(--era-navy); }
+    .rmd-dialog-close { width:32px; height:32px; border-radius:8px; border:none; background:var(--era-bg); color:var(--era-secondary); cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .rmd-dialog-body  { padding:16px 20px 20px; }
 
-    .empty-state { text-align:center; padding:44px 20px; color:var(--gray-400); }
-    .empty-icon  { font-size:38px; margin-bottom:10px; }
+    /* WA Chat Bubble Preview */
+    .rmd-wa-wrap  { background:#e5ddd5; border-radius:12px; padding:16px; }
+    .rmd-wa-bubble { max-width:85%; background:#fff; border-radius:0 12px 12px 12px; padding:10px 14px; box-shadow:0 1px 3px rgba(0,0,0,.12); font-size:13px; line-height:1.6; white-space:pre-wrap; color:#111; word-break:break-word; }
+    .rmd-wa-var  { background:#fef08a; border-radius:3px; padding:0 2px; color:#713f12; font-weight:600; }
+    .rmd-wa-time { text-align:right; font-size:11px; color:#999; margin-top:4px; }
 
-    .rmd-result { margin-bottom:14px; border-radius:10px; padding:12px 14px; font-size:13px; background:#f8fafc; border:1px solid var(--gray-100); }
-    .rmd-result b { color:var(--gray-800); }
-    .rmd-result ul { margin:6px 0 0; padding-left:18px; }
-    .rmd-result li.ok  { color:#15803d; }
-    .rmd-result li.bad { color:#b91c1c; }
+    /* Level tabs in preview modal */
+    .rmd-lvl-tabs { display:flex; gap:4px; margin-bottom:12px; }
+    .rmd-lvl-tab  { padding:6px 14px; font-size:12px; font-weight:600; border-radius:20px; border:1.5px solid var(--era-border); background:transparent; color:var(--era-muted); cursor:pointer; }
+    .rmd-lvl-tab.active-l1 { border-color:#0ea5e9; background:#f0f9ff; color:#0284c7; }
+    .rmd-lvl-tab.active-l2 { border-color:#d97706; background:#fffbeb; color:#d97706; }
+    .rmd-lvl-tab.active-l3 { border-color:var(--era-danger); background:#fff1f2; color:var(--era-danger); }
+
+    /* Confirm modal */
+    .rmd-confirm-scope { background:var(--era-bg); border-radius:10px; padding:12px 14px; font-size:13px; color:var(--era-secondary); margin-bottom:14px; }
+    .rmd-confirm-scope strong { color:var(--era-navy); }
+    .rmd-am-list { margin-top:10px; display:flex; flex-direction:column; gap:6px; }
+    .rmd-am-row  { display:flex; align-items:center; gap:10px; padding:8px 12px; background:var(--era-bg); border-radius:8px; border-left:3px solid var(--era-danger); }
+    .rmd-am-name { font-size:13px; font-weight:600; color:var(--era-navy); flex:1; }
+    .rmd-am-phone { font-size:12px; color:var(--era-muted); }
+
+    /* History modal */
+    .rmd-hist-list { max-height:300px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; }
+    .rmd-hist-row  { display:flex; align-items:center; gap:10px; padding:9px 12px; background:var(--era-bg); border-radius:8px; }
+    .rmd-hist-ts   { font-size:11px; color:var(--era-muted); white-space:nowrap; }
+    .rmd-hist-status { font-size:11px; font-weight:700; white-space:nowrap; }
+    .rmd-hist-detail { font-size:12px; color:var(--era-secondary); flex:1; }
+
+    /* Responsive */
+    @media (max-width: 767px) {
+      .rmd-campaigns { gap:8px; }
+      .rmd-camp-btn  { min-width:calc(50% - 4px); }
+      .rmd-levels    { gap:8px; }
+      .rmd-level-card { min-width:calc(50% - 4px); }
+      .rmd-table-wrap { display:none; }
+      .rmd-card-list  { display:flex; }
+      .rmd-bulk-bar   { bottom:68px; }
+      .rmd-toolbar-search { min-width:0; }
+    }
+    @media (min-width: 768px) {
+      .rmd-bulk-bar { bottom:16px; }
+    }
   </style>
 </head>
 <body>
 
-  <div class="rmd-header">
-    <a href="index.html" id="rmd-back" style="color:var(--blue);font-size:13px;text-decoration:none">← Dashboard</a>
-    <div>
-      <div class="rmd-title">🤖 Auto Reminder — WhatsApp (Fonnte)</div>
-      <div class="rmd-sub"><span id="rmd-what">Status submit checklist LDU</span> · periode <span id="rmd-period">—</span> · kampanye <span id="rmd-campaign">—</span></div>
-    </div>
-    <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
-      <button class="rmd-btn rmd-btn--primary" id="btn-scan" onclick="sendAllFiltered()">📣 Scan &amp; Kirim Semua</button>
-      <button class="rmd-btn rmd-btn--blast" id="btn-blast" onclick="sendSelected()">📨 Blast Terpilih</button>
-      <a href="reminder-settings.html" class="rmd-btn">⚙️ Settings</a>
-      <button class="rmd-btn" onclick="loadReminderData()">🔄 Refresh</button>
-    </div>
-  </div>
-
-  <div class="rmd-body">
-
-    <div class="rmd-mods">
-      <button class="rmd-mod active" id="mod-ldu" onclick="setModule('ldu')">📱 LDU &amp; Wallbay</button>
-      <button class="rmd-mod" id="mod-foto" onclick="setModule('foto-ldu')">📷 Foto LDU &amp; Wallbay <span class="rmd-mod-new">BARU</span></button>
-      <button class="rmd-mod" id="mod-rak" onclick="setModule('rak-samsung')">🗄️ Rak Aksesoris Samsung <span class="rmd-mod-new">BARU</span></button>
-    </div>
-
-    <div class="rmd-warn" id="rmd-leader-warn" style="display:none"></div>
-
-    <div class="rmd-warn" id="rmd-token-warn" style="display:none">
-      ⚠️ Token Fonnte belum diset — pengiriman WhatsApp akan gagal.
-      <a href="reminder-settings.html">Buka Settings →</a>
-    </div>
-
-    <div class="rmd-levels">
-      <div class="rmd-level rmd-level--1"><div class="rmd-level-t">👋 Level 1 — Gentle</div><div class="rmd-level-d">Reminder ke-1 s/d 2. Pesan ramah.</div></div>
-      <div class="rmd-level rmd-level--2"><div class="rmd-level-t">⚠️ Level 2 — Urgent</div><div class="rmd-level-d">Reminder ke-3 s/d 4. Pesan tegas.</div></div>
-      <div class="rmd-level rmd-level--3"><div class="rmd-level-t">🚨 Level 3 — Escalate</div><div class="rmd-level-d">Reminder ke-5+. Eskalasi ke Area Manager.</div></div>
-    </div>
-
-    <div id="rmd-result-box"></div>
-
-    <div class="rmd-toolbar">
-      <input type="text" class="rmd-search" id="rmd-search" placeholder="🔍 Cari toko / plant code / store leader..." oninput="renderRows()">
-      <select id="rmd-filter-submit" onchange="renderRows()">
-        <option value="belum">❌ Belum Submit</option>
-        <option value="sudah">✅ Sudah Submit</option>
-        <option value="">Semua Toko</option>
-      </select>
-      <select id="rmd-filter-city" onchange="renderRows()"><option value="">Semua City</option></select>
-      <select id="rmd-filter-brand" onchange="renderRows()"><option value="">Semua Brand Toko</option></select>
-      <select id="rmd-filter-level" onchange="renderRows()">
-        <option value="">Semua Level</option>
-        <option value="1">Level 1 — Gentle</option>
-        <option value="2">Level 2 — Urgent</option>
-        <option value="3">Level 3 — Escalate</option>
-      </select>
-      <span class="rmd-count" id="rmd-count">—</span>
-    </div>
-
-    <table class="rmd-table" id="rmd-table">
-      <thead>
-        <tr>
-          <th><input type="checkbox" id="rmd-check-all" onchange="toggleAll(this.checked)"></th>
-          <th>Plant Code</th>
-          <th>Nama Toko</th>
-          <th>City</th>
-          <th>Status</th>
-          <th>Store Leader</th>
-          <th>No. HP</th>
-          <th>Level</th>
-          <th>Terkirim</th>
-          <th>Aksi</th>
-        </tr>
-      </thead>
-      <tbody id="rmd-tbody">
-        <tr><td colspan="10" class="empty-state"><div class="empty-icon">⏳</div>Memuat data...</td></tr>
-      </tbody>
-    </table>
-
-    <div class="rmd-preview">
-      <div class="rmd-preview-h">💬 Preview Pesan WhatsApp</div>
-      <div class="rmd-tabs">
-        <button class="rmd-tab active" data-lvl="1" onclick="setPreviewTab(1)">Level 1</button>
-        <button class="rmd-tab" data-lvl="2" onclick="setPreviewTab(2)">Level 2</button>
-        <button class="rmd-tab" data-lvl="3" onclick="setPreviewTab(3)">Level 3</button>
+  <!-- ── Header ── -->
+  <header class="era-header">
+    <div class="era-header-inner">
+      <a id="rmd-back-link" href="index.html" class="era-header-back" aria-label="Kembali">
+        <i data-lucide="arrow-left" width="18" height="18"></i>
+      </a>
+      <div class="era-header-title-wrap">
+        <div class="era-header-title">Auto Reminder WhatsApp</div>
+        <div class="era-header-sub" id="rmd-header-sub">Memuat data...</div>
       </div>
-      <div class="rmd-msg" id="rmd-msg">—</div>
+      <div class="era-header-actions">
+        <button class="era-btn era-btn-ghost era-btn-icon" id="btn-dryrun-toggle" onclick="rmToggleDryRun()" title="Dry-run mode">
+          <i data-lucide="flask-conical" width="16" height="16"></i>
+        </button>
+        <button class="era-btn era-btn-ghost era-btn-icon" onclick="rmLoad()" title="Refresh">
+          <i data-lucide="refresh-cw" width="16" height="16"></i>
+        </button>
+        <a href="reminder-settings.html" class="era-btn era-btn-ghost era-btn-icon" title="Settings">
+          <i data-lucide="settings-2" width="16" height="16"></i>
+        </a>
+      </div>
     </div>
+  </header>
 
+  <!-- ── Page body ── -->
+  <main class="era-page-body" style="padding-top:72px; padding-bottom:88px;">
+    <div class="era-container" style="max-width:1240px;">
+
+      <!-- Dry-run notice -->
+      <div id="rmd-dryrun-notice" style="display:none; margin-bottom:12px;">
+        <span class="rmd-dryrun-badge">
+          <i data-lucide="flask-conical" width="13" height="13"></i>
+          DRY-RUN MODE — tidak ada pesan yang dikirim
+        </span>
+      </div>
+
+      <!-- Token warning -->
+      <div id="rmd-token-warn" class="era-error-banner" style="display:none; margin-bottom:16px;">
+        <i data-lucide="alert-triangle" width="16" height="16"></i>
+        Token Fonnte belum diset — pengiriman WhatsApp akan gagal.
+        <a href="reminder-settings.html" style="font-weight:700;">Buka Settings →</a>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="era-kpi-grid era-kpi-grid-3" style="margin-bottom:20px;">
+        <div class="era-kpi">
+          <div class="era-kpi-label">Toko Belum Submit</div>
+          <div class="era-kpi-value" id="kpi-belum"><span class="era-skeleton era-skel-text" style="width:60px;"></span></div>
+          <div class="era-kpi-sub" id="kpi-belum-sub"></div>
+        </div>
+        <div class="era-kpi">
+          <div class="era-kpi-label">Terkirim Hari Ini</div>
+          <div class="era-kpi-value" id="kpi-sent"><span class="era-skeleton era-skel-text" style="width:60px;"></span></div>
+          <div class="era-kpi-sub" id="kpi-sent-sub"></div>
+        </div>
+        <div class="era-kpi">
+          <div class="era-kpi-label">Toko Level 3</div>
+          <div class="era-kpi-value danger" id="kpi-l3"><span class="era-skeleton era-skel-text" style="width:60px;"></span></div>
+          <div class="era-kpi-sub" id="kpi-l3-sub">Butuh eskalasi</div>
+        </div>
+      </div>
+
+      <!-- Campaign Segments -->
+      <div class="rmd-campaigns" role="tablist">
+        <button class="rmd-camp-btn active" id="camp-ldu" role="tab" aria-selected="true" onclick="rmSetMod('ldu')">
+          <span class="camp-icon"><i data-lucide="smartphone" width="16" height="16"></i></span>
+          <span class="rmd-camp-label">
+            <span class="rmd-camp-title">LDU &amp; Wallbay</span>
+            <span class="rmd-camp-sub">Checklist per brand</span>
+          </span>
+        </button>
+        <button class="rmd-camp-btn" id="camp-foto" role="tab" aria-selected="false" onclick="rmSetMod('foto-ldu')">
+          <span class="camp-icon"><i data-lucide="camera" width="16" height="16"></i></span>
+          <span class="rmd-camp-label">
+            <span class="rmd-camp-title">Foto LDU &amp; Wallbay</span>
+            <span class="rmd-camp-sub">Upload foto dokumentasi</span>
+          </span>
+          <span class="rmd-camp-new">BARU</span>
+        </button>
+        <button class="rmd-camp-btn" id="camp-rak" role="tab" aria-selected="false" onclick="rmSetMod('rak-samsung')">
+          <span class="camp-icon"><i data-lucide="layout-grid" width="16" height="16"></i></span>
+          <span class="rmd-camp-label">
+            <span class="rmd-camp-title">Rak Aksesoris Samsung</span>
+            <span class="rmd-camp-sub">25 toko Samsung Store</span>
+          </span>
+          <span class="rmd-camp-new">BARU</span>
+        </button>
+      </div>
+
+      <!-- Leader warning -->
+      <div id="rmd-leader-warn" style="display:none; margin-bottom:16px;"></div>
+
+      <!-- Escalation Level Cards (interactive filter) -->
+      <div class="rmd-levels" role="group" aria-label="Filter escalation level">
+        <div class="rmd-level-card" id="lvl-card-1" onclick="rmToggleLevel(1)" tabindex="0" role="button" aria-pressed="false">
+          <div class="rmd-level-num info" id="lvl-num-1">—</div>
+          <div class="rmd-level-label" style="color:#0284c7;">👋 Level 1 — Gentle</div>
+          <div class="rmd-level-desc">Reminder ke-1 s/d 2 · Pesan ramah</div>
+          <span class="rmd-level-check"><i data-lucide="check-circle-2" width="16" height="16"></i></span>
+        </div>
+        <div class="rmd-level-card" id="lvl-card-2" onclick="rmToggleLevel(2)" tabindex="0" role="button" aria-pressed="false">
+          <div class="rmd-level-num warning" id="lvl-num-2">—</div>
+          <div class="rmd-level-label" style="color:#d97706;">⚠️ Level 2 — Urgent</div>
+          <div class="rmd-level-desc">Reminder ke-3 s/d 4 · Pesan tegas</div>
+          <span class="rmd-level-check"><i data-lucide="check-circle-2" width="16" height="16"></i></span>
+        </div>
+        <div class="rmd-level-card" id="lvl-card-3" onclick="rmToggleLevel(3)" tabindex="0" role="button" aria-pressed="false">
+          <div class="rmd-level-num danger" id="lvl-num-3">—</div>
+          <div class="rmd-level-label" style="color:var(--era-danger);">🚨 Level 3 — Escalate</div>
+          <div class="rmd-level-desc">Reminder ke-5+ · Eskalasi Area Manager</div>
+          <span class="rmd-level-check"><i data-lucide="check-circle-2" width="16" height="16"></i></span>
+        </div>
+      </div>
+
+      <!-- Alert banner -->
+      <div id="rmd-alert" class="rmd-alert" style="display:none;">
+        <div class="rmd-alert-icon"><i data-lucide="bell" width="18" height="18"></i></div>
+        <div class="rmd-alert-text">
+          <strong id="rmd-alert-count"></strong>
+          <span id="rmd-alert-msg"></span>
+        </div>
+        <button class="era-btn era-btn-primary" id="btn-scan" onclick="rmSendAllFiltered()" style="flex-shrink:0;">
+          <i data-lucide="send" width="14" height="14"></i>
+          Scan &amp; Kirim Semua
+        </button>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="rmd-toolbar">
+        <div class="era-input-wrap rmd-toolbar-search">
+          <i data-lucide="search" class="era-input-icon" width="15" height="15"></i>
+          <input type="search" class="era-input era-input-sm era-input-with-icon" id="rmd-search" placeholder="Cari toko / plant code / store leader..." autocomplete="off" oninput="rmRenderList()">
+        </div>
+        <select class="era-input era-input-sm" id="rmd-filter-area" onchange="rmRenderList()">
+          <option value="">Semua Area</option>
+        </select>
+        <select class="era-input era-input-sm" id="rmd-filter-brand" onchange="rmRenderList()">
+          <option value="">Semua Brand</option>
+        </select>
+        <select class="era-input era-input-sm" id="rmd-filter-submit" onchange="rmRenderList()">
+          <option value="belum">Belum Submit</option>
+          <option value="sudah">Sudah Submit</option>
+          <option value="">Semua Toko</option>
+        </select>
+        <button class="era-btn era-btn-secondary era-btn-sm" onclick="rmOpenPreview()">
+          <i data-lucide="eye" width="14" height="14"></i>
+          Preview Pesan
+        </button>
+        <span class="rmd-count" id="rmd-count">—</span>
+      </div>
+
+      <!-- Desktop Table -->
+      <div class="rmd-table-wrap" id="rmd-table-wrap">
+        <table class="rmd-table" id="rmd-table">
+          <thead>
+            <tr>
+              <th style="width:36px;"><input type="checkbox" id="rmd-check-all" onchange="rmToggleAll(this.checked)" aria-label="Pilih semua"></th>
+              <th>Plant Code</th>
+              <th>Toko &amp; Brand</th>
+              <th>Area / City</th>
+              <th>Status</th>
+              <th>Store Leader</th>
+              <th>No. HP</th>
+              <th>Level</th>
+              <th style="text-align:center;">Terkirim</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="rmd-tbody">
+            <tr><td colspan="10" class="era-empty">
+              <i data-lucide="loader" class="era-spin" width="24" height="24"></i>
+              <span>Memuat data...</span>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Card List -->
+      <div class="rmd-card-list" id="rmd-card-list" aria-live="polite"></div>
+
+      <!-- Result box (send feedback) -->
+      <div id="rmd-result-box" style="margin-top:16px;"></div>
+
+    </div><!-- /era-container -->
+  </main>
+
+  <!-- ── Sticky Bulk Action Bar ── -->
+  <div class="rmd-bulk-bar" id="rmd-bulk-bar" role="toolbar" aria-label="Aksi massal">
+    <div class="rmd-bulk-inner">
+      <div class="rmd-bulk-count" id="rmd-bulk-count">0 toko dipilih</div>
+      <button class="rmd-bulk-cancel" onclick="rmClearSelection()">Batal</button>
+      <button class="rmd-bulk-send" onclick="rmSendSelected()">
+        <i data-lucide="send" width="14" height="14"></i>
+        Blast Terpilih
+      </button>
+    </div>
   </div>
+
+  <!-- ── Bottom Nav ── -->
+  <nav class="era-bottom-nav" aria-label="Navigasi utama">
+    <a href="ldu-dashboard.html" class="era-nav-btn">
+      <i data-lucide="smartphone" width="20" height="20"></i>
+      <span>LDU</span>
+    </a>
+    <a href="wallbay-dashboard.html" class="era-nav-btn">
+      <i data-lucide="image" width="20" height="20"></i>
+      <span>Wallbay</span>
+    </a>
+    <a href="index.html" class="era-nav-btn">
+      <i data-lucide="home" width="20" height="20"></i>
+      <span>Hub</span>
+    </a>
+    <a href="reminder.html" class="era-nav-btn active" aria-current="page">
+      <i data-lucide="bell" width="20" height="20"></i>
+      <span>Reminder</span>
+    </a>
+    <a href="input-toko.html" class="era-nav-btn">
+      <i data-lucide="plus-circle" width="20" height="20"></i>
+      <span>Input</span>
+    </a>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       PREVIEW PESAN MODAL
+  ══════════════════════════════════════════════════════════════ -->
+  <dialog id="dlg-preview" class="rmd-dialog" aria-labelledby="dlg-preview-title">
+    <div class="rmd-dialog-head">
+      <div class="rmd-dialog-title" id="dlg-preview-title">💬 Preview Pesan WhatsApp</div>
+      <button class="rmd-dialog-close" onclick="document.getElementById('dlg-preview').close()" aria-label="Tutup">
+        <i data-lucide="x" width="16" height="16"></i>
+      </button>
+    </div>
+    <div class="rmd-dialog-body">
+      <div class="rmd-lvl-tabs" role="tablist">
+        <button class="rmd-lvl-tab active-l1" id="ptab-1" role="tab" aria-selected="true" onclick="rmSetPreviewTab(1)">Level 1</button>
+        <button class="rmd-lvl-tab" id="ptab-2" role="tab" aria-selected="false" onclick="rmSetPreviewTab(2)">Level 2</button>
+        <button class="rmd-lvl-tab" id="ptab-3" role="tab" aria-selected="false" onclick="rmSetPreviewTab(3)">Level 3</button>
+      </div>
+      <div class="rmd-wa-wrap">
+        <div class="rmd-wa-bubble" id="dlg-preview-bubble"></div>
+        <div class="rmd-wa-time" id="dlg-preview-time"></div>
+      </div>
+      <p style="font-size:11px; color:var(--era-muted); margin-top:10px; line-height:1.5;">
+        <span style="background:#fef08a;border-radius:3px;padding:0 3px;font-weight:600;">Variabel</span>
+        diisi otomatis dari data toko saat pengiriman.
+      </p>
+    </div>
+  </dialog>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       CONFIRM SEND MODAL
+  ══════════════════════════════════════════════════════════════ -->
+  <dialog id="dlg-confirm" class="rmd-dialog" aria-labelledby="dlg-confirm-title">
+    <div class="rmd-dialog-head">
+      <div class="rmd-dialog-title" id="dlg-confirm-title">Konfirmasi Pengiriman</div>
+      <button class="rmd-dialog-close" onclick="document.getElementById('dlg-confirm').close()" aria-label="Tutup">
+        <i data-lucide="x" width="16" height="16"></i>
+      </button>
+    </div>
+    <div class="rmd-dialog-body">
+      <div class="rmd-confirm-scope" id="dlg-confirm-scope"></div>
+
+      <!-- Level 3 AM Escalation recipients -->
+      <div id="dlg-confirm-am-wrap" style="display:none; margin-bottom:14px;">
+        <div style="font-size:13px; font-weight:700; color:var(--era-danger); margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+          <i data-lucide="alert-triangle" width="14" height="14"></i>
+          Penerima Eskalasi — Area Manager
+        </div>
+        <div class="rmd-am-list" id="dlg-confirm-am-list"></div>
+      </div>
+
+      <div id="dlg-confirm-dryrun" style="display:none; margin-bottom:14px;">
+        <span class="rmd-dryrun-badge">
+          <i data-lucide="flask-conical" width="13" height="13"></i>
+          DRY-RUN — pesan TIDAK akan dikirim, hanya simulasi
+        </span>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+        <button class="era-btn era-btn-secondary" onclick="document.getElementById('dlg-confirm').close()">Batal</button>
+        <button class="era-btn era-btn-primary" id="btn-confirm-send" onclick="rmDoConfirmedSend()">
+          <i data-lucide="send" width="14" height="14"></i>
+          Kirim Sekarang
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       HISTORY TOKO MODAL
+  ══════════════════════════════════════════════════════════════ -->
+  <dialog id="dlg-history" class="rmd-dialog" aria-labelledby="dlg-history-title">
+    <div class="rmd-dialog-head">
+      <div class="rmd-dialog-title" id="dlg-history-title">Riwayat Pengiriman</div>
+      <button class="rmd-dialog-close" onclick="document.getElementById('dlg-history').close()" aria-label="Tutup">
+        <i data-lucide="x" width="16" height="16"></i>
+      </button>
+    </div>
+    <div class="rmd-dialog-body">
+      <div id="dlg-history-store" style="font-size:13px; color:var(--era-secondary); margin-bottom:12px;"></div>
+      <div class="rmd-hist-list" id="dlg-history-list"></div>
+      <div id="dlg-history-empty" style="display:none;" class="era-empty" style="padding:24px;">
+        <i data-lucide="inbox" width="24" height="24"></i>
+        <span>Belum ada riwayat pengiriman</span>
+      </div>
+    </div>
+  </dialog>
 
   <script src="assets/js/config.js"></script>
-  <script src="assets/js/reminder.js?v=4"></script>
+  <script src="assets/js/era-ui.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/reminder.js?v=5"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    });
+  </script>
 </body>
 </html>
