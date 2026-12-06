@@ -241,66 +241,97 @@ function cgEmptyPhoto(ctx, x, y, w, h) {
 }
 
 async function buildCollageCanvas(showQty) {
-  if (document.fonts && document.fonts.load) { try { await document.fonts.load('800 38px Inter'); await document.fonts.load('700 13px Inter'); } catch (e) {} }
+  if (document.fonts && document.fonts.load) {
+    try { await Promise.all(['900 46px Inter','700 22px Inter','600 16px Inter'].map(function(f){return document.fonts.load(f);})); } catch(e) {}
+  }
   var FONT = 'Inter, -apple-system, "Segoe UI", Arial, sans-serif';
   var items = _d.items.map(function(it) { return { it: it, na: false, st: stateOf(it), img: null }; });
   var queue = items.filter(function(f) { return f.st.has && rakFileId(f.st.s); }), qi = 0;
   async function worker() {
     while (qi < queue.length) {
       var f = queue[qi++];
-      f.img = await cgLoadImg('https://lh3.googleusercontent.com/d/' + encodeURIComponent(rakFileId(f.st.s)) + '=w600');
+      f.img = await cgLoadImg('https://lh3.googleusercontent.com/d/' + encodeURIComponent(rakFileId(f.st.s)) + '=w800');
     }
   }
   await Promise.all([0, 1, 2, 3, 4, 5].map(worker));
 
   var canvas = document.createElement('canvas'); canvas.width = CG_W; canvas.height = CG_H;
   var ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#f7f7f7'; ctx.fillRect(0, 0, CG_W, CG_H);
 
-  var PAD = 24, titleH = 68, title = '(' + _d.code + ') ' + _d.store.name;
-  ctx.font = '800 38px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  var tw = Math.min(CG_W - 100, ctx.measureText(title).width + 96);
-  cgPath(ctx, (CG_W - tw) / 2, PAD, tw, titleH, 14); ctx.fillStyle = CG_BLUE; ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.fillText(title, CG_W / 2, PAD + titleH / 2 + 1, tw - 40);
+  // Dark navy background
+  ctx.fillStyle = '#0d1b3e'; ctx.fillRect(0, 0, CG_W, CG_H);
 
-  var noteH = 112, noteW = 1560, noteX = (CG_W - noteW) / 2, noteY = CG_H - PAD - noteH;
-  cgPath(ctx, noteX, noteY, noteW, noteH, 30); ctx.fillStyle = CG_BLUE; ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.font = '600 16px ' + FONT; ctx.textAlign = 'left';
-  CG_NOTES.forEach(function(t, i) { var y = noteY + 24 + i * 21; ctx.fillText('•', noteX + 36, y); ctx.fillText(t, noteX + 54, y); });
+  var PAD = 28, titleH = 90;
+  var title = '(' + _d.code + ') ' + _d.store.name;
+  var subtitle = (_d.store.region || '') + (_d.store.city ? ' · ' + _d.store.city : '') + ' · ' + (_d.store.brand || 'Erafone');
 
-  var COLS = 9, GAP = 12, HEAD = 36, BORD = 4;
-  var gridTop = PAD + titleH + 18, gridBot = noteY - 18, rows = Math.ceil(items.length / COLS);
+  // Title header
+  ctx.font = '900 46px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  var tw = Math.min(CG_W - 80, ctx.measureText(title).width + 120);
+  cgPath(ctx, (CG_W - tw) / 2, PAD, tw, titleH, 18); ctx.fillStyle = CG_BLUE; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.fillText(title, CG_W / 2, PAD + titleH / 2 - 12, tw - 60);
+  ctx.font = '500 18px ' + FONT; ctx.fillStyle = 'rgba(255,255,255,0.65)';
+  ctx.fillText(subtitle, CG_W / 2, PAD + titleH / 2 + 24, tw - 60);
+
+  // Notes 2-column
+  var noteH = 90, noteW = 1640, noteX = (CG_W - noteW) / 2, noteY = CG_H - PAD - noteH;
+  cgPath(ctx, noteX, noteY, noteW, noteH, 20);
+  ctx.fillStyle = 'rgba(21,101,216,0.4)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(99,160,255,0.25)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.font = '500 15px ' + FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  var col1 = CG_NOTES.slice(0, 2), col2 = CG_NOTES.slice(2);
+  col1.forEach(function(t, i) { ctx.fillText('•  ' + t, noteX + 40, noteY + 26 + i * 30); });
+  col2.forEach(function(t, i) { ctx.fillText('•  ' + t, noteX + noteW / 2 + 20, noteY + 26 + i * 30); });
+
+  var COLS = 9, GAP = 16, HEAD = 78;
+  var gridTop = PAD + titleH + 20, gridBot = noteY - 20, rows = Math.ceil(items.length / COLS);
   var fh = (gridBot - gridTop - (rows - 1) * GAP) / rows;
-  var ph = fh - HEAD - BORD, pw = ph * 3 / 4, fw = pw + BORD * 2;
-  // Cap fw so the widest row fits within canvas width
   var maxInRow = Math.min(COLS, items.length);
-  var maxFw = (CG_W - 2 * PAD - (maxInRow - 1) * GAP) / maxInRow;
-  if (fw > maxFw) { fw = maxFw; pw = fw - BORD * 2; ph = pw * 4 / 3; }
+  var fw = (CG_W - 2 * PAD - (maxInRow - 1) * GAP) / maxInRow;
+  var ph = fh - HEAD;
+
   var failed = 0;
   items.forEach(function(f, i) {
     var row = Math.floor(i / COLS), inRow = Math.min(COLS, items.length - row * COLS), col = i % COLS;
     var rowW = inRow * fw + (inRow - 1) * GAP, x = (CG_W - rowW) / 2 + col * (fw + GAP), y = gridTop + row * (fh + GAP);
-    cgPath(ctx, x, y, fw, fh, 13); ctx.fillStyle = CG_BLUE; ctx.fill();
 
-    var label = f.it.name.toUpperCase(), size = 13;
-    ctx.font = '700 ' + size + 'px ' + FONT; var lines = cgWrap(ctx, label, fw - 12);
-    if (lines.length > 2) { size = 11; ctx.font = '700 ' + size + 'px ' + FONT; lines = cgWrap(ctx, label, fw - 12); }
-    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    lines.forEach(function(t, k) { ctx.fillText(t, x + fw / 2, y + HEAD / 2 + (k - (lines.length - 1) / 2) * (size + 2)); });
+    // Card background
+    cgPath(ctx, x, y, fw, fh, 16); ctx.fillStyle = 'rgba(255,255,255,0.07)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1; ctx.stroke();
 
-    var px = x + BORD, py = y + HEAD;
-    ctx.save(); cgPath(ctx, px, py, pw, ph, [0, 0, 9, 9]); ctx.clip();
-    if (f.img) cgCover(ctx, f.img, px, py, pw, ph);
-    else if (f.st.has) { ctx.fillStyle = '#e2e8f0'; ctx.fillRect(px, py, pw, ph); ctx.fillStyle = '#64748b'; ctx.font = '600 12px ' + FONT; ctx.fillText('Foto gagal dimuat', px + pw / 2, py + ph / 2); failed++; }
-    else cgEmptyPhoto(ctx, px, py, pw, ph);
+    // Label header
+    cgPath(ctx, x, y, fw, HEAD, [16, 16, 0, 0]); ctx.fillStyle = CG_BLUE; ctx.fill();
+
+    // Label text — 2 lines: "WALLBRANDING" then type
+    var words = f.it.name.toUpperCase().split(' ');
+    var line1 = words[0], line2 = words.slice(1).join(' ');
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff';
+    ctx.font = '900 22px ' + FONT; ctx.fillText(line1, x + fw / 2, y + HEAD / 2 - 13, fw - 20);
+    ctx.font = '700 20px ' + FONT; ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.fillText(line2 || line1, x + fw / 2, y + HEAD / 2 + 15, fw - 20);
+
+    // Photo area
+    var px = x, py = y + HEAD;
+    ctx.save(); cgPath(ctx, px, py, fw, ph, [0, 0, 16, 16]); ctx.clip();
+    if (f.img) cgCover(ctx, f.img, px, py, fw, ph);
+    else if (f.st.has) {
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(px, py, fw, ph);
+      ctx.fillStyle = '#64748b'; ctx.font = '600 16px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('Foto gagal dimuat', px + fw / 2, py + ph / 2); failed++;
+    } else cgEmptyPhoto(ctx, px, py, fw, ph);
     ctx.restore();
 
+    // Size badge — full width, centered, bottom of photo
     if (showQty && _d.row) {
       var txt = f.st.ukuran || (f.st.qty + '/' + f.it.target);
-      ctx.font = '800 12px ' + FONT; var bw = ctx.measureText(txt).width + 16, bh = 20, bx = px + pw - bw - 6, by = py + ph - bh - 6;
-      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
-      cgPath(ctx, bx, by, bw, bh, 10); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
-      ctx.fillStyle = f.st.qty >= f.it.target ? '#15803d' : f.st.qty ? '#b45309' : '#b91c1c'; ctx.textAlign = 'center'; ctx.fillText(txt, bx + bw / 2, by + bh / 2 + 1);
+      var bh = 48, bx = px + 16, by = py + ph - bh - 14, bw = fw - 32;
+      cgPath(ctx, bx, by, bw, bh, 12);
+      ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.font = '900 24px ' + FONT; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(txt, bx + bw / 2, by + bh / 2);
     }
   });
   return { canvas: canvas, failed: failed };
