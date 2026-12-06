@@ -6,7 +6,7 @@
 // Verifikasi Plant Code di sini ASYNC — toko divalidasi langsung dari sheet master
 // (CONFIG.API_URL) lalu dicek CONFIG.detectBrandToko(storeName) === 'Erafone'.
 //
-// Daftar brand ada 95 (rak-erafone.json), tidak semua toko punya semua brand, jadi ada Step
+// Daftar brand ada 96 (rak-erafone.json), tidak semua toko punya semua brand, jadi ada Step
 // "Pilih Brand" (_ef.picked) sebelum Step Qty & Foto supaya hanya brand relevan yang perlu
 // diisi/discroll. Brand yang dipilih ikut disimpan ke sheet (field "selected" per item) supaya
 // bulan berikutnya pilihan brand toko ini otomatis ter-ingat (lihat loadPreviousSubmit()).
@@ -15,7 +15,7 @@ var _ef = {
   cfg:    null,   // isi assets/data/rak-erafone.json ({ items: [...] })
   areas:  {},     // isi assets/data/store-areas.json (plantCode -> area)
   store:  null,   // { code, name, area }
-  items:  [],     // = _ef.cfg.items (semua 95 brand, dipakai sebagai master list Step 2)
+  items:  [],     // = _ef.cfg.items (semua 96 brand, dipakai sebagai master list Step 2)
   picked: {},     // key -> true (brand yang dicentang di Step 2)
   st:     {},     // key -> { ok:[bool], file:{base64,meta}|null, url, fileId, meta, err }
   month:  ''

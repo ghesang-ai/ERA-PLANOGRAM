@@ -1,5 +1,5 @@
 {
- "_note": "Data Rak Aksesoris Erafone. TIDAK ada daftar 'stores' statis — universe toko Erafone diturunkan dinamis dari sheet master (CONFIG.API_URL) via CONFIG.detectBrandToko(storeName) === 'Erafone'. Tracking per BRAND aksesoris (qty + foto). target = qty default per brand (placeholder, editable). Karena daftar brand ini panjang (95 brand, tidak semua toko punya semua brand), toko memilih brand yang ada display-nya dulu di Step 2 (field 'selected' dikirim balik ke sheet supaya pilihan brand toko ini ter-ingat otomatis bulan berikutnya) — hanya brand terpilih yang perlu diisi qty & foto.",
+ "_note": "Data Rak Aksesoris Erafone. TIDAK ada daftar 'stores' statis — universe toko Erafone diturunkan dinamis dari sheet master (CONFIG.API_URL) via CONFIG.detectBrandToko(storeName) === 'Erafone'. Tracking per BRAND aksesoris (qty + foto). target = qty default per brand (placeholder, editable). Karena daftar brand ini panjang (96 brand, tidak semua toko punya semua brand), toko memilih brand yang ada display-nya dulu di Step 2 (field 'selected' dikirim balik ke sheet supaya pilihan brand toko ini ter-ingat otomatis bulan berikutnya) — hanya brand terpilih yang perlu diisi qty & foto.",
  "items": [
   { "key": "acerpure", "name": "Acerpure", "target": 1, "types": ["Qty 1"], "selected": false },
   { "key": "acmic", "name": "Acmic", "target": 1, "types": ["Qty 1"], "selected": false },
@@ -95,6 +95,7 @@
   { "key": "uniq", "name": "Uniq", "target": 1, "types": ["Qty 1"], "selected": false },
   { "key": "urban-armor-gears", "name": "Urban Armor Gears", "target": 1, "types": ["Qty 1"], "selected": false },
   { "key": "vention", "name": "Vention", "target": 1, "types": ["Qty 1"], "selected": false },
-  { "key": "verbatim", "name": "Verbatim", "target": 1, "types": ["Qty 1"], "selected": false }
+  { "key": "verbatim", "name": "Verbatim", "target": 1, "types": ["Qty 1"], "selected": false },
+  { "key": "xiaomi", "name": "Xiaomi", "target": 1, "types": ["Qty 1"], "selected": false }
  ]
 }
