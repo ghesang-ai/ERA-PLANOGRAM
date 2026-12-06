@@ -1,95 +1,474 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-era-page="wall-branding">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Wall Branding Erafone — ERA-PLANOGRAM</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=3">
-  <link rel="stylesheet" href="assets/css/rak.css?v=2">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="assets/css/era-ui.css">
+  <style>
+    /* ── Page-specific ────────────────────────────────────── */
+    #wb-main { max-width: 1400px; margin: 0 auto; padding: 24px 32px 80px; }
+
+    /* Action-first alert */
+    .wb-alert {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+      background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; margin-bottom: 20px;
+    }
+    .wb-alert-icon { width: 32px; height: 32px; border-radius: 8px; background: #f97316; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .wb-alert-text { flex: 1; font-size: 13px; color: #9a3412; }
+    .wb-alert-text strong { color: #7c2d12; }
+    .wb-alert-btn { padding: 7px 14px; border-radius: 8px; background: #f97316; color: #fff; font-size: 12px; font-weight: 700; border: none; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+
+    /* Brand chip (single brand, compact) */
+    .wb-brand-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
+      border-radius: 20px; border: 1.5px solid var(--era-blue); background: var(--era-ice);
+      color: var(--era-blue); font-size: 12px; font-weight: 600; margin-bottom: 16px;
+    }
+    .wb-brand-chip img { width: 18px; height: 18px; object-fit: contain; }
+
+    /* KPI grid */
+    .wb-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 20px 0; }
+
+    /* Area grid */
+    .wb-area-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 16px 0; }
+    .wb-area-card {
+      background: var(--era-surface); border: 1px solid var(--era-border); border-radius: 12px;
+      padding: 14px 16px; cursor: pointer; transition: box-shadow .15s, border-color .15s;
+    }
+    .wb-area-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,.08); border-color: var(--era-blue); }
+    .wb-area-card.active { border-color: var(--era-blue); box-shadow: 0 0 0 2px var(--era-blue)33; }
+
+    /* Type cards row */
+    .wb-type-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
+    .wb-type-card {
+      background: var(--era-surface); border: 1.5px solid var(--era-border); border-radius: 14px;
+      padding: 16px; cursor: pointer; transition: all .15s; text-align: center;
+    }
+    .wb-type-card:hover { border-color: var(--era-blue); box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+    .wb-type-card.active { border-color: var(--era-blue); background: var(--era-ice); box-shadow: 0 0 0 2px var(--era-blue)33; }
+    .wb-type-icon { font-size: 28px; margin-bottom: 8px; }
+    .wb-type-name { font-size: 12px; font-weight: 600; color: var(--era-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+    .wb-type-pct  { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+    .wb-type-bar  { height: 6px; border-radius: 3px; background: var(--era-ice); position: relative; overflow: visible; margin-bottom: 6px; }
+    .wb-type-fill { height: 100%; border-radius: 3px; }
+    .wb-type-target { position: absolute; top: -3px; bottom: -3px; left: 90%; width: 2px; background: var(--era-navy); opacity: .3; border-radius: 1px; }
+    .wb-type-gap  { font-size: 11px; color: var(--era-muted); }
+    .wb-type-gap strong { color: var(--era-danger); }
+
+    /* Charts row */
+    .wb-charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin: 20px 0; }
+
+    /* Toolbar */
+    .wb-toolbar {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+      background: var(--era-surface); border: 1px solid var(--era-border);
+      border-radius: 12px; padding: 12px 16px; margin: 16px 0;
+    }
+    .wb-toolbar-search {
+      flex: 1; min-width: 180px; display: flex; align-items: center; gap: 8px;
+      background: var(--era-bg); border: 1px solid var(--era-border); border-radius: 8px; padding: 8px 12px;
+    }
+    .wb-toolbar-search input { flex: 1; border: none; background: transparent; font-size: 14px; color: var(--era-navy); outline: none; }
+    .wb-toolbar-search input::placeholder { color: var(--era-muted); }
+    .wb-toolbar-select {
+      padding: 8px 12px; border: 1px solid var(--era-border); border-radius: 8px;
+      background: var(--era-bg); font-size: 13px; color: var(--era-navy); cursor: pointer; outline: none;
+    }
+    .wb-toolbar-count { margin-left: auto; font-size: 12px; color: var(--era-muted); font-weight: 500; white-space: nowrap; }
+
+    /* Desktop table */
+    .wb-table-wrap { background: var(--era-surface); border: 1px solid var(--era-border); border-radius: 12px; overflow: hidden; }
+    .wb-table { width: 100%; border-collapse: collapse; }
+    .wb-table th { padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 600; color: var(--era-muted); text-transform: uppercase; letter-spacing: .4px; border-bottom: 1px solid var(--era-border); background: var(--era-bg); white-space: nowrap; }
+    .wb-table td { padding: 11px 14px; vertical-align: middle; border-bottom: 1px solid var(--era-border); font-size: 13px; }
+    .wb-table tr:last-child td { border-bottom: none; }
+    .wb-table tr.row-pending td { opacity: .75; }
+    /* Inspector row */
+    .wb-insp-row { background: var(--era-ice); }
+    .wb-insp-row td { padding: 16px 20px; }
+    .wb-insp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .wb-insp-card {
+      background: var(--era-surface); border: 1px solid var(--era-border); border-radius: 10px; padding: 12px;
+    }
+    .wb-insp-title { font-size: 11px; font-weight: 700; color: var(--era-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; display: flex; align-items: center; gap: 5px; }
+    .wb-insp-status { font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+    .wb-insp-dim   { font-size: 11px; color: var(--era-secondary); margin-bottom: 8px; }
+    .wb-insp-thumb {
+      width: 100%; height: 80px; border-radius: 6px; object-fit: cover;
+      border: 1px solid var(--era-border); cursor: pointer; transition: transform .15s;
+      display: block; background: var(--era-bg);
+    }
+    .wb-insp-thumb:hover { transform: scale(1.03); border-color: var(--era-blue); }
+    .wb-insp-nophoto {
+      width: 100%; height: 80px; border-radius: 6px; background: var(--era-bg);
+      border: 1.5px dashed var(--era-border); display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 4px; color: var(--era-muted); font-size: 11px;
+    }
+    .wb-insp-doc-miss  { font-size: 10px; color: var(--era-warning); font-weight: 600; margin-top: 4px; }
+
+    /* Mobile sticky chips */
+    .wb-mobile-chips {
+      display: none; gap: 8px; overflow-x: auto; padding: 8px 16px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      position: sticky; top: 52px; z-index: 10; background: var(--era-bg);
+    }
+    .wb-mobile-chips::-webkit-scrollbar { display: none; }
+    .wb-mobile-chip {
+      flex-shrink: 0; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
+      border: 1.5px solid var(--era-border); background: var(--era-surface); color: var(--era-secondary);
+      cursor: pointer; white-space: nowrap; transition: all .15s;
+    }
+    .wb-mobile-chip.active { background: var(--era-blue); color: #fff; border-color: var(--era-blue); }
+
+    /* Mobile accordion store cards */
+    .wb-card-list { display: none; gap: 12px; flex-direction: column; padding: 0 16px; }
+    .wb-store-card { background: var(--era-surface); border: 1px solid var(--era-border); border-radius: 12px; overflow: hidden; }
+    .wb-store-card-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; }
+    .wb-store-card-info { flex: 1; min-width: 0; }
+    .wb-store-card-name { font-size: 13px; font-weight: 700; color: var(--era-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wb-store-card-meta { font-size: 11px; color: var(--era-muted); margin-top: 2px; }
+    .wb-store-card-body { padding: 0 14px 12px; display: none; }
+    .wb-store-card.expanded .wb-store-card-body { display: block; }
+    /* Type tiles inside mobile card */
+    .wb-store-types { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .wb-store-type-tile { background: var(--era-bg); border-radius: 8px; padding: 10px; }
+    .wb-store-type-label { font-size: 11px; font-weight: 600; color: var(--era-muted); margin-bottom: 4px; }
+    .wb-store-type-status { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+    .wb-store-type-dim    { font-size: 10px; color: var(--era-secondary); margin-bottom: 4px; }
+    .wb-store-type-thumb  { width: 100%; height: 60px; border-radius: 6px; object-fit: cover; border: 1px solid var(--era-border); cursor: pointer; display: block; }
+    .wb-store-type-nophoto { width: 100%; height: 60px; border-radius: 6px; background: var(--era-bg); border: 1.5px dashed var(--era-border); display: flex; align-items: center; justify-content: center; color: var(--era-muted); font-size: 10px; }
+
+    /* Lightbox */
+    #wb-lightbox {
+      display: none; position: fixed; inset: 0; z-index: 1000;
+      background: rgba(0,0,0,.85); align-items: center; justify-content: center;
+    }
+    #wb-lightbox.open { display: flex; }
+    #wb-lightbox img { max-width: 90vw; max-height: 86vh; border-radius: 8px; object-fit: contain; }
+    #wb-lightbox-close {
+      position: absolute; top: 20px; right: 20px; width: 40px; height: 40px;
+      border-radius: 50%; background: rgba(255,255,255,.15); border: none; color: #fff; font-size: 22px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    #wb-lightbox-info { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); color: #fff; font-size: 13px; text-align: center; white-space: nowrap; }
+
+    /* Mobile bottom sheet */
+    #wb-sheet { display: none; position: fixed; inset: 0; z-index: 1000; }
+    #wb-sheet.open { display: block; }
+    #wb-sheet-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.5); }
+    #wb-sheet-panel {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: var(--era-surface); border-radius: 20px 20px 0 0; padding: 20px;
+      max-height: 85vh; overflow-y: auto;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+    #wb-sheet-handle { width: 40px; height: 4px; background: var(--era-border); border-radius: 2px; margin: 0 auto 16px; }
+    #wb-sheet img { width: 100%; border-radius: 10px; object-fit: contain; max-height: 60vh; }
+    #wb-sheet-label { font-size: 14px; font-weight: 600; color: var(--era-navy); margin-bottom: 12px; }
+
+    /* Donut */
+    .wb-donut-wrap { display: flex; flex-direction: column; align-items: center; padding: 16px; gap: 12px; }
+    .wb-donut-legend { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+    .wb-donut-legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--era-secondary); }
+    .wb-donut-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Pagination */
+    .wb-pagination { display: flex; justify-content: center; gap: 6px; padding: 16px; flex-wrap: wrap; }
+    .wb-page-btn {
+      min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--era-border);
+      background: var(--era-surface); font-size: 13px; font-weight: 500; color: var(--era-secondary);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .wb-page-btn.active { background: var(--era-blue); color: #fff; border-color: var(--era-blue); }
+    .wb-page-btn:hover:not(.active) { background: var(--era-ice); }
+
+    /* Section header */
+    .wb-section-head { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 12px; }
+    .wb-section-title { font-size: 15px; font-weight: 700; color: var(--era-navy); display: flex; align-items: center; gap: 8px; }
+
+    /* ERA progress target */
+    .era-progress-wrap { position: relative; }
+    .era-progress-target { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--era-navy); opacity: .4; border-radius: 1px; }
+
+    /* ── Responsive ──────────────────────────────────────── */
+    @media (max-width: 1279px) {
+      #wb-main { padding: 20px 24px 80px; }
+      .wb-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .wb-type-grid { grid-template-columns: repeat(2, 1fr); }
+      .wb-charts-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 767px) {
+      #wb-main { padding: 8px 0 90px; overflow-x: hidden; }
+      .wb-brand-chip { margin: 8px 16px; }
+      .wb-alert { margin: 0 16px 12px; }
+      .wb-mobile-chips { display: flex; }
+      .wb-kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 16px; }
+      .wb-type-grid { grid-template-columns: repeat(2, 1fr); padding: 0 16px; gap: 10px; }
+      .wb-area-grid { grid-template-columns: 1fr 1fr; padding: 0 16px; }
+      .wb-charts-row { grid-template-columns: 1fr; padding: 0 16px; }
+      .wb-toolbar { flex-direction: column; align-items: stretch; border-radius: 0; border-left: none; border-right: none; margin: 8px 0; }
+      .wb-toolbar-search { width: 100%; box-sizing: border-box; }
+      .wb-toolbar-select { width: 100%; box-sizing: border-box; }
+      .wb-toolbar-count { margin-left: 0; }
+      .wb-table-wrap { display: none; }
+      .wb-card-list { display: flex; }
+      .wb-section-head { padding: 0 16px; }
+      .wb-insp-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
 </head>
 <body>
 
-  <!-- TOP BAR -->
-  <div class="topbar">
-    <div class="topbar-left">
-      <a class="topbar-back-btn" href="index.html" style="margin-right:8px">← Hub</a>
-      <div class="topbar-brand-pill"><span class="topbar-brand-full">ERAJAYA DIGITAL · REGION 5</span><span class="topbar-brand-short">ERAJAYA · R5</span></div>
+<!-- ═══ HEADER ═══════════════════════════════════════════════════════ -->
+<header class="era-header" role="banner">
+  <div class="era-header-inner">
+    <a href="index.html" class="era-header-back" aria-label="Kembali ke Hub">
+      <i data-lucide="arrow-left"></i>
+    </a>
+    <div class="era-header-title">
+      <span class="era-header-label">Wall Branding</span>
+      <span class="era-header-sub" id="wb-period-label">Memuat...</span>
     </div>
-    <div class="topbar-right">
-      <span class="topbar-updated" id="topbar-updated">Last updated: —</span>
-      <button class="topbar-icon-btn" onclick="loadMonth(_wb.month)" title="Refresh Data">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+    <div class="era-header-actions">
+      <span class="era-header-updated" id="wb-updated"></span>
+      <button class="era-btn era-btn-ghost era-btn-icon" id="btn-period" aria-label="Ganti periode">
+        <i data-lucide="calendar"></i>
       </button>
-      <a href="reminder.html?modul=wall-branding" class="topbar-upload-btn" style="background:#7c3aed;margin-right:6px">🤖 Reminder</a>
-      <a href="issues.html" class="topbar-upload-btn" style="background:#dc2626;margin-right:6px">⚠️ Issues</a>
-      <a href="wall-branding.html" class="topbar-upload-btn">↑ <span class="tb-hide-xs">Input </span><span class="tb-hide-m">Wall </span>Branding</a>
-    </div>
-  </div>
-
-  <div class="subbar"><div class="subbar-in">
-    <span class="subbar-label">Wall Branding</span>
-    <span class="sub-pill active"><img src="assets/img/brands/erafone.svg" alt=""> Erafone</span>
-  </div></div>
-
-  <!-- BANNER -->
-  <div class="hero-banner-wrap"><div class="hero-banner">
-    <img src="assets/img/banner-default.jpg" alt="ERA-PLANOGRAM" class="hero-banner-img">
-  </div></div>
-
-  <div class="page-body">
-    <div class="rak-head">
-      <div class="rak-head-logo" style="font-size:22px;display:flex;align-items:center;justify-content:center">🎨</div>
-      <div><h1>Wall Branding Erafone</h1><p>Lebar/Tinggi &amp; foto titik Wall Branding (Instore, Pilar, Kasir, Custom) · Region 5</p></div>
-    </div>
-
-    <div class="summary-grid" id="kpis"><div class="summary-card sc--accent"><div class="state-cell" style="color:#fff"><span class="spinner"></span></div></div></div>
-
-    <div class="section-label">Compliance per Area</div>
-    <div class="brand-scroll" id="area-cards"></div>
-
-    <div class="charts-row charts-row--rak">
-      <div class="chart-card">
-        <div class="chart-card-header"><div>
-          <div class="chart-title">📐 Pemenuhan Titik Wall Branding</div>
-          <div class="chart-sub">% titik terpasang dari target, semua toko yang sudah submit</div>
-        </div></div>
-        <div class="acc-grid" id="acc-chart"></div>
+      <div class="era-header-overflow">
+        <button class="era-btn era-btn-ghost era-btn-icon" id="btn-overflow" aria-label="Menu lainnya">
+          <i data-lucide="more-vertical"></i>
+        </button>
+        <div class="era-overflow-menu" id="overflow-menu" role="menu">
+          <a href="reminder.html?modul=wall-branding" class="era-overflow-item" role="menuitem">
+            <i data-lucide="bell"></i>Kirim Reminder WA
+          </a>
+          <button class="era-overflow-item" onclick="wbExportExcel()" role="menuitem">
+            <i data-lucide="download"></i>Export Excel
+          </button>
+          <a href="wall-branding.html" class="era-overflow-item" role="menuitem">
+            <i data-lucide="upload"></i>Input Wall Branding
+          </a>
+        </div>
       </div>
-      <div id="donut-card"></div>
     </div>
+  </div>
+</header>
 
-    <div class="period-row" id="period-row"></div>
+<!-- ═══ PERIOD PICKER ════════════════════════════════════════════════ -->
+<div id="wb-period-popover" style="display:none; position:fixed; top:60px; right:16px; z-index:300; background:var(--era-surface); border:1px solid var(--era-border); border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.12); padding:12px; min-width:200px;">
+  <div style="font-size:11px;font-weight:600;color:var(--era-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Pilih Periode</div>
+  <div id="wb-period-list" style="display:flex;flex-direction:column;gap:4px"></div>
+</div>
 
-    <div class="quick-filter-bar">
-      <button class="qf-pill qf-pill--all active" id="qf-all" onclick="setQf('')">🏪 Semua Toko <span class="qf-count" id="qc-all">—</span></button>
-      <button class="qf-pill qf-pill--submitted" id="qf-sub" onclick="setQf('sub')">✅ Sudah Submit Bulan Ini <span class="qf-count" id="qc-sub">—</span></button>
-      <button class="qf-pill qf-pill--pending" id="qf-pend" onclick="setQf('pend')">⏳ Belum Submit Bulan Ini <span class="qf-count" id="qc-pend">—</span></button>
-    </div>
+<!-- ═══ MOBILE STICKY FILTER CHIPS ══════════════════════════════════ -->
+<div class="wb-mobile-chips" id="wb-mobile-chips" role="group" aria-label="Filter cepat">
+  <button class="wb-mobile-chip active" data-qf="" onclick="wbSetQf(this,'')">Semua</button>
+  <button class="wb-mobile-chip" data-qf="sub" onclick="wbSetQf(this,'sub')">Sudah Submit</button>
+  <button class="wb-mobile-chip" data-qf="pend" onclick="wbSetQf(this,'pend')">Belum Submit</button>
+  <button class="wb-mobile-chip" data-qf="gap" onclick="wbSetQf(this,'gap')">Ada Titik Kurang</button>
+</div>
 
-    <div class="table-toolbar">
-      <span class="table-toolbar-title">Data Wall Branding Erafone</span>
-      <div class="table-search-wrap"><span class="table-search-icon">🔍</span><input type="text" id="q" placeholder="Cari toko atau Plant Code..." oninput="applyFilters()"></div>
-      <select class="toolbar-select" id="f-area" onchange="applyFilters()"><option value="">Semua Area</option></select>
-      <select class="toolbar-select" id="f-status" onchange="applyFilters()">
-        <option value="">Semua Kondisi Display</option>
-        <option value="full">Lengkap (semua titik)</option>
-        <option value="gap">Ada titik kurang</option>
-      </select>
-      <span class="filter-count" id="fc">—</span>
-      <button class="btn btn-ghost" onclick="exportRakExcel()" style="height:36px;font-size:12px">📥 Export</button>
-    </div>
+<!-- ═══ MAIN ═════════════════════════════════════════════════════════ -->
+<main id="wb-main">
 
-    <div class="table-wrap"><table class="data-table">
-      <thead><tr><th>Plant Code</th><th>Nama Toko</th><th>Status</th><th>Qty Display</th><th style="text-align:center">Titik Kurang</th><th style="text-align:center">Foto</th><th>Last Submit</th><th>Aksi</th></tr></thead>
-      <tbody id="tb"><tr><td colspan="8" class="state-cell"><span class="spinner"></span>Memuat data...</td></tr></tbody>
-    </table></div>
+  <!-- Brand chip (single brand) -->
+  <div class="wb-brand-chip">
+    <img src="assets/img/brands/erafone.svg" alt="Erafone">
+    Erafone · Wall Branding
   </div>
 
-  <div id="toast"></div>
+  <!-- Action-first alert (dynamic) -->
+  <div class="wb-alert" id="wb-alert" style="display:none">
+    <div class="wb-alert-icon"><i data-lucide="bell" style="width:16px;height:16px;color:#fff"></i></div>
+    <div class="wb-alert-text">
+      <strong id="wb-alert-count">—</strong> toko belum submit Wall Branding bulan ini — segera kirim reminder.
+    </div>
+    <a href="reminder.html?modul=wall-branding" class="wb-alert-btn">
+      <i data-lucide="send" style="width:12px;height:12px"></i> Kirim Reminder
+    </a>
+  </div>
 
-  <script src="assets/js/config.js?v=3"></script>
-  <script src="assets/js/rak-common.js?v=2"></script>
-  <script src="assets/js/wall-branding-dashboard.js?v=3"></script>
+  <!-- KPI Grid -->
+  <div class="wb-kpi-grid" id="wb-kpi-grid">
+    <div class="era-card era-skeleton" style="height:110px"></div>
+    <div class="era-card era-skeleton" style="height:110px"></div>
+    <div class="era-card era-skeleton" style="height:110px"></div>
+    <div class="era-card era-skeleton" style="height:110px"></div>
+  </div>
+
+  <!-- Visual Type Cards -->
+  <div class="wb-section-head">
+    <h2 class="wb-section-title"><i data-lucide="layout-grid"></i> Tipe Titik Wall Branding</h2>
+    <span id="wb-type-filter-label" style="font-size:12px;color:var(--era-blue);font-weight:600;display:none">
+      Filter aktif · <button onclick="wbClearTypeFilter()" style="background:none;border:none;color:var(--era-blue);font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline">Hapus</button>
+    </span>
+  </div>
+  <div class="wb-type-grid" id="wb-type-grid">
+    <div class="era-skeleton" style="height:140px;border-radius:14px"></div>
+    <div class="era-skeleton" style="height:140px;border-radius:14px"></div>
+    <div class="era-skeleton" style="height:140px;border-radius:14px"></div>
+    <div class="era-skeleton" style="height:140px;border-radius:14px"></div>
+  </div>
+
+  <!-- Area compliance -->
+  <div class="wb-section-head">
+    <h2 class="wb-section-title"><i data-lucide="map-pin"></i> Compliance per Area</h2>
+    <span id="wb-area-filter-active" style="font-size:12px;color:var(--era-blue);font-weight:600;display:none">
+      Filter aktif · <button onclick="wbClearAreaFilter()" style="background:none;border:none;color:var(--era-blue);font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline">Hapus</button>
+    </span>
+  </div>
+  <div class="wb-area-grid" id="wb-area-grid">
+    <div class="era-skeleton" style="height:90px;border-radius:12px"></div>
+    <div class="era-skeleton" style="height:90px;border-radius:12px"></div>
+    <div class="era-skeleton" style="height:90px;border-radius:12px"></div>
+  </div>
+
+  <!-- Charts row: type detail bars + donut -->
+  <div class="wb-charts-row">
+    <div class="era-card">
+      <div class="era-card-head">
+        <h3 class="era-card-title"><i data-lucide="bar-chart-2"></i> Pemenuhan per Titik</h3>
+        <span style="font-size:11px;color:var(--era-muted)">% terpasang dari target, toko submit</span>
+      </div>
+      <div id="wb-type-bars" style="display:flex;flex-direction:column;gap:10px;padding:4px 0">
+        <div class="era-skeleton" style="height:20px;border-radius:6px"></div>
+        <div class="era-skeleton" style="height:20px;border-radius:6px;width:70%"></div>
+        <div class="era-skeleton" style="height:20px;border-radius:6px;width:50%"></div>
+        <div class="era-skeleton" style="height:20px;border-radius:6px;width:80%"></div>
+      </div>
+    </div>
+    <div class="era-card">
+      <div class="era-card-head">
+        <h3 class="era-card-title"><i data-lucide="pie-chart"></i> Status Submit</h3>
+      </div>
+      <div id="wb-donut" class="wb-donut-wrap">
+        <div class="era-skeleton" style="width:140px;height:140px;border-radius:50%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="wb-toolbar">
+    <div class="wb-toolbar-search">
+      <i data-lucide="search" style="width:16px;height:16px;color:var(--era-muted);flex-shrink:0"></i>
+      <input id="wb-q" type="search" placeholder="Cari toko atau kode..." oninput="wbApplyFilters()" aria-label="Cari toko">
+    </div>
+    <select id="wb-f-area" class="wb-toolbar-select" onchange="wbApplyFilters()" aria-label="Filter area">
+      <option value="">Semua Area</option>
+    </select>
+    <select id="wb-f-status" class="wb-toolbar-select" onchange="wbApplyFilters()" aria-label="Filter status">
+      <option value="">Semua Status</option>
+      <option value="sub">Sudah Submit</option>
+      <option value="pend">Belum Submit</option>
+      <option value="full">Semua Titik Terpasang</option>
+      <option value="gap">Ada Titik Kurang</option>
+    </select>
+    <div class="era-segments" id="wb-qf-seg">
+      <button class="era-segments-btn active" data-qf="" onclick="wbSetQf(this,'')">Semua <span id="qc-all">—</span></button>
+      <button class="era-segments-btn" data-qf="sub" onclick="wbSetQf(this,'sub')">Submit <span id="qc-sub">—</span></button>
+      <button class="era-segments-btn" data-qf="pend" onclick="wbSetQf(this,'pend')">Belum <span id="qc-pend">—</span></button>
+    </div>
+    <span class="wb-toolbar-count" id="wb-fc">— toko</span>
+  </div>
+
+  <!-- Desktop table -->
+  <div class="wb-table-wrap" id="wb-table-wrap">
+    <table class="wb-table" role="grid">
+      <thead>
+        <tr>
+          <th>Kode</th>
+          <th>Nama Toko</th>
+          <th>Status</th>
+          <th>Pemenuhan Titik</th>
+          <th>Titik Kurang</th>
+          <th>Foto</th>
+          <th>Last Submit</th>
+          <th style="width:40px"></th>
+        </tr>
+      </thead>
+      <tbody id="wb-tbody">
+        <tr><td colspan="8" class="era-state-cell"><span class="era-spinner"></span> Memuat data...</td></tr>
+      </tbody>
+    </table>
+    <div class="wb-pagination" id="wb-pagination"></div>
+  </div>
+
+  <!-- Mobile card list -->
+  <div class="wb-card-list" id="wb-card-list"></div>
+  <div class="wb-pagination" id="wb-pagination-mobile"></div>
+
+</main>
+
+<!-- ═══ MOBILE BOTTOM NAV ═══════════════════════════════════════════ -->
+<nav class="era-bottom-nav" role="navigation" aria-label="Navigasi utama">
+  <a href="index.html" class="era-nav-btn">
+    <i data-lucide="home"></i><span>Hub</span>
+  </a>
+  <a href="ldu-dashboard.html" class="era-nav-btn">
+    <i data-lucide="clipboard-list"></i><span>LDU</span>
+  </a>
+  <a href="wallbay-dashboard.html" class="era-nav-btn">
+    <i data-lucide="image"></i><span>Wallbay</span>
+  </a>
+  <a href="rak-dashboard.html" class="era-nav-btn">
+    <i data-lucide="package"></i><span>Rak</span>
+  </a>
+  <a href="wall-branding-dashboard.html" class="era-nav-btn active" aria-current="page">
+    <i data-lucide="layout-grid"></i><span>Branding</span>
+  </a>
+</nav>
+
+<!-- ═══ LIGHTBOX ═════════════════════════════════════════════════════ -->
+<div id="wb-lightbox" role="dialog" aria-modal="true" onclick="wbLightboxClose(event)">
+  <button id="wb-lightbox-close" onclick="wbLightboxClose()" aria-label="Tutup">
+    <i data-lucide="x"></i>
+  </button>
+  <img id="wb-lightbox-img" src="" alt="Foto Wall Branding">
+  <div id="wb-lightbox-info"></div>
+</div>
+
+<!-- ═══ MOBILE BOTTOM SHEET ══════════════════════════════════════════ -->
+<div id="wb-sheet" role="dialog" aria-modal="true">
+  <div id="wb-sheet-backdrop" onclick="wbSheetClose()"></div>
+  <div id="wb-sheet-panel">
+    <div id="wb-sheet-handle"></div>
+    <div id="wb-sheet-label"></div>
+    <img id="wb-sheet-img" src="" alt="Foto Wall Branding">
+  </div>
+</div>
+
+<!-- ═══ TOAST ═════════════════════════════════════════════════════════ -->
+<div id="era-toast" class="era-toast" role="status" aria-live="polite"></div>
+
+<!-- ═══ SCRIPTS ═══════════════════════════════════════════════════════ -->
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/rak-common.js"></script>
+<script src="assets/js/era-ui.js"></script>
+<script src="assets/js/wall-branding-dashboard.js"></script>
+<script>
+  lucide.createIcons();
+
+  document.getElementById('btn-overflow').addEventListener('click', function(e) {
+    e.stopPropagation();
+    document.getElementById('overflow-menu').classList.toggle('open');
+  });
+  document.addEventListener('click', function() {
+    document.getElementById('overflow-menu').classList.remove('open');
+    document.getElementById('wb-period-popover').style.display = 'none';
+  });
+  document.getElementById('btn-period').addEventListener('click', function(e) {
+    e.stopPropagation();
+    var p = document.getElementById('wb-period-popover');
+    p.style.display = p.style.display === 'none' ? 'block' : 'none';
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      wbLightboxClose(); wbSheetClose();
+    }
+  });
+</script>
 </body>
 </html>
