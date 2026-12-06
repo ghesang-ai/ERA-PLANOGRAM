@@ -243,6 +243,7 @@ function cgEmptyPhoto(ctx, x, y, w, h) {
   ctx.fillStyle = '#a7bd1c'; ctx.beginPath(); ctx.moveTo(x, y + 140 * sy); ctx.quadraticCurveTo(x + 60 * sx, y + 116 * sy, x + w, y + 142 * sy); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); ctx.fill();
 }
 
+// Screenshot: satu halaman 1920×1080 semua brand (layout padat)
 async function buildCollageCanvas(showQty) {
   if (document.fonts && document.fonts.load) { try { await document.fonts.load('800 38px Inter'); await document.fonts.load('700 13px Inter'); } catch (e) {} }
   var FONT = 'Inter, -apple-system, "Segoe UI", Arial, sans-serif';
@@ -305,6 +306,76 @@ async function buildCollageCanvas(showQty) {
   return { canvas: canvas, failed: failed };
 }
 
+// PDF: 8 kolom × 3 baris = 24 brand per halaman, foto lebih besar & jelas (16:9 per halaman)
+async function buildPageCanvas(pageItems, pageNum, totalPages, showQty) {
+  if (document.fonts && document.fonts.load) { try { await document.fonts.load('800 36px Inter'); await document.fonts.load('700 14px Inter'); } catch(e) {} }
+  var FONT = 'Inter, -apple-system, "Segoe UI", Arial, sans-serif';
+  var items = pageItems.map(function(it) { return { it: it, st: stateOf(it), img: null }; });
+  var queue = items.filter(function(f) { return f.st.has && rakFileId(f.st.s); }), qi = 0;
+  async function worker() {
+    while (qi < queue.length) { var f = queue[qi++]; f.img = await cgLoadImg('https://lh3.googleusercontent.com/d/' + encodeURIComponent(rakFileId(f.st.s)) + '=w800'); }
+  }
+  await Promise.all([0, 1, 2, 3, 4, 5].map(worker));
+
+  var canvas = document.createElement('canvas'); canvas.width = CG_W; canvas.height = CG_H;
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#f0f4f8'; ctx.fillRect(0, 0, CG_W, CG_H);
+
+  var PAD = 24, titleH = 64;
+  var pgSuffix = totalPages > 1 ? '  (' + pageNum + '/' + totalPages + ')' : '';
+  var title = '(' + _d.code + ') ' + _d.store.name + pgSuffix;
+  ctx.font = '800 32px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  var tw = Math.min(CG_W - 60, ctx.measureText(title).width + 80);
+  cgPath(ctx, (CG_W - tw) / 2, PAD, tw, titleH, 12); ctx.fillStyle = CG_BLUE; ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillText(title, CG_W / 2, PAD + titleH / 2 + 1, tw - 40);
+
+  var COLS = 8, GAP = 10, HEAD = 42;
+  var gridTop = PAD + titleH + 12, gridBot = CG_H - PAD - 12;
+  var rows = Math.ceil(items.length / COLS);
+  var fh = Math.floor((gridBot - gridTop - (rows - 1) * GAP) / rows);
+  var fw = Math.floor((CG_W - 2 * PAD - (COLS - 1) * GAP) / COLS);
+  var ph = fh - HEAD;
+  var pw = Math.min(fw - 8, Math.round(ph * 3 / 4));
+  var failed = 0;
+
+  items.forEach(function(f, i) {
+    var row = Math.floor(i / COLS), col = i % COLS;
+    var inRow = Math.min(COLS, items.length - row * COLS);
+    var rowW = inRow * fw + (inRow - 1) * GAP;
+    var x = Math.round((CG_W - rowW) / 2 + col * (fw + GAP));
+    var y = gridTop + row * (fh + GAP);
+
+    cgPath(ctx, x, y, fw, fh, 10); ctx.fillStyle = CG_BLUE; ctx.fill();
+
+    var label = f.it.name.toUpperCase(), size = 14;
+    ctx.font = '700 ' + size + 'px ' + FONT;
+    var lines = cgWrap(ctx, label, fw - 14);
+    if (lines.length > 2) { size = 11; ctx.font = '700 ' + size + 'px ' + FONT; lines = cgWrap(ctx, label, fw - 14); }
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    lines.forEach(function(t, k) { ctx.fillText(t, x + fw / 2, y + HEAD / 2 + (k - (lines.length - 1) / 2) * (size + 2), fw - 10); });
+
+    var px = x + Math.round((fw - pw) / 2), py = y + HEAD;
+    ctx.save(); cgPath(ctx, px, py, pw, ph, [0, 0, 8, 8]); ctx.clip();
+    if (f.img) cgCover(ctx, f.img, px, py, pw, ph);
+    else if (f.st.has) {
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(px, py, pw, ph);
+      ctx.fillStyle = '#64748b'; ctx.font = '600 12px ' + FONT; ctx.textAlign = 'center';
+      ctx.fillText('Foto gagal dimuat', px + pw / 2, py + ph / 2); failed++;
+    } else cgEmptyPhoto(ctx, px, py, pw, ph);
+    ctx.restore();
+
+    if (showQty && _d.row) {
+      var q = f.st.qty, tg = f.it.target, txt = q + '/' + tg;
+      ctx.font = '800 13px ' + FONT; var bw = ctx.measureText(txt).width + 16, bh = 22, bx = px + pw - bw - 6, by = py + ph - bh - 6;
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
+      cgPath(ctx, bx, by, bw, bh, 10); ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
+      ctx.fillStyle = q >= tg ? '#15803d' : q ? '#b45309' : '#b91c1c';
+      ctx.textAlign = 'center'; ctx.fillText(txt, bx + bw / 2, by + bh / 2 + 1);
+    }
+  });
+  return { canvas: canvas, failed: failed };
+}
+
 function cgFileName(ext) {
   var now = new Date(), ymd = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
   return 'ERA-PLANOGRAM-RAK-ERAFONE-' + _d.code + '-' + rakMonthLabel(_d.month).toUpperCase().replace(/\s+/g, '-') + '_' + ymd + '.' + ext;
@@ -330,15 +401,25 @@ async function screenshotCollage() {
   cgBusy(false);
 }
 
+// Export PDF multi-halaman: 24 brand per halaman (8 kolom × 3 baris), foto besar & jelas, 16:9
 async function exportCollagePdf() {
   if (!window.jspdf) { rakToast('❌ Pustaka PDF belum termuat. Muat ulang halaman lalu coba lagi.'); return; }
   cgBusy(true, 'pdf');
   try {
-    var r = await buildCollageCanvas(cgShowQty());
+    var PER_PAGE = 24, showQty = cgShowQty();
+    var pages = [];
+    for (var i = 0; i < _d.items.length; i += PER_PAGE) pages.push(_d.items.slice(i, i + PER_PAGE));
+    if (!pages.length) pages = [[]];
     var doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'px', format: [CG_W, CG_H], compress: true });
-    doc.addImage(r.canvas.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, CG_W, CG_H);
+    var totalFailed = 0;
+    for (var p = 0; p < pages.length; p++) {
+      var r = await buildPageCanvas(pages[p], p + 1, pages.length, showQty);
+      totalFailed += r.failed;
+      if (p > 0) doc.addPage();
+      doc.addImage(r.canvas.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, CG_W, CG_H);
+    }
     doc.save(cgFileName('pdf'));
-    rakToast(r.failed ? '⚠️ PDF tersimpan, tetapi ' + r.failed + ' foto gagal dimuat' : '✅ PDF tersimpan');
+    rakToast(totalFailed ? '⚠️ PDF tersimpan (' + pages.length + ' hal.), ' + totalFailed + ' foto gagal dimuat' : '✅ PDF tersimpan (' + pages.length + ' halaman)');
   } catch (err) { rakToast('❌ Export PDF gagal: ' + err.message); console.error(err); }
   cgBusy(false);
 }
