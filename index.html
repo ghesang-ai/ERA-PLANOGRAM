@@ -1,48 +1,349 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-era-page="home">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ERA-PLANOGRAM · Region 5</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=3">
-  <link rel="stylesheet" href="assets/css/rak.css?v=2">
-  <link rel="stylesheet" href="assets/css/hub.css?v=1">
+  <link rel="stylesheet" href="assets/css/era-ui.css">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <style>
+    /* ── PAGE-SPECIFIC OVERRIDES ── */
+
+    /* Region summary strip */
+    .hub-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .hub-summary-card {
+      background: var(--era-surface);
+      border: 1px solid var(--era-border);
+      border-radius: var(--era-radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--era-shadow-xs);
+    }
+    .hub-summary-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .hub-summary-val {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--era-navy);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .hub-summary-label { font-size: 11px; color: var(--era-muted); font-weight: 500; }
+
+    /* Module card grid */
+    .hub-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* Module card */
+    .hub-card {
+      background: var(--era-surface);
+      border: 1px solid var(--era-border);
+      border-radius: var(--era-radius-lg);
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+      cursor: pointer;
+      transition: box-shadow .15s, border-color .15s, transform .12s;
+      text-decoration: none;
+      color: var(--era-text);
+      position: relative;
+    }
+    .hub-card:hover {
+      box-shadow: var(--era-shadow-md);
+      border-color: #c4d4e3;
+      transform: translateY(-1px);
+      text-decoration: none;
+      color: var(--era-text);
+    }
+    .hub-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .hub-card-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .hub-card-eyebrow {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: .6px; text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .hub-card-title { font-size: 20px; font-weight: 700; color: var(--era-navy); line-height: 1.2; }
+    .hub-card-sub   { font-size: 12px; color: var(--era-muted); line-height: 1.5; }
+
+    /* Primary metric */
+    .hub-card-metric { display: flex; align-items: baseline; gap: 6px; }
+    .hub-card-metric-val {
+      font-size: 32px; font-weight: 700; line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .hub-card-metric-unit { font-size: 13px; color: var(--era-muted); font-weight: 500; }
+
+    /* Progress */
+    .hub-card-progress-label {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--era-muted); margin-bottom: 5px;
+    }
+    .hub-card-progress-label strong { font-size: 12px; font-weight: 700; }
+
+    /* Supporting metrics row */
+    .hub-card-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .hub-metric-item {
+      background: var(--era-bg);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .hub-metric-val   { font-size: 15px; font-weight: 700; color: var(--era-navy); font-variant-numeric: tabular-nums; }
+    .hub-metric-label { font-size: 10px; color: var(--era-muted); font-weight: 500; text-transform: uppercase; letter-spacing: .3px; margin-top: 1px; }
+
+    /* Skeleton for hub cards */
+    .hub-card-skel { pointer-events: none; }
+    .hub-card-skel .hub-skel-metric { height: 32px; width: 55%; border-radius: 6px; margin-bottom: 6px; }
+    .hub-card-skel .hub-skel-bar    { height: 8px; border-radius: 4px; }
+    .hub-card-skel .hub-skel-sm     { height: 12px; border-radius: 4px; }
+
+    /* Quick actions bar */
+    .hub-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* ── MOBILE ── */
+    @media (max-width: 767px) {
+      .hub-summary { grid-template-columns: 1fr; gap: 8px; }
+      .hub-summary-card { padding: 12px; }
+      .hub-summary-val  { font-size: 20px; }
+      .hub-grid { grid-template-columns: 1fr; gap: 12px; }
+      .hub-card { padding: 16px; gap: 12px; }
+      .hub-card-title { font-size: 18px; }
+      .hub-card-metric-val { font-size: 28px; }
+    }
+    @media (max-width: 540px) {
+      .hub-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .hub-summary-card { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; }
+      .hub-summary-val  { font-size: 18px; }
+    }
+  </style>
 </head>
 <body>
 
-  <!-- TOP BAR -->
-  <div class="topbar">
-    <div class="topbar-left">
-      <div class="topbar-brand-pill"><span class="topbar-brand-full">ERAJAYA DIGITAL · REGION 5</span><span class="topbar-brand-short">ERAJAYA · R5</span></div>
-    </div>
-    <div class="topbar-right">
-      <a href="input-toko.html" class="topbar-upload-btn" style="background:#16a34a;margin-right:6px">📝 Input <span class="tb-hide-m">Data </span>Toko</a>
-      <a href="reminder.html" class="topbar-upload-btn" style="background:#7c3aed;margin-right:6px">🤖 Reminder</a>
-      <a href="issues.html" class="topbar-upload-btn" style="background:#dc2626">⚠️ Issues</a>
+<!-- ── HEADER ── -->
+<header class="era-header">
+  <div class="era-header-logo" aria-hidden="true">
+    <i data-lucide="layout-grid"></i>
+  </div>
+  <div class="era-header-brand">
+    <span class="era-header-name">ERA-PLANOGRAM</span>
+    <span class="era-header-sub">Erajaya Digital · Region 5</span>
+  </div>
+  <div class="era-header-actions">
+    <span id="hub-period" class="era-caption era-desktop-only" style="white-space:nowrap"></span>
+    <button id="hub-refresh" class="era-btn era-btn-icon" aria-label="Refresh data" title="Refresh">
+      <i data-lucide="refresh-cw"></i>
+    </button>
+    <!-- Desktop: primary action + overflow menu -->
+    <a href="submit.html" class="era-btn era-btn-primary era-desktop-only" aria-label="Input data toko">
+      <i data-lucide="pencil-line"></i> Input Data
+    </a>
+    <div class="era-menu era-desktop-only">
+      <button id="hub-menu-btn" class="era-btn era-btn-icon" aria-expanded="false" aria-label="Menu lainnya">
+        <i data-lucide="ellipsis"></i>
+      </button>
+      <div id="hub-menu-panel" class="era-menu-panel" hidden>
+        <a href="reminder.html" class="era-menu-item"><i data-lucide="bell"></i> Auto Reminder</a>
+        <a href="issues.html"   class="era-menu-item"><i data-lucide="triangle-alert"></i> Device Issues</a>
+        <a href="input-toko.html" class="era-menu-item"><i data-lucide="file-input"></i> Input Manual</a>
+      </div>
     </div>
   </div>
+</header>
 
-  <!-- HERO BANNER -->
-  <div class="hero-banner-wrap"><div class="hero-banner">
-    <img src="assets/img/banner-default.jpg" alt="ERA-PLANOGRAM" class="hero-banner-img">
-  </div></div>
+<!-- ── MAIN ── -->
+<main class="era-page" id="hub-main">
 
-  <div class="page-body">
-    <div class="rak-head">
-      <div class="rak-head-logo" style="font-size:22px;display:flex;align-items:center;justify-content:center">🧭</div>
-      <div><h1>ERA-PLANOGRAM</h1><p>VMD &amp; Planogram Monitoring · Region 5 — pilih modul di bawah untuk mulai.</p></div>
+  <!-- Page intro -->
+  <section>
+    <div class="era-row era-row-between" style="flex-wrap:wrap;gap:12px">
+      <div>
+        <div class="era-eyebrow">MONITORING · VMD &amp; PLANOGRAM</div>
+        <h1 class="era-h1">Kondisi Region 5</h1>
+        <p class="era-caption" id="hub-updated">Memuat data…</p>
+      </div>
+      <div class="hub-actions era-desktop-only">
+        <a href="reminder.html" class="era-btn era-btn-secondary">
+          <i data-lucide="bell"></i> Kirim Reminder
+        </a>
+      </div>
     </div>
+  </section>
 
-    <div class="section-label">Modul</div>
-    <div class="hub-grid" id="hub-grid"></div>
+  <!-- Region summary strip -->
+  <section aria-label="Ringkasan region">
+    <div class="hub-summary" id="hub-summary">
+      <!-- skeleton -->
+      <div class="hub-summary-card">
+        <div class="hub-summary-icon" style="background:var(--era-ice);color:var(--era-blue)"><i data-lucide="store"></i></div>
+        <div>
+          <div class="era-skeleton era-skel-line" style="width:48px;margin-bottom:4px"></div>
+          <div class="era-skeleton era-skel-line" style="width:72px"></div>
+        </div>
+      </div>
+      <div class="hub-summary-card">
+        <div class="hub-summary-icon" style="background:var(--era-warning-bg);color:var(--era-warning)"><i data-lucide="clock"></i></div>
+        <div>
+          <div class="era-skeleton era-skel-line" style="width:40px;margin-bottom:4px"></div>
+          <div class="era-skeleton era-skel-line" style="width:80px"></div>
+        </div>
+      </div>
+      <div class="hub-summary-card">
+        <div class="hub-summary-icon" style="background:var(--era-danger-bg);color:var(--era-danger)"><i data-lucide="triangle-alert"></i></div>
+        <div>
+          <div class="era-skeleton era-skel-line" style="width:36px;margin-bottom:4px"></div>
+          <div class="era-skeleton era-skel-line" style="width:76px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Module cards -->
+  <section aria-label="Modul VMD">
+    <div class="hub-grid" id="hub-grid">
+      <!-- LDU skeleton -->
+      <div class="hub-card hub-card-skel" aria-hidden="true">
+        <div class="hub-card-top">
+          <div class="hub-card-icon era-skeleton" style="background:var(--era-border)"></div>
+          <div class="era-skeleton" style="width:52px;height:22px;border-radius:999px"></div>
+        </div>
+        <div class="era-skeleton era-skel-line" style="width:30%"></div>
+        <div class="era-skeleton" style="height:26px;width:60%;border-radius:6px"></div>
+        <div>
+          <div class="era-skeleton hub-skel-sm" style="width:100%;margin-bottom:6px"></div>
+          <div class="era-skeleton hub-skel-bar" style="width:100%"></div>
+        </div>
+        <div class="hub-card-metrics">
+          <div class="hub-metric-item"><div class="era-skeleton era-skel-line" style="width:40px;margin-bottom:4px"></div><div class="era-skeleton era-skel-line" style="width:60px"></div></div>
+          <div class="hub-metric-item"><div class="era-skeleton era-skel-line" style="width:40px;margin-bottom:4px"></div><div class="era-skeleton era-skel-line" style="width:60px"></div></div>
+        </div>
+      </div>
+      <!-- Wallbay skeleton -->
+      <div class="hub-card hub-card-skel" aria-hidden="true">
+        <div class="hub-card-top">
+          <div class="hub-card-icon era-skeleton" style="background:var(--era-border)"></div>
+          <div class="era-skeleton" style="width:52px;height:22px;border-radius:999px"></div>
+        </div>
+        <div class="era-skeleton era-skel-line" style="width:35%"></div>
+        <div class="era-skeleton" style="height:26px;width:55%;border-radius:6px"></div>
+        <div>
+          <div class="era-skeleton hub-skel-sm" style="width:100%;margin-bottom:6px"></div>
+          <div class="era-skeleton hub-skel-bar" style="width:100%"></div>
+        </div>
+        <div class="hub-card-metrics">
+          <div class="hub-metric-item"><div class="era-skeleton era-skel-line" style="width:40px;margin-bottom:4px"></div><div class="era-skeleton era-skel-line" style="width:60px"></div></div>
+          <div class="hub-metric-item"><div class="era-skeleton era-skel-line" style="width:40px;margin-bottom:4px"></div><div class="era-skeleton era-skel-line" style="width:60px"></div></div>
+        </div>
+      </div>
+      <!-- Rak skeleton -->
+      <div class="hub-card hub-card-skel" aria-hidden="true">
+        <div class="hub-card-top">
+          <div class="hub-card-icon era-skeleton" style="background:var(--era-border)"></div>
+          <div class="era-skeleton" style="width:52px;height:22px;border-radius:999px"></div>
+        </div>
+        <div class="era-skeleton era-skel-line" style="width:40%"></div>
+        <div class="era-skeleton" style="height:26px;width:50%;border-radius:6px"></div>
+        <div>
+          <div class="era-skeleton hub-skel-sm" style="width:100%;margin-bottom:6px"></div>
+          <div class="era-skeleton hub-skel-bar" style="width:100%"></div>
+        </div>
+        <div class="hub-card-metrics">
+          <div class="hub-metric-item"><div class="era-skeleton era-skel-line" style="width:40px;margin-bottom:4px"></div><div class="era-skeleton era-skel-line" style="width:60px"></div></div>
+          <div class="hub-metric-item"><div class="era-skeleton era-skel-line" style="width:40px;margin-bottom:4px"></div><div class="era-skeleton era-skel-line" style="width:60px"></div></div>
+        </div>
+      </div>
+      <!-- Wall branding skeleton -->
+      <div class="hub-card hub-card-skel" aria-hidden="true">
+        <div class="hub-card-top">
+          <div class="hub-card-icon era-skeleton" style="background:var(--era-border)"></div>
+          <div class="era-skeleton" style="width:52px;height:22px;border-radius:999px"></div>
+        </div>
+        <div class="era-skeleton era-skel-line" style="width:38%"></div>
+        <div class="era-skeleton" style="height:26px;width:48%;border-radius:6px"></div>
+        <div>
+          <div class="era-skeleton hub-skel-sm" style="width:100%;margin-bottom:6px"></div>
+          <div class="era-skeleton hub-skel-bar" style="width:100%"></div>
+        </div>
+        <div class="hub-card-metrics">
+          <div class="hub-metric-item"><div class="era-skeleton era-skel-line" style="width:40px;margin-bottom:4px"></div><div class="era-skeleton era-skel-line" style="width:60px"></div></div>
+          <div class="hub-metric-item"><div class="era-skeleton era-skel-line" style="width:40px;margin-bottom:4px"></div><div class="era-skeleton era-skel-line" style="width:60px"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── MOBILE BOTTOM NAV ── -->
+<nav class="era-bottom-nav" aria-label="Navigasi utama">
+  <div class="era-nav-items">
+    <button class="era-nav-btn active" aria-current="page" onclick="void(0)">
+      <i data-lucide="house"></i>
+      <span>Home</span>
+    </button>
+    <button class="era-nav-btn" onclick="location.href='submit.html'">
+      <i data-lucide="pencil-line"></i>
+      <span>Input</span>
+    </button>
+    <button class="era-nav-btn" onclick="location.href='reminder.html'">
+      <i data-lucide="bell"></i>
+      <span>Reminder</span>
+    </button>
+    <button class="era-nav-btn" onclick="location.href='issues.html'">
+      <i data-lucide="triangle-alert"></i>
+      <span>Issues</span>
+    </button>
   </div>
+</nav>
 
-  <footer class="footer">
-    ERA-PLANOGRAM · VMD Region 5 · Erajaya Digital
-  </footer>
+<div id="era-toast" class="era-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="assets/js/config.js?v=3"></script>
-  <script src="assets/js/rak-common.js?v=2"></script>
-  <script src="assets/js/hub.js?v=1"></script>
+<script src="assets/js/config.js?v=3"></script>
+<script src="assets/js/era-ui.js"></script>
+<script src="assets/js/hub.js?v=2"></script>
+<script>
+  // Menu toggle
+  (function() {
+    var btn   = document.getElementById('hub-menu-btn');
+    var panel = document.getElementById('hub-menu-panel');
+    if (!btn || !panel) return;
+    btn.addEventListener('click', function() {
+      var h = panel.hidden;
+      panel.hidden = !h;
+      btn.setAttribute('aria-expanded', String(h));
+    });
+    document.addEventListener('click', function(e) {
+      if (!panel.hidden && !panel.contains(e.target) && e.target !== btn) {
+        panel.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  })();
+</script>
 </body>
 </html>
