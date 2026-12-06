@@ -401,15 +401,17 @@ async function screenshotCollage() {
   cgBusy(false);
 }
 
-// Export PDF multi-halaman: 24 brand per halaman (8 kolom × 3 baris), foto besar & jelas, 16:9
+// Export PDF multi-halaman: hanya brand yang ada foto, 24 brand per halaman (8 kolom × 3 baris), 16:9
 async function exportCollagePdf() {
   if (!window.jspdf) { rakToast('❌ Pustaka PDF belum termuat. Muat ulang halaman lalu coba lagi.'); return; }
   cgBusy(true, 'pdf');
   try {
     var PER_PAGE = 24, showQty = cgShowQty();
+    // Filter hanya item yang sudah ada foto
+    var withPhoto = _d.items.filter(function(it) { return stateOf(it).has; });
+    if (!withPhoto.length) { rakToast('⚠️ Belum ada foto yang diupload untuk toko ini.'); cgBusy(false); return; }
     var pages = [];
-    for (var i = 0; i < _d.items.length; i += PER_PAGE) pages.push(_d.items.slice(i, i + PER_PAGE));
-    if (!pages.length) pages = [[]];
+    for (var i = 0; i < withPhoto.length; i += PER_PAGE) pages.push(withPhoto.slice(i, i + PER_PAGE));
     var doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'px', format: [CG_W, CG_H], compress: true });
     var totalFailed = 0;
     for (var p = 0; p < pages.length; p++) {
@@ -419,7 +421,8 @@ async function exportCollagePdf() {
       doc.addImage(r.canvas.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, CG_W, CG_H);
     }
     doc.save(cgFileName('pdf'));
-    rakToast(totalFailed ? '⚠️ PDF tersimpan (' + pages.length + ' hal.), ' + totalFailed + ' foto gagal dimuat' : '✅ PDF tersimpan (' + pages.length + ' halaman)');
+    var msg = withPhoto.length + ' brand ada foto';
+    rakToast(totalFailed ? '⚠️ PDF tersimpan (' + pages.length + ' hal., ' + msg + '), ' + totalFailed + ' foto gagal dimuat' : '✅ PDF tersimpan (' + pages.length + ' hal., ' + msg + ')');
   } catch (err) { rakToast('❌ Export PDF gagal: ' + err.message); console.error(err); }
   cgBusy(false);
 }
