@@ -6,6 +6,7 @@
   <title>Detail Toko — ERA-PLANOGRAM</title>
   <link rel="stylesheet" href="assets/css/style.css?v=3">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
 
@@ -34,9 +35,13 @@
 
     <!-- TAB ROW -->
     <div class="section" style="padding-bottom:0">
-      <div class="detail-tab-row">
+      <div class="detail-tab-row" style="display:flex;align-items:center;flex-wrap:wrap;gap:6px">
         <button class="detail-tab active" id="tab-btn-ldu" onclick="setDetailTab('ldu')">📊 LDU per Brand</button>
         <button class="detail-tab" id="tab-btn-foto" onclick="setDetailTab('foto')">📷 Foto LDU &amp; Wallbay</button>
+        <button id="btn-wb-pdf" onclick="exportWallbayPdfFromDetail()" disabled
+                style="margin-left:auto;height:34px;padding:0 14px;border-radius:8px;border:none;background:#0a4fb0;color:#fff;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;opacity:.5">
+          📥 Export PDF Wallbay
+        </button>
       </div>
     </div>
 
@@ -86,6 +91,6 @@
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/export.js"></script>
-  <script src="assets/js/store-detail.js"></script>
+  <script src="assets/js/store-detail.js?v=2"></script>
 </body>
 </html>
