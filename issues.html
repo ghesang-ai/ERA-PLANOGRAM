@@ -1,237 +1,320 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-era-page="device-issues">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Device Issues — ERA-PLANOGRAM</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=3">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="assets/css/era-ui.css">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
-    .issues-header { background:#fff; border-bottom:1px solid var(--gray-100); padding:12px 20px; display:flex; align-items:center; gap:12px; }
-    .issues-title  { font-size:16px; font-weight:700; color:var(--gray-800); }
-    .issues-sub    { font-size:12px; color:var(--gray-400); }
-    .issues-body   { max-width:1100px; margin:24px auto; padding:0 16px; }
+    /* ── Charts ── */
+    .iss-charts-row { display:grid; grid-template-columns:1fr 280px; gap:16px; margin-bottom:20px; }
+    .iss-chart-card { background:var(--era-surface); border-radius:16px; border:1px solid var(--era-border); padding:16px 20px; }
+    .iss-chart-title { font-size:13px; font-weight:700; color:var(--era-navy); margin-bottom:12px; }
+    .iss-chart-wrap  { position:relative; }
+    @media (max-width:767px) {
+      .iss-charts-row { grid-template-columns:1fr; }
+    }
 
-    .issues-stats  { display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap; }
-    .issues-stat   { background:#fff; border:1px solid var(--gray-100); border-radius:10px; padding:14px 20px; flex:1; min-width:140px; text-align:center; }
-    .issues-stat-num   { font-size:28px; font-weight:800; }
-    .issues-stat-label { font-size:11px; color:var(--gray-400); margin-top:2px; }
-    .stat--total   .issues-stat-num { color:var(--blue); }
-    .stat--tidak   .issues-stat-num { color:#a16207; }
-    .stat--rusak   .issues-stat-num { color:#dc2626; }
+    /* ── Segments ── */
+    .iss-seg { margin-bottom:16px; }
 
-    .issues-toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
-    .issues-toolbar input, .issues-toolbar select { padding:7px 12px; border:1px solid var(--gray-200); border-radius:8px; font-size:13px; outline:none; }
-    .issues-toolbar input { flex:1; min-width:200px; }
+    /* ── Toolbar ── */
+    .iss-toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+    .iss-toolbar-search { flex:1; min-width:200px; }
+    .iss-count { font-size:12px; color:var(--era-muted); margin-left:auto; white-space:nowrap; }
 
-    .issues-table  { width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
-    .issues-table th { padding:10px 14px; font-size:11px; font-weight:700; color:var(--gray-400); text-align:left; background:var(--gray-50); border-bottom:1px solid var(--gray-100); }
-    .issues-table td { padding:10px 14px; font-size:13px; border-bottom:1px solid var(--gray-50); vertical-align:top; }
-    .issues-table tr:last-child td { border-bottom:none; }
-    .issues-table tr:hover td { background:#f8fafc; }
+    /* ── Accordion (Per Toko / Per Brand) ── */
+    .iss-accord-list { display:flex; flex-direction:column; gap:4px; }
+    .iss-accord { border-radius:12px; border:1px solid var(--era-border); overflow:hidden; background:var(--era-surface); }
+    .iss-accord-btn { width:100%; display:flex; align-items:center; gap:12px; padding:12px 16px; background:none; border:none; cursor:pointer; text-align:left; transition:background .12s; }
+    .iss-accord-btn:hover { background:var(--era-bg); }
+    .iss-accord-btn.open  { background:var(--era-bg); }
+    .iss-accord-name { font-size:14px; font-weight:700; color:var(--era-navy); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .iss-accord-meta { font-size:11px; color:var(--era-muted); display:flex; gap:10px; align-items:center; flex-shrink:0; }
+    .iss-accord-chev { flex-shrink:0; color:var(--era-muted); transition:transform .18s; }
+    .iss-accord-btn.open .iss-accord-chev { transform:rotate(180deg); }
+    .iss-accord-body { display:none; border-top:1px solid var(--era-border); }
+    .iss-accord-body.open { display:block; }
 
-    .badge-tidak { display:inline-block; padding:2px 8px; border-radius:20px; background:#fef9c3; color:#a16207; font-size:11px; font-weight:700; }
-    .badge-rusak { display:inline-block; padding:2px 8px; border-radius:20px; background:#fee2e2; color:#dc2626; font-size:11px; font-weight:700; }
+    /* Device table inside accordion */
+    .iss-dev-table { width:100%; border-collapse:collapse; font-size:13px; }
+    .iss-dev-table th { padding:8px 14px; font-size:11px; font-weight:700; color:var(--era-muted); background:var(--era-bg); border-bottom:1px solid var(--era-border); text-align:left; white-space:nowrap; }
+    .iss-dev-table td { padding:9px 14px; border-bottom:1px solid #f1f5f9; vertical-align:top; }
+    .iss-dev-table tr:last-child td { border-bottom:none; }
+    .iss-dev-table tr:hover td { background:#f8fafc; }
+    .iss-note-text { font-size:12px; color:var(--era-secondary); font-style:italic; margin-top:2px; }
+    .iss-no-note   { font-size:12px; color:var(--era-border); }
+    .iss-sn { font-size:11px; color:var(--era-muted); margin-top:1px; font-variant-numeric:tabular-nums; }
 
-    .note-cell  { color:var(--gray-500); font-size:12px; font-style:italic; margin-top:2px; }
-    .no-note    { color:var(--gray-300); font-size:12px; }
-    .store-link { color:var(--blue); text-decoration:none; font-weight:600; }
-    .store-link:hover { text-decoration:underline; }
+    /* ── Flat table (Semua Device) ── */
+    .iss-flat-wrap { overflow:auto; border-radius:12px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+    .iss-flat-table { width:100%; border-collapse:collapse; background:var(--era-surface); font-size:13px; }
+    .iss-flat-table thead { position:sticky; top:0; z-index:10; }
+    .iss-flat-table th { padding:10px 14px; font-size:11px; font-weight:700; color:var(--era-muted); background:var(--era-bg); border-bottom:1px solid var(--era-border); text-align:left; white-space:nowrap; cursor:pointer; user-select:none; }
+    .iss-flat-table th:hover { color:var(--era-navy); }
+    .iss-flat-table th.sort-asc::after  { content:' ↑'; }
+    .iss-flat-table th.sort-desc::after { content:' ↓'; }
+    .iss-flat-table td { padding:10px 14px; border-bottom:1px solid #f1f5f9; vertical-align:top; }
+    .iss-flat-table tr:last-child td { border-bottom:none; }
+    .iss-flat-table tr:hover td { background:#f8fafc; }
 
-    .issues-count { font-size:12px; color:var(--gray-400); margin-left:auto; }
-    .empty-state  { text-align:center; padding:48px 20px; color:var(--gray-400); }
-    .empty-icon   { font-size:40px; margin-bottom:12px; }
+    /* ── Deep link ── */
+    .iss-ldu-link { display:inline-flex; align-items:center; gap:4px; color:var(--era-blue); font-size:11px; font-weight:600; text-decoration:none; }
+    .iss-ldu-link:hover { text-decoration:underline; }
+    .iss-pc { font-size:11px; color:var(--era-muted); font-variant-numeric:tabular-nums; }
+
+    /* ── Pagination ── */
+    .iss-pagination { display:flex; align-items:center; gap:8px; justify-content:center; margin-top:16px; flex-wrap:wrap; }
+    .iss-pag-btn { padding:6px 12px; border-radius:8px; border:1px solid var(--era-border); background:var(--era-surface); color:var(--era-secondary); font-size:13px; cursor:pointer; transition:all .12s; }
+    .iss-pag-btn:hover:not(:disabled) { border-color:var(--era-blue); color:var(--era-blue); }
+    .iss-pag-btn.active { background:var(--era-blue); border-color:var(--era-blue); color:#fff; }
+    .iss-pag-btn:disabled { opacity:.4; cursor:not-allowed; }
+    .iss-pag-info { font-size:12px; color:var(--era-muted); }
+
+    /* ── Mobile store cards ── */
+    .iss-mobile-cards { display:none; flex-direction:column; gap:8px; }
+    .iss-store-card { background:var(--era-surface); border-radius:12px; border:1.5px solid var(--era-border); padding:14px 16px; cursor:pointer; display:flex; align-items:center; gap:12px; transition:border-color .12s; }
+    .iss-store-card:hover { border-color:var(--era-blue); }
+    .iss-store-card-body { flex:1; min-width:0; }
+    .iss-store-card-name { font-size:14px; font-weight:700; color:var(--era-navy); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .iss-store-card-meta { font-size:12px; color:var(--era-muted); margin-top:2px; }
+    .iss-store-card-tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+    .iss-store-card-chev { color:var(--era-muted); flex-shrink:0; }
+
+    /* ── Bottom sheet (mobile) ── */
+    .iss-sheet-backdrop { display:none; position:fixed; inset:0; background:rgba(16,36,62,.45); z-index:300; }
+    .iss-sheet-backdrop.open { display:block; }
+    .iss-sheet { position:fixed; bottom:0; left:0; right:0; z-index:301; background:var(--era-surface); border-radius:20px 20px 0 0; padding:0 0 env(safe-area-inset-bottom,0); transform:translateY(100%); transition:transform .28s cubic-bezier(.4,0,.2,1); max-height:85vh; display:flex; flex-direction:column; }
+    .iss-sheet.open { transform:translateY(0); }
+    .iss-sheet-handle { width:40px; height:4px; background:var(--era-border); border-radius:4px; margin:12px auto 0; }
+    .iss-sheet-head { padding:16px 20px 12px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; border-bottom:1px solid var(--era-border); }
+    .iss-sheet-title { font-size:15px; font-weight:700; color:var(--era-navy); }
+    .iss-sheet-close { width:32px; height:32px; border-radius:8px; border:none; background:var(--era-bg); color:var(--era-secondary); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .iss-sheet-body  { overflow-y:auto; padding:16px 20px; flex:1; }
+    .iss-sheet-actions { padding:12px 20px; border-top:1px solid var(--era-border); display:flex; gap:8px; }
+
+    /* ── Overflow menu (mobile) ── */
+    .iss-overflow-menu { position:absolute; top:calc(100% + 4px); right:0; background:var(--era-surface); border:1px solid var(--era-border); border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.12); min-width:180px; z-index:200; overflow:hidden; display:none; }
+    .iss-overflow-menu.open { display:block; }
+    .iss-overflow-item { display:flex; align-items:center; gap:10px; padding:12px 16px; font-size:13px; color:var(--era-secondary); cursor:pointer; transition:background .1s; border:none; background:none; width:100%; }
+    .iss-overflow-item:hover { background:var(--era-bg); }
+    .iss-overflow-wrap { position:relative; }
+
+    /* ── KPI filter active ── */
+    .era-kpi.kpi-active { border:2px solid var(--era-blue); box-shadow:0 0 0 3px rgba(0,120,212,.12); }
+
+    @media (max-width: 767px) {
+      .iss-flat-wrap   { display:none; }
+      .iss-accord-list { display:none; }
+      .iss-mobile-cards { display:flex; }
+      .iss-desktop-only { display:none !important; }
+      .iss-mobile-hidden { display:none !important; }
+    }
+    @media (min-width: 768px) {
+      .iss-mobile-only { display:none !important; }
+    }
   </style>
 </head>
 <body>
 
-  <!-- HEADER -->
-  <div class="issues-header">
-    <a href="index.html" style="color:var(--blue);font-size:13px;text-decoration:none">← Dashboard</a>
-    <div>
-      <div class="issues-title">⚠️ Monitor Device Issues</div>
-      <div class="issues-sub">Device Tidak Display &amp; Rusak · Semua Toko Region 5</div>
+  <!-- ── Header ── -->
+  <header class="era-header">
+    <div class="era-header-inner">
+      <a href="index.html" class="era-header-back" aria-label="Kembali">
+        <i data-lucide="arrow-left" width="18" height="18"></i>
+      </a>
+      <div class="era-header-title-wrap">
+        <div class="era-header-title">Device Issue &amp; Recovery Center</div>
+        <div class="era-header-sub" id="iss-header-sub">Memuat data...</div>
+      </div>
+      <div class="era-header-actions">
+        <!-- Desktop export -->
+        <button class="era-btn era-btn-secondary era-btn-sm iss-desktop-only" id="btn-export" onclick="issExportExcel()">
+          <i data-lucide="download" width="14" height="14"></i>
+          Export Excel
+        </button>
+        <button class="era-btn era-btn-ghost era-btn-icon" onclick="issLoad()" title="Refresh">
+          <i data-lucide="refresh-cw" width="16" height="16"></i>
+        </button>
+        <!-- Mobile overflow -->
+        <div class="iss-overflow-wrap iss-mobile-only">
+          <button class="era-btn era-btn-ghost era-btn-icon" id="btn-overflow" onclick="issToggleOverflow()" aria-label="Menu lainnya">
+            <i data-lucide="more-vertical" width="16" height="16"></i>
+          </button>
+          <div class="iss-overflow-menu" id="iss-overflow-menu">
+            <button class="iss-overflow-item" onclick="issExportExcel(); issToggleOverflow()">
+              <i data-lucide="download" width="15" height="15"></i>
+              Export Excel
+            </button>
+            <button class="iss-overflow-item" onclick="issLoad(); issToggleOverflow()">
+              <i data-lucide="refresh-cw" width="15" height="15"></i>
+              Refresh Data
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
-    <div style="margin-left:auto;display:flex;gap:8px">
-      <button onclick="exportIssuesExcel()" style="padding:6px 14px;border-radius:8px;border:1px solid #86efac;background:#f0fdf4;color:#15803d;font-size:13px;font-weight:600;cursor:pointer">📥 Export Excel</button>
-      <button onclick="loadIssues()" style="padding:6px 14px;border-radius:8px;border:1px solid var(--gray-200);background:#fff;font-size:13px;cursor:pointer">🔄 Refresh</button>
+  </header>
+
+  <!-- ── Page body ── -->
+  <main class="era-page-body" style="padding-top:72px; padding-bottom:88px;">
+    <div class="era-container" style="max-width:1200px;">
+
+      <!-- KPI Row -->
+      <div class="era-kpi-grid era-kpi-grid-4" style="margin-bottom:20px;" id="iss-kpi-grid">
+        <div class="era-kpi" id="kpi-total" onclick="issKpiFilter('')" style="cursor:pointer;" title="Semua issue">
+          <div class="era-kpi-label">Total Issues</div>
+          <div class="era-kpi-value" id="kpi-total-val"><span class="era-skeleton era-skel-text" style="width:60px;"></span></div>
+          <div class="era-kpi-sub" id="kpi-total-sub"></div>
+        </div>
+        <div class="era-kpi" id="kpi-tidak" onclick="issKpiFilter('tidak')" style="cursor:pointer;" title="Filter Tidak Display">
+          <div class="era-kpi-label">Tidak Display</div>
+          <div class="era-kpi-value warning" id="kpi-tidak-val"><span class="era-skeleton era-skel-text" style="width:60px;"></span></div>
+          <div class="era-kpi-sub">Perangkat tidak aktif</div>
+        </div>
+        <div class="era-kpi" id="kpi-rusak" onclick="issKpiFilter('rusak')" style="cursor:pointer;" title="Filter Rusak">
+          <div class="era-kpi-label">Rusak</div>
+          <div class="era-kpi-value danger" id="kpi-rusak-val"><span class="era-skeleton era-skel-text" style="width:60px;"></span></div>
+          <div class="era-kpi-sub">Butuh penggantian</div>
+        </div>
+        <div class="era-kpi" id="kpi-stores" onclick="issKpiFilter('')" style="cursor:pointer;" title="Total toko terdampak">
+          <div class="era-kpi-label">Toko Terdampak</div>
+          <div class="era-kpi-value" id="kpi-stores-val"><span class="era-skeleton era-skel-text" style="width:60px;"></span></div>
+          <div class="era-kpi-sub" id="kpi-stores-sub"></div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="iss-charts-row" id="iss-charts-row" style="display:none;">
+        <div class="iss-chart-card">
+          <div class="iss-chart-title">Top 10 Toko dengan Issue Terbanyak</div>
+          <div class="iss-chart-wrap" style="height:220px;">
+            <canvas id="chart-top10"></canvas>
+          </div>
+        </div>
+        <div class="iss-chart-card">
+          <div class="iss-chart-title">Distribusi Issue</div>
+          <div class="iss-chart-wrap" style="height:220px; display:flex; align-items:center; justify-content:center;">
+            <canvas id="chart-dist" style="max-width:200px; max-height:200px;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Segments -->
+      <div class="iss-seg">
+        <div class="era-segments" role="tablist" id="iss-segments">
+          <button class="era-segments-btn active" data-grp="store"  role="tab" aria-selected="true"  onclick="issSetGroup('store')">
+            <i data-lucide="store" width="14" height="14"></i> Per Toko
+          </button>
+          <button class="era-segments-btn" data-grp="brand" role="tab" aria-selected="false" onclick="issSetGroup('brand')">
+            <i data-lucide="cpu" width="14" height="14"></i> Per Brand Device
+          </button>
+          <button class="era-segments-btn" data-grp="flat"  role="tab" aria-selected="false" onclick="issSetGroup('flat')">
+            <i data-lucide="list" width="14" height="14"></i> Semua Device
+          </button>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="iss-toolbar">
+        <div class="era-input-wrap iss-toolbar-search">
+          <i data-lucide="search" class="era-input-icon" width="15" height="15"></i>
+          <input type="search" class="era-input era-input-sm era-input-with-icon" id="iss-search"
+            placeholder="Cari toko, device, brand, SN..." autocomplete="off" oninput="issDebounceSearch()">
+        </div>
+        <select class="era-input era-input-sm" id="iss-filter-status" onchange="issRender()">
+          <option value="">Semua Status</option>
+          <option value="tidak">Tidak Display</option>
+          <option value="rusak">Rusak</option>
+        </select>
+        <select class="era-input era-input-sm" id="iss-filter-brand-dev" onchange="issRender()">
+          <option value="">Semua Brand Device</option>
+        </select>
+        <select class="era-input era-input-sm iss-desktop-only" id="iss-filter-brand-toko" onchange="issRender()">
+          <option value="">Semua Brand Toko</option>
+        </select>
+        <span class="iss-count" id="iss-count">—</span>
+      </div>
+
+      <!-- Content: Accordion list (desktop, Per Toko / Per Brand) -->
+      <div class="iss-accord-list" id="iss-accord-list" aria-live="polite"></div>
+
+      <!-- Content: Mobile cards -->
+      <div class="iss-mobile-cards" id="iss-mobile-cards" aria-live="polite"></div>
+
+      <!-- Content: Flat table (Semua Device) -->
+      <div class="iss-flat-wrap iss-desktop-only" id="iss-flat-wrap" style="display:none;">
+        <table class="iss-flat-table" id="iss-flat-table">
+          <thead id="iss-flat-thead"></thead>
+          <tbody id="iss-flat-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="iss-pagination" id="iss-pagination" style="display:none;"></div>
+
+    </div><!-- /era-container -->
+  </main>
+
+  <!-- ── Mobile bottom sheet ── -->
+  <div class="iss-sheet-backdrop" id="iss-sheet-backdrop" onclick="issCloseSheet()"></div>
+  <div class="iss-sheet" id="iss-sheet" role="dialog" aria-labelledby="iss-sheet-title">
+    <div class="iss-sheet-handle"></div>
+    <div class="iss-sheet-head">
+      <div>
+        <div class="iss-sheet-title" id="iss-sheet-title">Detail Device</div>
+        <div class="iss-pc" id="iss-sheet-sub"></div>
+      </div>
+      <button class="iss-sheet-close" onclick="issCloseSheet()" aria-label="Tutup">
+        <i data-lucide="x" width="16" height="16"></i>
+      </button>
     </div>
+    <div class="iss-sheet-body" id="iss-sheet-body"></div>
+    <div class="iss-sheet-actions" id="iss-sheet-actions"></div>
   </div>
 
-  <div class="issues-body">
-
-    <!-- STATS -->
-    <div class="issues-stats" id="issues-stats">
-      <div class="issues-stat stat--total"><div class="issues-stat-num" id="stat-total">—</div><div class="issues-stat-label">Total Issues</div></div>
-      <div class="issues-stat stat--tidak"><div class="issues-stat-num" id="stat-tidak">—</div><div class="issues-stat-label">Tidak Display</div></div>
-      <div class="issues-stat stat--rusak"><div class="issues-stat-num" id="stat-rusak">—</div><div class="issues-stat-label">Rusak</div></div>
-      <div class="issues-stat" style="background:#f0fdf4;border-color:#86efac"><div class="issues-stat-num" style="color:#15803d" id="stat-stores">—</div><div class="issues-stat-label">Toko Terdampak</div></div>
-    </div>
-
-    <!-- TOOLBAR -->
-    <div class="issues-toolbar">
-      <input type="text" id="iss-search" placeholder="🔍 Cari toko, device, atau SN..." oninput="renderIssues()">
-      <select id="iss-filter-status" onchange="renderIssues()">
-        <option value="">Semua Status</option>
-        <option value="tidak">Tidak Display</option>
-        <option value="rusak">Rusak</option>
-      </select>
-      <select id="iss-filter-brand" onchange="renderIssues()">
-        <option value="">Semua Brand</option>
-      </select>
-      <span class="issues-count" id="iss-count">—</span>
-    </div>
-
-    <!-- TABLE -->
-    <table class="issues-table" id="issues-table">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Toko</th>
-          <th>Brand</th>
-          <th>Device / SN</th>
-          <th>Status</th>
-          <th>Catatan Store Leader</th>
-          <th>Last Submit</th>
-        </tr>
-      </thead>
-      <tbody id="issues-tbody">
-        <tr><td colspan="7" class="empty-state"><div class="empty-icon">⏳</div>Memuat data...</td></tr>
-      </tbody>
-    </table>
-
-  </div>
+  <!-- ── Bottom Nav ── -->
+  <nav class="era-bottom-nav" aria-label="Navigasi utama">
+    <a href="ldu-dashboard.html" class="era-nav-btn">
+      <i data-lucide="smartphone" width="20" height="20"></i>
+      <span>LDU</span>
+    </a>
+    <a href="wallbay-dashboard.html" class="era-nav-btn">
+      <i data-lucide="image" width="20" height="20"></i>
+      <span>Wallbay</span>
+    </a>
+    <a href="index.html" class="era-nav-btn">
+      <i data-lucide="home" width="20" height="20"></i>
+      <span>Hub</span>
+    </a>
+    <a href="reminder.html" class="era-nav-btn">
+      <i data-lucide="bell" width="20" height="20"></i>
+      <span>Reminder</span>
+    </a>
+    <a href="issues.html" class="era-nav-btn active" aria-current="page">
+      <i data-lucide="alert-triangle" width="20" height="20"></i>
+      <span>Issues</span>
+    </a>
+  </nav>
 
   <script src="assets/js/config.js"></script>
+  <script src="assets/js/era-ui.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="assets/js/issues.js?v=2"></script>
   <script>
-    var _allIssues = [];
-
-    function escHtml(s) {
-      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-
-    async function loadIssues() {
-      document.getElementById('issues-tbody').innerHTML =
-        '<tr><td colspan="7" class="empty-state"><div class="empty-icon">⏳</div>Memuat data...</td></tr>';
-
-      try {
-        var url = new URL(CONFIG.API_URL);
-        url.searchParams.set('action', 'getIssues');
-        var res  = await fetch(url.toString());
-        var json = await res.json();
-
-        if (json.status !== 'success') throw new Error(json.message || 'Gagal memuat');
-        _allIssues = json.data || [];
-        updateStats();
-        populateBrandFilter();
-        renderIssues();
-      } catch(err) {
-        document.getElementById('issues-tbody').innerHTML =
-          '<tr><td colspan="7" class="empty-state"><div class="empty-icon">⚠️</div>' + escHtml(err.message) + '</td></tr>';
-      }
-    }
-
-    function updateStats() {
-      var nTidak  = _allIssues.filter(function(d) { return d.status === 'tidak'; }).length;
-      var nRusak  = _allIssues.filter(function(d) { return d.status === 'rusak'; }).length;
-      var stores  = new Set(_allIssues.map(function(d) { return d.plantCode; })).size;
-      document.getElementById('stat-total').textContent  = _allIssues.length;
-      document.getElementById('stat-tidak').textContent  = nTidak;
-      document.getElementById('stat-rusak').textContent  = nRusak;
-      document.getElementById('stat-stores').textContent = stores;
-    }
-
-    function populateBrandFilter() {
-      var brands = [...new Set(_allIssues.map(function(d) { return d.brand; }))].sort();
-      var sel = document.getElementById('iss-filter-brand');
-      sel.innerHTML = '<option value="">Semua Brand</option>' +
-        brands.map(function(b) { return '<option value="' + escHtml(b) + '">' + escHtml(b) + '</option>'; }).join('');
-    }
-
-    function renderIssues() {
-      var search  = (document.getElementById('iss-search').value || '').toLowerCase();
-      var fStatus = document.getElementById('iss-filter-status').value;
-      var fBrand  = document.getElementById('iss-filter-brand').value;
-
-      var filtered = _allIssues.filter(function(d) {
-        if (fStatus && d.status !== fStatus) return false;
-        if (fBrand  && d.brand  !== fBrand)  return false;
-        if (search) {
-          var hay = (d.storeName + ' ' + d.plantCode + ' ' + d.device + ' ' + d.brand).toLowerCase();
-          if (!hay.includes(search)) return false;
+    document.addEventListener('DOMContentLoaded', function() {
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+      // Close overflow on outside click
+      document.addEventListener('click', function(e) {
+        var menu = document.getElementById('iss-overflow-menu');
+        var btn  = document.getElementById('btn-overflow');
+        if (menu && !menu.contains(e.target) && e.target !== btn && !btn.contains(e.target)) {
+          menu.classList.remove('open');
         }
-        return true;
       });
-
-      document.getElementById('iss-count').textContent = filtered.length + ' issue';
-
-      if (filtered.length === 0) {
-        document.getElementById('issues-tbody').innerHTML =
-          '<tr><td colspan="7" class="empty-state"><div class="empty-icon">✅</div>Tidak ada device bermasalah ditemukan.</td></tr>';
-        return;
-      }
-
-      document.getElementById('issues-tbody').innerHTML = filtered.map(function(d, i) {
-        var badge   = d.status === 'rusak'
-          ? '<span class="badge-rusak">Rusak</span>'
-          : '<span class="badge-tidak">Tidak Display</span>';
-        var noteHtml = d.note
-          ? '<div class="note-cell">💬 ' + escHtml(d.note) + '</div>'
-          : '<span class="no-note">—</span>';
-        var storeUrl = 'store-detail.html?code=' + encodeURIComponent(d.plantCode);
-        var lastSubmit = d.lastSubmit ? new Date(d.lastSubmit).toLocaleDateString('id-ID', {day:'2-digit', month:'short', year:'numeric'}) : '-';
-
-        return '<tr>' +
-          '<td style="color:var(--gray-400);font-size:12px">' + (i + 1) + '</td>' +
-          '<td><a href="' + storeUrl + '" class="store-link">' + escHtml(d.storeName) + '</a><div style="font-size:11px;color:var(--gray-400)">' + escHtml(d.plantCode) + '</div></td>' +
-          '<td style="font-weight:600">' + escHtml(d.brand) + '</td>' +
-          '<td style="font-size:12px;max-width:220px">' + escHtml(d.device) + '</td>' +
-          '<td>' + badge + '</td>' +
-          '<td>' + noteHtml + '</td>' +
-          '<td style="font-size:12px;color:var(--gray-400);white-space:nowrap">' + escHtml(lastSubmit) + '</td>' +
-        '</tr>';
-      }).join('');
-    }
-
-    function exportIssuesExcel() {
-      var search  = (document.getElementById('iss-search').value || '').toLowerCase();
-      var fStatus = document.getElementById('iss-filter-status').value;
-      var fBrand  = document.getElementById('iss-filter-brand').value;
-
-      var filtered = _allIssues.filter(function(d) {
-        if (fStatus && d.status !== fStatus) return false;
-        if (fBrand  && d.brand  !== fBrand)  return false;
-        if (search) {
-          var hay = (d.storeName + ' ' + d.plantCode + ' ' + d.device + ' ' + d.brand).toLowerCase();
-          if (!hay.includes(search)) return false;
-        }
-        return true;
-      });
-
-      if (filtered.length === 0) { alert('Tidak ada data untuk di-export.'); return; }
-
-      var rows = [['No', 'Plant Code', 'Nama Toko', 'Brand', 'Device / SN', 'Status', 'Catatan Store Leader', 'Last Submit']];
-      filtered.forEach(function(d, i) {
-        var lastSubmit = d.lastSubmit ? new Date(d.lastSubmit).toLocaleDateString('id-ID', {day:'2-digit', month:'short', year:'numeric'}) : '-';
-        var statusLabel = d.status === 'rusak' ? 'Rusak' : 'Tidak Display';
-        rows.push([i + 1, d.plantCode, d.storeName, d.brand, d.device, statusLabel, d.note || '-', lastSubmit]);
-      });
-
-      var ws = XLSX.utils.aoa_to_sheet(rows);
-      ws['!cols'] = [
-        {wch:4}, {wch:10}, {wch:35}, {wch:14}, {wch:35}, {wch:14}, {wch:35}, {wch:14}
-      ];
-      var wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Device Issues');
-
-      var now = new Date();
-      var dateStr = now.getFullYear() + '-' +
-        String(now.getMonth()+1).padStart(2,'0') + '-' +
-        String(now.getDate()).padStart(2,'0');
-      XLSX.writeFile(wb, 'ERA-PLANOGRAM_Device-Issues_' + dateStr + '.xlsx');
-    }
-
-    document.addEventListener('DOMContentLoaded', loadIssues);
+    });
   </script>
 </body>
 </html>
