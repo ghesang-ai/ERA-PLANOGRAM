@@ -1,307 +1,658 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-era-page="ldu">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LDU Dashboard — ERA-PLANOGRAM</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=3">
-  <link rel="stylesheet" href="assets/css/rak.css?v=2">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>LDU Monitoring — ERA-PLANOGRAM</title>
+  <link rel="stylesheet" href="assets/css/era-ui.css">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    /* ── PAGE-SPECIFIC: LDU ── */
+
+    /* Back link */
+    .ldu-back { display:flex; align-items:center; gap:6px; color:var(--era-muted); font-size:13px; font-weight:500; text-decoration:none; }
+    .ldu-back:hover { color:var(--era-blue); }
+
+    /* Intro strip */
+    .ldu-intro {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      background: linear-gradient(110deg, #eaf7ff, #f5fbff);
+      border: 1px solid #c7e3f6;
+      border-radius: var(--era-radius-lg);
+      padding: 18px 24px;
+    }
+    .ldu-intro-left h1 { font-size: 22px; font-weight: 700; letter-spacing:-.5px; margin-bottom: 2px; }
+    .ldu-intro-left p  { font-size: 13px; color: var(--era-muted); margin: 0; }
+    .ldu-intro-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    /* Period pill */
+    .ldu-period-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: white; border: 1px solid var(--era-border);
+      border-radius: 8px; padding: 7px 12px;
+      font-size: 13px; font-weight: 600; color: var(--era-navy);
+      white-space: nowrap;
+    }
+
+    /* Section header */
+    .ldu-section-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      margin: 0 0 14px;
+    }
+    .ldu-section-head h2 { font-size: 17px; font-weight: 700; color: var(--era-navy); margin: 0; }
+    .ldu-section-head a, .ldu-section-head button { font-size: 13px; color: var(--era-blue); background: none; border: none; cursor: pointer; padding: 0; }
+
+    /* KPI grid — 4 col desktop */
+    .ldu-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--era-gap);
+    }
+    .ldu-kpi {
+      background: var(--era-surface);
+      border: 1px solid var(--era-border);
+      border-radius: var(--era-radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--era-shadow-xs);
+    }
+    .ldu-kpi-label {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 500; color: var(--era-muted);
+      margin-bottom: 8px;
+    }
+    .ldu-kpi-label svg { color: var(--era-blue); }
+    .ldu-kpi-value {
+      font-size: 32px; font-weight: 700; line-height: 1.1;
+      font-variant-numeric: tabular-nums; color: var(--era-navy);
+    }
+    .ldu-kpi-value .ldu-kpi-denom { font-size: 16px; font-weight: 500; color: var(--era-muted); margin-left: 2px; }
+    .ldu-kpi-sub { font-size: 12px; color: var(--era-muted); margin-top: 6px; }
+    .ldu-kpi-bar { height: 4px; background: var(--era-border); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .ldu-kpi-bar-fill { height: 100%; border-radius: 999px; }
+    .ldu-kpi-bar-fill.success { background: var(--era-success); }
+    .ldu-kpi-bar-fill.warning { background: var(--era-warning); }
+    .ldu-kpi-bar-fill.danger  { background: var(--era-danger); }
+    .ldu-kpi.danger-card { border-color: #fca5a5; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+    .ldu-kpi.danger-card:hover { border-color: var(--era-danger); box-shadow: var(--era-shadow-md); }
+    .ldu-kpi.danger-card .ldu-kpi-value { color: var(--era-danger); }
+    .ldu-kpi.danger-card .ldu-kpi-label svg { color: var(--era-danger); }
+
+    /* Brand compliance */
+    .ldu-brand-list { display: flex; flex-direction: column; gap: 10px; }
+    .ldu-brand-row {
+      display: grid;
+      grid-template-columns: 160px 1fr 80px 100px;
+      align-items: center; gap: 12px;
+    }
+    .ldu-brand-name { font-size: 13px; font-weight: 600; color: var(--era-navy); display: flex; align-items: center; gap: 8px; }
+    .ldu-brand-dot  { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .ldu-brand-track { height: 8px; background: var(--era-border); border-radius: 999px; overflow: hidden; }
+    .ldu-brand-fill  { height: 100%; border-radius: 999px; transition: width .4s ease; }
+    .ldu-brand-pct  { font-size: 13px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+    .ldu-brand-pct.success { color: var(--era-success); }
+    .ldu-brand-pct.warning { color: var(--era-warning); }
+    .ldu-brand-pct.danger  { color: var(--era-danger); }
+    .ldu-brand-pct.muted   { color: var(--era-muted); }
+    .ldu-brand-count { font-size: 12px; color: var(--era-muted); text-align: right; }
+
+    /* Toggle hidden brands */
+    .ldu-toggle-hidden { background: none; border: 1px dashed var(--era-border); border-radius: 8px; width: 100%; padding: 10px; font-size: 13px; color: var(--era-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; }
+    .ldu-toggle-hidden:hover { border-color: var(--era-blue); color: var(--era-blue); }
+
+    /* Charts row */
+    .ldu-charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 280px;
+      gap: var(--era-gap);
+      align-items: start;
+    }
+    .ldu-chart-card {
+      background: var(--era-surface);
+      border: 1px solid var(--era-border);
+      border-radius: var(--era-radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--era-shadow-xs);
+    }
+    .ldu-chart-title { font-size: 15px; font-weight: 700; color: var(--era-navy); margin-bottom: 2px; }
+    .ldu-chart-sub   { font-size: 12px; color: var(--era-muted); margin-bottom: 14px; }
+
+    /* Donut */
+    .ldu-donut-wrap { position: relative; width: 160px; height: 160px; margin: 0 auto 16px; }
+    .ldu-donut-center {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    .ldu-donut-num   { font-size: 28px; font-weight: 700; line-height: 1; color: var(--era-navy); font-variant-numeric: tabular-nums; }
+    .ldu-donut-label { font-size: 11px; color: var(--era-muted); font-weight: 500; }
+    .ldu-donut-legend { display: flex; flex-direction: column; gap: 8px; }
+    .ldu-legend-row  { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .ldu-legend-dot  { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .ldu-legend-label{ flex: 1; color: var(--era-secondary); }
+    .ldu-legend-pct  { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* Top stores */
+    .ldu-top-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--era-border); }
+    .ldu-top-row:last-child { border-bottom: 0; }
+    .ldu-top-rank  { width: 24px; height: 24px; border-radius: 50%; background: var(--era-ice); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--era-blue); flex-shrink: 0; }
+    .ldu-top-name  { flex: 1; font-size: 13px; font-weight: 500; color: var(--era-navy); word-break: break-word; min-width: 0; }
+    .ldu-top-bar-wrap { width: 80px; flex-shrink: 0; }
+    .ldu-top-bar   { height: 6px; background: var(--era-border); border-radius: 999px; overflow: hidden; }
+    .ldu-top-fill  { height: 100%; background: var(--era-blue); border-radius: 999px; }
+    .ldu-top-val   { font-size: 13px; font-weight: 700; color: var(--era-navy); font-variant-numeric: tabular-nums; width: 48px; text-align: right; flex-shrink: 0; }
+
+    /* Quick filter chips */
+    .ldu-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ldu-chip  {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 999px;
+      border: 1.5px solid var(--era-border);
+      background: var(--era-surface);
+      font-size: 13px; font-weight: 500; color: var(--era-secondary);
+      cursor: pointer; transition: border-color .12s, background .12s, color .12s;
+      white-space: nowrap;
+    }
+    .ldu-chip:hover { border-color: var(--era-blue); color: var(--era-blue); }
+    .ldu-chip.active { border-color: var(--era-blue); background: var(--era-ice); color: var(--era-blue); font-weight: 600; }
+    .ldu-chip-count { background: var(--era-blue); color: white; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 7px; margin-left: 2px; }
+    .ldu-chip.active .ldu-chip-count { background: var(--era-blue-hover); }
+
+    /* Toolbar */
+    .ldu-toolbar {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: var(--era-surface);
+      border: 1px solid var(--era-border);
+      border-radius: var(--era-radius);
+      padding: 10px 14px;
+    }
+    .ldu-search-wrap {
+      position: relative; flex: 1; min-width: 180px;
+    }
+    .ldu-search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--era-muted); pointer-events: none; }
+    .ldu-search-wrap input {
+      width: 100%; padding: 8px 10px 8px 34px;
+      border: 1px solid var(--era-border); border-radius: var(--era-radius);
+      font-size: 14px; color: var(--era-navy); background: var(--era-bg);
+      outline: none;
+    }
+    .ldu-search-wrap input:focus { border-color: var(--era-blue); background: white; }
+    .ldu-toolbar-select {
+      padding: 8px 10px; border: 1px solid var(--era-border);
+      border-radius: var(--era-radius); font-size: 13px;
+      color: var(--era-secondary); background: var(--era-bg);
+      outline: none; cursor: pointer;
+    }
+    .ldu-toolbar-select:focus { border-color: var(--era-blue); }
+    .ldu-filter-count { font-size: 13px; color: var(--era-muted); white-space: nowrap; }
+    .ldu-view-toggle  { display: flex; border: 1px solid var(--era-border); border-radius: var(--era-radius); overflow: hidden; }
+    .ldu-view-btn     { padding: 7px 12px; font-size: 12px; font-weight: 600; color: var(--era-muted); background: var(--era-bg); border: none; cursor: pointer; border-right: 1px solid var(--era-border); }
+    .ldu-view-btn:last-child { border-right: 0; }
+    .ldu-view-btn.active { background: var(--era-blue); color: white; }
+
+    /* Table */
+    .ldu-table-wrap {
+      background: var(--era-surface);
+      border: 1px solid var(--era-border);
+      border-radius: var(--era-radius-lg);
+      overflow: hidden;
+      box-shadow: var(--era-shadow-xs);
+    }
+    .ldu-table-scroll { overflow-x: auto; }
+    .ldu-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .ldu-table th {
+      text-align: left; font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .5px;
+      color: var(--era-muted); background: var(--era-bg);
+      padding: 10px 14px; border-bottom: 1px solid var(--era-border);
+      white-space: nowrap;
+    }
+    .ldu-table td { padding: 11px 14px; border-bottom: 1px solid var(--era-border); vertical-align: middle; }
+    .ldu-table tr:last-child td { border-bottom: 0; }
+    .ldu-table tr.row-pending td:first-child { border-left: 3px solid var(--era-warning); }
+    .ldu-table .col-num { text-align: center; font-variant-numeric: tabular-nums; color: var(--era-secondary); }
+    .ldu-table .col-num-zero { color: var(--era-border); }
+    .ldu-table .col-store { font-weight: 500; word-break: break-word; }
+    .ldu-table .col-total { font-weight: 700; text-align: center; color: var(--era-navy); font-variant-numeric: tabular-nums; }
+    .ldu-table code { font-size: 11px; background: var(--era-bg); border: 1px solid var(--era-border); border-radius: 4px; padding: 2px 6px; font-family: monospace; }
+
+    /* Period badge */
+    .ldu-period-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+    }
+    .ldu-period-badge.success { background: var(--era-success-bg); color: var(--era-success); }
+    .ldu-period-badge.warning { background: var(--era-warning-bg); color: var(--era-warning); }
+    .ldu-period-badge.muted   { background: var(--era-muted-bg);   color: var(--era-muted); }
+
+    /* Foto pill */
+    .ldu-foto-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 2px 8px; border-radius: 999px; }
+    .ldu-foto-pill.ok   { background: var(--era-success-bg); color: var(--era-success); }
+    .ldu-foto-pill.none { background: var(--era-warning-bg); color: var(--era-warning); }
+
+    /* Belum submit section */
+    .ldu-belum-list { display: flex; flex-direction: column; gap: 0; }
+    .ldu-belum-row  {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 0; border-bottom: 1px solid var(--era-border);
+    }
+    .ldu-belum-row:last-child { border-bottom: 0; }
+    .ldu-belum-name { flex: 1; font-size: 13px; font-weight: 500; color: var(--era-navy); min-width: 0; word-break: break-word; }
+    .ldu-belum-code { font-size: 11px; color: var(--era-muted); font-family: monospace; white-space: nowrap; }
+    .ldu-belum-brand { font-size: 12px; color: var(--era-muted); white-space: nowrap; }
+
+    /* Pagination */
+    .ldu-pagination { display: flex; align-items: center; gap: 6px; justify-content: center; padding: 12px 0 0; }
+    .ldu-page-btn {
+      min-width: 36px; height: 36px; display: grid; place-items: center;
+      border: 1px solid var(--era-border); border-radius: var(--era-radius);
+      background: var(--era-surface); font-size: 13px; font-weight: 600;
+      color: var(--era-secondary); cursor: pointer;
+    }
+    .ldu-page-btn:hover { border-color: var(--era-blue); color: var(--era-blue); }
+    .ldu-page-btn.active { background: var(--era-blue); border-color: var(--era-blue); color: white; }
+    .ldu-page-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .ldu-page-info { font-size: 13px; color: var(--era-muted); }
+
+    /* Reminder preview modal */
+    .ldu-dialog-overlay {
+      position: fixed; inset: 0; background: rgba(16,36,62,.45); z-index: 1000;
+      display: grid; place-items: center; padding: 20px;
+    }
+    .ldu-dialog {
+      background: var(--era-surface); border-radius: var(--era-radius-lg);
+      padding: 24px; max-width: 480px; width: 100%;
+      box-shadow: var(--era-shadow-md);
+    }
+    .ldu-dialog-title { font-size: 17px; font-weight: 700; color: var(--era-navy); margin-bottom: 4px; }
+    .ldu-dialog-sub   { font-size: 13px; color: var(--era-muted); margin-bottom: 16px; }
+    .ldu-dialog-preview {
+      background: var(--era-bg); border-radius: var(--era-radius);
+      padding: 14px; font-size: 13px; line-height: 1.6;
+      color: var(--era-secondary); white-space: pre-wrap;
+      max-height: 240px; overflow-y: auto; margin-bottom: 16px;
+    }
+    .ldu-dialog-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+    /* Empty/loading state */
+    .ldu-state-cell { text-align: center; padding: 32px 16px; color: var(--era-muted); font-size: 13px; }
+
+    /* Footer */
+    .ldu-foot { text-align: center; color: var(--era-muted); font-size: 12px; margin-top: 8px; padding-bottom: 8px; }
+
+    /* ── TABLET ── */
+    @media (min-width: 768px) and (max-width: 1279px) {
+      .ldu-kpi-grid    { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .ldu-charts-row  { grid-template-columns: 1fr 1fr; }
+      .ldu-charts-row .ldu-chart-card:last-child { grid-column: 1 / -1; }
+      .ldu-brand-row   { grid-template-columns: 140px 1fr 60px 90px; }
+    }
+
+    /* ── MOBILE ── */
+    @media (max-width: 767px) {
+      .ldu-intro { display: block; padding: 12px 14px; border-radius: 12px; }
+      .ldu-intro-left h1 { font-size: 18px; }
+      .ldu-intro-actions { margin-top: 10px; flex-wrap: wrap; }
+      .ldu-period-pill { font-size: 12px; padding: 6px 10px; }
+
+      .ldu-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .ldu-kpi { padding: 14px 16px; }
+      .ldu-kpi-value { font-size: 26px; }
+      .ldu-kpi-value .ldu-kpi-denom { font-size: 13px; }
+
+      .ldu-brand-row { grid-template-columns: 1fr 60px 80px; }
+      .ldu-brand-name { grid-column: 1; }
+      .ldu-brand-track { display: none; }
+
+      .ldu-charts-row { grid-template-columns: 1fr; gap: 12px; }
+      .ldu-chart-card { padding: 14px 16px; }
+
+      .ldu-toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
+      .ldu-search-wrap { min-width: 0; }
+      .ldu-view-toggle { align-self: flex-start; }
+
+      .ldu-chips { gap: 6px; }
+      .ldu-chip  { padding: 6px 10px; font-size: 12px; }
+
+      .ldu-table-wrap { border-radius: 12px; }
+
+      /* Prevent horizontal overflow on mobile */
+      #ldu-main { overflow-x: hidden; }
+      .ldu-toolbar-select { width: 100%; max-width: 100%; }
+    }
+  </style>
 </head>
 <body>
 
-  <!-- TOP BAR -->
-  <div class="topbar">
-    <div class="topbar-left">
-      <a class="topbar-back-btn" href="index.html" style="margin-right:8px">← Hub</a>
-      <div class="topbar-brand-pill"><span class="topbar-brand-full">ERAJAYA DIGITAL · REGION 5</span><span class="topbar-brand-short">ERAJAYA · R5</span></div>
+<!-- ── HEADER ── -->
+<header class="era-header">
+  <div class="era-header-logo" aria-hidden="true">
+    <i data-lucide="layout-grid"></i>
+  </div>
+  <div class="era-header-brand">
+    <span class="era-header-name">ERA-PLANOGRAM</span>
+    <span class="era-header-sub">LDU Monitoring · Region 5</span>
+  </div>
+  <div class="era-header-actions">
+    <div class="era-desktop-only" style="text-align:right;margin-right:4px">
+      <div class="era-caption" style="color:var(--era-muted)">Data diperbarui</div>
+      <div class="era-caption" id="ldu-timestamp" style="color:var(--era-muted)">—</div>
     </div>
-    <div class="topbar-right">
-      <span class="topbar-updated" id="topbar-updated">Last updated: —</span>
-      <button class="topbar-icon-btn" onclick="openHeaderSettings()" title="Pengaturan Header">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <button id="ldu-refresh" class="era-btn era-btn-icon" aria-label="Refresh data">
+      <i data-lucide="refresh-cw"></i>
+    </button>
+    <a href="submit.html" class="era-btn era-btn-primary era-desktop-only">
+      <i data-lucide="plus"></i> Input LDU
+    </a>
+    <div class="era-menu era-desktop-only">
+      <button id="ldu-menu-btn" class="era-btn era-btn-icon" aria-expanded="false" aria-controls="ldu-menu-panel" aria-label="Aksi lainnya">
+        <i data-lucide="ellipsis"></i>
       </button>
-      <button class="topbar-icon-btn" onclick="refreshData()" title="Refresh Data">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-      </button>
-      <a href="reminder.html" class="topbar-upload-btn" style="background:#7c3aed;margin-right:6px">🤖 Reminder</a>
-      <a href="issues.html" class="topbar-upload-btn" style="background:#dc2626;margin-right:6px">⚠️ Issues</a>
-      <a href="submit.html" class="topbar-upload-btn">↑ Input LDU</a>
+      <div id="ldu-menu-panel" class="era-menu-panel" hidden role="menu">
+        <a href="reminder.html?modul=ldu"  class="era-menu-item" role="menuitem"><i data-lucide="bell"></i> Kirim Reminder LDU</a>
+        <a href="issues.html"              class="era-menu-item" role="menuitem"><i data-lucide="triangle-alert"></i> Device Issues</a>
+        <button class="era-menu-item" onclick="lduExportExcel()" role="menuitem"><i data-lucide="download"></i> Export Excel</button>
+      </div>
     </div>
   </div>
+</header>
 
-  <!-- HERO BANNER -->
-  <div class="hero-banner-wrap"><div class="hero-banner" id="hero-banner">
-    <img id="hero-banner-img" src="assets/img/banner-default.jpg" alt="ERA-PLANOGRAM Banner" class="hero-banner-img">
-    <div class="hero-banner-bg">
-      <!-- Decorative circles -->
-      <div class="hero-circle hero-circle--1"></div>
-      <div class="hero-circle hero-circle--2"></div>
-      <div class="hero-circle hero-circle--3"></div>
+<!-- ── MAIN ── -->
+<main class="era-page" id="ldu-main">
+
+  <!-- Intro strip -->
+  <section class="ldu-intro" aria-label="LDU Monitoring">
+    <div class="ldu-intro-left">
+      <h1>LDU Monitoring</h1>
+      <p>Live Demo Unit · Checklist per brand per toko · Region 5</p>
     </div>
-    <div class="hero-content">
-      <div class="hero-left">
-        <div class="hero-eyebrow">ERAJAYA DIGITAL · VMD &amp; RMO</div>
-        <div class="hero-title">ERA-PLANOGRAM</div>
-        <div class="hero-sub">Live Demo Unit Monitoring Dashboard · Region 5</div>
-        <div class="hero-countdown" id="hero-countdown" style="display:none">
-          <div class="hero-cd-label" id="hero-cd-label">Berakhir dalam</div>
-          <div class="hero-cd-timer">
-            <div class="hero-cd-unit"><span class="hero-cd-num" id="cd-d">00</span><div class="hero-cd-sub">HARI</div></div>
-            <span class="hero-cd-sep">:</span>
-            <div class="hero-cd-unit"><span class="hero-cd-num" id="cd-h">00</span><div class="hero-cd-sub">JAM</div></div>
-            <span class="hero-cd-sep">:</span>
-            <div class="hero-cd-unit"><span class="hero-cd-num" id="cd-m">00</span><div class="hero-cd-sub">MENIT</div></div>
-            <span class="hero-cd-sep">:</span>
-            <div class="hero-cd-unit"><span class="hero-cd-num" id="cd-s">00</span><div class="hero-cd-sub">DETIK</div></div>
-          </div>
+    <div class="ldu-intro-actions">
+      <div class="ldu-period-pill">
+        <i data-lucide="calendar-days"></i>
+        <span id="ldu-period-label">—</span>
+      </div>
+      <a href="submit.html" class="era-btn era-btn-primary era-mobile-only">
+        <i data-lucide="plus"></i> Input
+      </a>
+    </div>
+  </section>
+
+  <!-- KPI Cards -->
+  <section aria-labelledby="ldu-kpi-title">
+    <div class="ldu-section-head">
+      <h2 id="ldu-kpi-title">Ringkasan Region 5</h2>
+      <span class="era-caption" id="ldu-period-sub">—</span>
+    </div>
+    <div class="ldu-kpi-grid" id="ldu-kpi-grid">
+      <!-- Skeleton: 4 KPI -->
+      <div class="ldu-kpi">
+        <div class="ldu-kpi-label"><i data-lucide="layers"></i>Submission Kumulatif</div>
+        <div class="era-skeleton" style="height:36px;width:70%;border-radius:6px;margin:8px 0 6px"></div>
+        <div class="era-skeleton era-skel-line" style="width:60%"></div>
+        <div class="ldu-kpi-bar"><div class="era-skeleton" style="height:4px;border-radius:999px"></div></div>
+      </div>
+      <div class="ldu-kpi">
+        <div class="ldu-kpi-label"><i data-lucide="calendar-check"></i>Submit Bulan Ini</div>
+        <div class="era-skeleton" style="height:36px;width:70%;border-radius:6px;margin:8px 0 6px"></div>
+        <div class="era-skeleton era-skel-line" style="width:55%"></div>
+        <div class="ldu-kpi-bar"><div class="era-skeleton" style="height:4px;border-radius:999px"></div></div>
+      </div>
+      <div class="ldu-kpi">
+        <div class="ldu-kpi-label"><i data-lucide="smartphone"></i>Total Unit LDU</div>
+        <div class="era-skeleton" style="height:36px;width:65%;border-radius:6px;margin:8px 0 6px"></div>
+        <div class="era-skeleton era-skel-line" style="width:70%"></div>
+      </div>
+      <div class="ldu-kpi danger-card">
+        <div class="ldu-kpi-label"><i data-lucide="triangle-alert"></i>Unit Rusak</div>
+        <div class="era-skeleton" style="height:36px;width:50%;border-radius:6px;margin:8px 0 6px"></div>
+        <div class="era-skeleton era-skel-line" style="width:65%"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Brand Compliance -->
+  <section aria-labelledby="ldu-brand-title">
+    <div class="ldu-section-head">
+      <h2 id="ldu-brand-title">Compliance per Brand Toko</h2>
+      <button id="ldu-toggle-na" onclick="lduToggleNA()" style="display:none">
+        Tampilkan semua
+      </button>
+    </div>
+    <div style="background:var(--era-surface);border:1px solid var(--era-border);border-radius:var(--era-radius-lg);padding:20px 22px;box-shadow:var(--era-shadow-xs)">
+      <div class="ldu-brand-list" id="ldu-brand-list">
+        <div class="ldu-state-cell"><span class="era-skeleton" style="height:14px;width:60%;display:block;border-radius:4px;margin:0 auto 10px"></span></div>
+      </div>
+      <button class="ldu-toggle-hidden" id="ldu-na-btn" hidden>
+        <i data-lucide="eye"></i> <span id="ldu-na-btn-text">Tampilkan brand tanpa toko eligible</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Charts Row -->
+  <section aria-labelledby="ldu-charts-title">
+    <div class="ldu-section-head">
+      <h2 id="ldu-charts-title">Analitik</h2>
+    </div>
+    <div class="ldu-charts-row">
+
+      <!-- Trend chart -->
+      <div class="ldu-chart-card">
+        <div class="ldu-chart-title">Trend Compliance</div>
+        <div class="ldu-chart-sub" id="ldu-trend-sub">Memuat data historis…</div>
+        <div id="ldu-trend-wrap" style="position:relative;height:200px">
+          <canvas id="ldu-trend-canvas"></canvas>
         </div>
-        <div class="hero-actions">
-          <a href="submit.html" class="hero-btn-primary">📝 Input LDU</a>
-          <button class="hero-btn-ghost" onclick="exportFilteredExcel()">📥 Export Excel</button>
+        <div id="ldu-trend-empty" hidden class="ldu-state-cell" style="padding:40px 0">
+          <i data-lucide="bar-chart-2" style="color:var(--era-border);display:block;margin:0 auto 8px;width:32px;height:32px"></i>
+          Data historis belum tersedia.<br>Akan muncul setelah ada ≥2 periode.
         </div>
       </div>
-      <div class="hero-right">
-        <div class="hero-stat-grid">
-          <div class="hero-stat">
-            <div class="hero-stat-val" id="hs-toko">—</div>
-            <div class="hero-stat-label">Total Toko</div>
-          </div>
-          <div class="hero-stat">
-            <div class="hero-stat-val" id="hs-submit">—</div>
-            <div class="hero-stat-label">Sudah Submit</div>
-          </div>
-          <div class="hero-stat">
-            <div class="hero-stat-val" id="hs-bulan">—</div>
-            <div class="hero-stat-label">Submit Bulan Ini</div>
-          </div>
-          <div class="hero-stat">
-            <div class="hero-stat-val" id="hs-ldu">—</div>
-            <div class="hero-stat-label">Total Unit LDU</div>
-          </div>
+
+      <!-- Top 5 Toko -->
+      <div class="ldu-chart-card">
+        <div class="ldu-chart-title">Top 5 LDU Toko</div>
+        <div class="ldu-chart-sub">Toko dengan unit LDU terbanyak</div>
+        <div id="ldu-top-list">
+          <div class="ldu-state-cell">Memuat…</div>
         </div>
-      </div>
-    </div>
-  </div></div><!-- /hero-banner-wrap -->
-
-  <div class="page-body">
-
-    <!-- SUMMARY CARDS -->
-    <div class="summary-grid" id="summary-cards" style="margin-bottom:1.5rem">
-      <div class="summary-card sc--submit"><div class="state-cell"><span class="spinner"></span></div></div>
-      <div class="summary-card sc--pending"></div>
-      <div class="summary-card sc--ldu"></div>
-    </div>
-
-    <!-- BRAND COMPLIANCE -->
-    <div class="section-label">Compliance per Brand Toko</div>
-    <div class="brand-scroll" id="brand-compliance-cards">
-      <div class="brand-card" style="color:var(--gray-400);font-size:13px">Memuat...</div>
-    </div>
-
-    <!-- CHARTS ROW -->
-    <div class="charts-row">
-      <!-- Trend Chart -->
-      <div class="chart-card">
-        <div class="chart-card-header">
-          <div>
-            <div class="chart-title">📈 Trend Compliance</div>
-            <div class="chart-sub">Simulasi 7 hari terakhir</div>
-          </div>
-          <select class="chart-select" id="trend-range">
-            <option>7 Hari Terakhir</option>
-            <option>30 Hari Terakhir</option>
-          </select>
-        </div>
-        <canvas id="trend-chart" height="160"></canvas>
-      </div>
-
-      <!-- Top Stores -->
-      <div class="chart-card">
-        <div class="chart-card-header">
-          <div>
-            <div class="chart-title">🏆 Top LDU Toko</div>
-            <div class="chart-sub">Toko dengan unit LDU terbanyak</div>
-          </div>
-        </div>
-        <div id="top-stores-list"></div>
       </div>
 
       <!-- Donut -->
-      <div class="chart-card" style="display:flex;flex-direction:column;align-items:center">
-        <div class="chart-card-header" style="width:100%">
-          <div>
-            <div class="chart-title">📊 Status Submit</div>
-            <div class="chart-sub">Keseluruhan toko</div>
+      <div class="ldu-chart-card" style="text-align:center">
+        <div class="ldu-chart-title">Status Submit</div>
+        <div class="ldu-chart-sub">Keseluruhan toko bulan ini</div>
+        <div class="ldu-donut-wrap">
+          <canvas id="ldu-donut-canvas" width="160" height="160"></canvas>
+          <div class="ldu-donut-center">
+            <div class="ldu-donut-num" id="ldu-donut-num">—</div>
+            <div class="ldu-donut-label">Total</div>
           </div>
         </div>
-        <div class="donut-wrap">
-          <canvas id="donut-chart" width="160" height="160"></canvas>
-          <div class="donut-center" id="donut-center">
-            <div class="donut-total">—</div>
-            <div class="donut-label">Total</div>
-          </div>
+        <div class="ldu-donut-legend" id="ldu-donut-legend"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Daftar Belum Submit -->
+  <section aria-labelledby="ldu-belum-title">
+    <details id="ldu-belum-details" open>
+      <summary style="cursor:pointer;user-select:none;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:0 0 14px">
+        <span style="font-size:17px;font-weight:700;color:var(--era-navy)" id="ldu-belum-title">Toko Belum Submit Bulan Ini</span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span id="ldu-belum-count" class="era-badge warning"></span>
+          <a href="reminder.html?modul=ldu" class="era-btn era-btn-secondary">
+            <i data-lucide="bell"></i> Bulk Reminder
+          </a>
         </div>
-        <div class="donut-legend" id="donut-legend" style="width:100%;margin-top:12px"></div>
+      </summary>
+      <div style="background:var(--era-surface);border:1px solid var(--era-border);border-radius:var(--era-radius-lg);padding:0 20px;box-shadow:var(--era-shadow-xs)">
+        <div class="ldu-belum-list" id="ldu-belum-list">
+          <div class="ldu-state-cell">Memuat…</div>
+        </div>
       </div>
+    </details>
+  </section>
+
+  <!-- Filter & Table -->
+  <section aria-labelledby="ldu-table-title">
+    <div class="ldu-section-head" style="margin-bottom:10px">
+      <h2 id="ldu-table-title">Data Toko Terkini</h2>
     </div>
 
-    <!-- MONTH FILTER -->
-    <div id="month-filter-wrap" style="display:none;align-items:center;gap:6px;flex-wrap:wrap;padding:0 0 10px 0"></div>
-
-    <!-- QUICK STATUS FILTER -->
-    <div class="quick-filter-bar" id="quick-filter-bar">
-      <button class="qf-pill qf-pill--all active" id="qf-all" onclick="setQuickFilter('')">
-        🏪 Semua Toko <span class="qf-count" id="qf-count-all">—</span>
+    <!-- Quick filter chips -->
+    <div class="ldu-chips" id="ldu-chips" style="margin-bottom:12px">
+      <button class="ldu-chip active" data-qf="" onclick="lduSetQF(this,'')">
+        Semua Toko <span class="ldu-chip-count" id="qf-all">—</span>
       </button>
-      <button class="qf-pill qf-pill--submitted" id="qf-submitted" onclick="setQuickFilter('submitted_this_month')">
-        ✅ Sudah Submit Bulan Ini <span class="qf-count" id="qf-count-submitted">—</span>
+      <button class="ldu-chip" data-qf="submitted" onclick="lduSetQF(this,'submitted')">
+        <i data-lucide="circle-check" style="width:14px;height:14px"></i>
+        Sudah Submit <span class="ldu-chip-count" id="qf-submitted">—</span>
       </button>
-      <button class="qf-pill qf-pill--pending" id="qf-pending" onclick="setQuickFilter('pending_this_month')">
-        ⏳ Belum Submit Bulan Ini <span class="qf-count" id="qf-count-pending">—</span>
+      <button class="ldu-chip" data-qf="pending" onclick="lduSetQF(this,'pending')">
+        <i data-lucide="clock" style="width:14px;height:14px"></i>
+        Belum Submit <span class="ldu-chip-count" id="qf-pending">—</span>
       </button>
-      <button class="qf-pill qf-pill--nofoto" id="qf-nofoto" onclick="setQuickFilter('nofoto_this_month')">
-        📷 Submit tapi Belum Ada Foto <span class="qf-count" id="qf-count-nofoto">—</span>
+      <button class="ldu-chip" data-qf="nofoto" onclick="lduSetQF(this,'nofoto')">
+        <i data-lucide="image-off" style="width:14px;height:14px"></i>
+        Belum Foto <span class="ldu-chip-count" id="qf-nofoto">—</span>
       </button>
-      <a class="qf-remind" href="reminder.html?modul=foto-ldu" title="Kirim reminder WhatsApp ke toko yang belum upload foto">🤖 Kirim Reminder Foto</a>
+      <a href="reminder.html?modul=foto-ldu" class="ldu-chip" style="text-decoration:none">
+        <i data-lucide="bell" style="width:14px;height:14px"></i> Reminder Foto
+      </a>
     </div>
 
-    <!-- TABLE TOOLBAR -->
-    <div class="table-toolbar">
-      <span class="table-toolbar-title">Data Toko Terkini</span>
-      <div class="table-search-wrap">
-        <span class="table-search-icon">🔍</span>
-        <input type="text" id="search-store" placeholder="Cari toko atau Plant Code..." oninput="applyFilters()">
+    <!-- Toolbar -->
+    <div class="ldu-toolbar" style="margin-bottom:12px">
+      <div class="ldu-search-wrap">
+        <i data-lucide="search" style="width:16px;height:16px"></i>
+        <input type="search" id="ldu-search" placeholder="Cari toko atau Plant Code…" autocomplete="off">
       </div>
-      <select class="toolbar-select" id="filter-brand" onchange="applyFilters()">
+      <select class="ldu-toolbar-select" id="ldu-filter-brand">
         <option value="">Semua Brand</option>
-        <option value="erafone">Erafone</option>
-        <option value="ibox">iBox</option>
-        <option value="samsung store">Samsung Store</option>
-        <option value="xiaomi store">Xiaomi Store</option>
-        <option value="huawei store">Huawei Store</option>
-        <option value="honor store">Honor Store</option>
-        <option value="megastore">Megastore</option>
-        <option value="lainnya">Lainnya</option>
+        <option value="Erafone">Erafone</option>
+        <option value="iBox">iBox</option>
+        <option value="Samsung Store">Samsung Store</option>
+        <option value="Xiaomi Store">Xiaomi Store</option>
+        <option value="Huawei Store">Huawei Store</option>
+        <option value="Honor Store">Honor Store</option>
+        <option value="Megastore">Megastore</option>
+        <option value="Lainnya">Lainnya</option>
       </select>
-      <select class="toolbar-select" id="filter-area" onchange="applyFilters()">
+      <select class="ldu-toolbar-select" id="ldu-filter-area">
         <option value="">Semua Area</option>
       </select>
-      <select class="toolbar-select" id="filter-status" onchange="resetQuickFilterOnDropdownChange()">
-        <option value="">Semua Status</option>
-        <option value="Submitted">Sudah Submit</option>
-        <option value="Pending">Belum Submit</option>
-      </select>
-      <select class="toolbar-select toolbar-select--period" id="filter-period" onchange="resetQuickFilterOnDropdownChange()">
+      <select class="ldu-toolbar-select" id="ldu-filter-period">
         <option value="">Semua Periode</option>
-        <option value="this_month">📅 Bulan Ini</option>
-        <option value="last_month">📆 Bulan Lalu</option>
-        <option value="older">🕐 Lebih Lama</option>
-        <option value="never">❌ Belum Pernah</option>
+        <option value="this_month">Bulan Ini</option>
+        <option value="last_month">Bulan Lalu</option>
+        <option value="older">Lebih Lama</option>
+        <option value="never">Belum Pernah</option>
       </select>
-      <span class="filter-count" id="filter-count">—</span>
-      <div class="view-toggle">
-        <button class="toggle-btn active" id="btn-summary-view" onclick="setView('summary')">Summary</button>
-        <button class="toggle-btn" id="btn-full-view" onclick="setView('full')">Full 32 Brand</button>
+      <span class="ldu-filter-count" id="ldu-filter-count">—</span>
+      <div class="ldu-view-toggle era-desktop-only">
+        <button class="ldu-view-btn active" id="ldu-btn-summary" onclick="lduSetView('summary')">Summary</button>
+        <button class="ldu-view-btn" id="ldu-btn-full" onclick="lduSetView('full')">Full 32 Brand</button>
       </div>
-      <button class="btn btn-ghost" onclick="exportFilteredExcel()" style="height:36px;font-size:12px">📥 Export</button>
+      <button class="era-btn era-btn-secondary era-desktop-only" onclick="lduExportExcel()" style="height:36px;font-size:12px;white-space:nowrap">
+        <i data-lucide="download"></i> Export
+      </button>
     </div>
 
-    <!-- TABLE -->
-    <div class="table-wrap" id="table-wrap">
-      <table class="data-table" id="main-table">
-        <thead id="table-head">
-          <tr>
-            <th>Plant Code</th><th>Nama Toko</th><th>Brand</th><th>Status</th>
-            <th>Apple</th><th>Samsung</th><th>Oppo</th><th>Xiaomi</th><th>Huawei</th>
-            <th>Total LDU</th><th>Foto</th><th>Last Submit</th><th>Aksi</th>
-          </tr>
-        </thead>
-        <tbody id="table-body">
-          <tr><td colspan="13" class="state-cell"><span class="spinner"></span>Memuat data...</td></tr>
-        </tbody>
-      </table>
+    <!-- Table -->
+    <div class="ldu-table-wrap">
+      <div class="ldu-table-scroll">
+        <table class="ldu-table" id="ldu-table">
+          <thead id="ldu-thead">
+            <tr>
+              <th>Plant Code</th><th>Nama Toko</th><th>Brand</th><th>Status</th>
+              <th>Apple</th><th>Samsung</th><th>Oppo</th><th>Xiaomi</th><th>Huawei</th>
+              <th>Total LDU</th><th>Foto</th><th>Last Submit</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="ldu-tbody">
+            <tr><td colspan="13" class="ldu-state-cell">
+              <span class="era-skeleton" style="height:14px;width:120px;border-radius:4px;display:inline-block"></span>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="ldu-pagination" class="ldu-pagination" style="display:none"></div>
     </div>
+  </section>
 
-  </div><!-- /page-body -->
+  <p class="ldu-foot">ERA-PLANOGRAM · LDU Monitoring · RMO Erajaya Digital Region 5</p>
 
-  <!-- HEADER SETTINGS MODAL -->
-  <div class="hs-overlay" id="hs-overlay" style="display:none" onclick="if(event.target===this)closeHeaderSettings()">
-    <div class="hs-modal">
-      <div class="hs-modal-header">
-        <div class="hs-modal-icon">⚙️</div>
-        <div>
-          <div class="hs-modal-title">Pengaturan Header</div>
-          <div class="hs-modal-sub">Ubah tampilan hero section dashboard</div>
-        </div>
-        <button class="hs-close" onclick="closeHeaderSettings()">✕</button>
-      </div>
+</main>
 
-      <div class="hs-modal-body">
-        <!-- Countdown -->
-        <div class="hs-field-group">
-          <label class="hs-label">Label Countdown</label>
-          <input type="text" id="hs-cd-label" class="hs-input" placeholder="Contoh: Kampanye berakhir dalam">
-        </div>
-        <div class="hs-field-group">
-          <label class="hs-label">Tanggal Akhir Kampanye <span class="hs-hint">(untuk countdown)</span></label>
-          <input type="datetime-local" id="hs-cd-date" class="hs-input">
-          <div class="hs-field-note">Countdown akan menghitung mundur ke tanggal ini</div>
-        </div>
+<!-- Mobile bottom nav -->
+<nav class="era-bottom-nav" aria-label="Navigasi utama">
+  <div class="era-nav-items">
+    <button class="era-nav-btn" onclick="location.href='index.html'">
+      <i data-lucide="house"></i><span>Home</span>
+    </button>
+    <button class="era-nav-btn active" aria-current="page">
+      <i data-lucide="smartphone"></i><span>LDU</span>
+    </button>
+    <button class="era-nav-btn" onclick="location.href='submit.html'">
+      <i data-lucide="clipboard-pen-line"></i><span>Input</span>
+    </button>
+    <button class="era-nav-btn" onclick="location.href='reminder.html'">
+      <i data-lucide="bell"></i><span>Reminder</span>
+    </button>
+    <button class="era-nav-btn" onclick="location.href='issues.html'">
+      <i data-lucide="triangle-alert"></i><span>Issues</span>
+    </button>
+  </div>
+</nav>
 
-        <div class="hs-divider">BACKGROUND HERO</div>
-
-        <!-- Image upload -->
-        <div class="hs-field-group">
-          <label class="hs-label">Gambar Background <span class="hs-hint">(opsional) · 700 × 105 px</span></label>
-          <div class="hs-upload-area" id="hs-upload-area">
-            <div id="hs-upload-empty">
-              <div class="hs-upload-icon">🖼️</div>
-              <div class="hs-upload-text">Klik atau drag gambar ke sini</div>
-              <div class="hs-upload-hint">PNG, JPG, GIF · Disarankan 700×105px</div>
-              <input type="file" id="hs-file-input" accept="image/*" style="display:none" onchange="onHsImageUpload(event)">
-              <button class="hs-upload-btn" onclick="document.getElementById('hs-file-input').click()">Pilih Gambar</button>
-            </div>
-            <div id="hs-upload-preview" style="display:none">
-              <img id="hs-preview-img" src="" alt="preview" style="width:100%;height:105px;object-fit:cover;border-radius:8px;display:block">
-              <button class="hs-remove-btn" onclick="removeHsImage()">✕ Hapus</button>
-            </div>
-          </div>
-          <div class="hs-field-note">Gambar akan jadi background hero. Hapus gambar untuk kembali ke warna solid.</div>
-        </div>
-
-        <!-- Color + preview -->
-        <div class="hs-color-row">
-          <div class="hs-field-group" style="flex:1">
-            <label class="hs-label">Warna Solid <span class="hs-hint">(jika tanpa gambar)</span></label>
-            <div class="hs-color-input-wrap">
-              <input type="color" id="hs-color-picker" value="#1e3a8a" oninput="updateHsColorPreview()">
-              <input type="text" id="hs-color-hex" class="hs-input hs-input--hex" placeholder="#1e3a8a" oninput="syncHsColorFromHex()">
-            </div>
-          </div>
-          <div class="hs-color-preview-card" id="hs-color-preview">
-            <div class="hs-cp-eyebrow">ERA-PLANOGRAM</div>
-            <div class="hs-cp-title">LIVE DEMO UNIT</div>
-            <div class="hs-cp-sub">Monitoring Dashboard · Region 5</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="hs-modal-footer">
-        <button class="hs-btn-reset" onclick="resetHsDefaults()">Reset Default</button>
-        <button class="hs-btn-save" onclick="saveHeaderSettings()">Simpan Perubahan</button>
-      </div>
+<!-- Reminder preview dialog -->
+<div id="ldu-dialog" class="ldu-dialog-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="ldu-dialog-title">
+  <div class="ldu-dialog">
+    <div class="ldu-dialog-title" id="ldu-dialog-title">Preview Reminder WA</div>
+    <div class="ldu-dialog-sub" id="ldu-dialog-sub">—</div>
+    <div class="ldu-dialog-preview" id="ldu-dialog-preview"></div>
+    <div class="ldu-dialog-actions">
+      <button class="era-btn era-btn-secondary" onclick="lduCloseDialog()">Batal</button>
+      <a id="ldu-dialog-send" href="#" target="_blank" class="era-btn era-btn-primary">
+        <i data-lucide="send"></i> Kirim WA
+      </a>
     </div>
   </div>
+</div>
 
-  <footer class="footer">
-    ERA-PLANOGRAM · VMD Region 5 · Erajaya Digital ·
-    <span id="last-updated" style="color:var(--blue)"></span>
-  </footer>
+<div id="era-toast" class="era-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="assets/js/config.js"></script>
-  <script src="assets/js/export.js?v=3"></script>
-  <script src="assets/js/main.js?v=5"></script>
+<script src="assets/js/config.js?v=3"></script>
+<script src="assets/js/era-ui.js"></script>
+<script src="assets/js/ldu.js?v=1"></script>
+<script>
+  /* Menu toggle */
+  (function() {
+    var btn = document.getElementById('ldu-menu-btn');
+    var panel = document.getElementById('ldu-menu-panel');
+    if (!btn || !panel) return;
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var h = panel.hidden;
+      panel.hidden = !h;
+      btn.setAttribute('aria-expanded', String(h));
+    });
+    document.addEventListener('click', function(e) {
+      if (!panel.hidden && !panel.contains(e.target) && e.target !== btn) {
+        panel.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && !panel.hidden) {
+        panel.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+        btn.focus();
+      }
+    });
+  })();
+</script>
 </body>
 </html>

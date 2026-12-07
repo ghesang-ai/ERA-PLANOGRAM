@@ -1,96 +1,509 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-era-page="rak-aksesoris">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Rak Aksesoris Samsung — ERA-PLANOGRAM</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=3">
-  <link rel="stylesheet" href="assets/css/rak.css?v=2">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="assets/css/era-ui.css">
+  <style>
+    /* ── Page-specific ─────────────────────────────────────── */
+    #rk-main { max-width: 1400px; margin: 0 auto; padding: 24px 32px 80px; }
+
+    /* Brand segmented (desktop) */
+    .rk-brand-seg { display: flex; gap: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--era-border); background: var(--era-bg); }
+    .rk-brand-seg-btn {
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 20px; font-size: 14px; font-weight: 600; border: none; cursor: pointer;
+      background: transparent; color: var(--era-secondary); transition: all .15s;
+    }
+    .rk-brand-seg-btn img { width: 20px; height: 20px; object-fit: contain; }
+    .rk-brand-seg-btn.active { background: var(--era-blue); color: #fff; }
+    .rk-brand-seg-btn:not(.active):hover { background: var(--era-ice); }
+
+    /* Mobile sticky brand seg */
+    .rk-brand-sticky {
+      display: none; position: sticky; top: 52px; z-index: 20;
+      background: var(--era-bg); border-bottom: 1px solid var(--era-border); padding: 8px 16px;
+    }
+
+    /* KPI Grid */
+    .rk-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 20px 0; }
+
+    /* Area compliance */
+    .rk-area-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 16px 0; }
+    .rk-area-card {
+      background: var(--era-surface); border: 1px solid var(--era-border); border-radius: 12px;
+      padding: 14px 16px; cursor: pointer; transition: box-shadow .15s, border-color .15s;
+    }
+    .rk-area-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,.08); border-color: var(--era-blue); }
+    .rk-area-card.active { border-color: var(--era-blue); box-shadow: 0 0 0 2px var(--era-blue)33; }
+    .rk-area-pct  { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .rk-area-sub  { font-size: 11px; color: var(--era-muted); }
+
+    /* Charts row */
+    .rk-charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin: 20px 0; }
+
+    /* Category accordion */
+    .rk-cat-list { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
+    .rk-cat {
+      background: var(--era-surface); border: 1px solid var(--era-border); border-radius: 12px; overflow: hidden;
+    }
+    .rk-cat-btn {
+      display: flex; align-items: center; gap: 10px; padding: 14px 16px; cursor: pointer; width: 100%;
+      background: none; border: none; text-align: left; transition: background .1s;
+    }
+    .rk-cat-btn:hover { background: var(--era-bg); }
+    .rk-cat-icon { font-size: 18px; width: 28px; text-align: center; flex-shrink: 0; }
+    .rk-cat-title { font-size: 14px; font-weight: 700; color: var(--era-navy); flex: 1; }
+    .rk-cat-meta  { font-size: 12px; color: var(--era-muted); display: flex; align-items: center; gap: 10px; }
+    .rk-cat-below { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+    .rk-cat-below.has-gap { background: #fef2f2; color: var(--era-danger); }
+    .rk-cat-below.ok       { background: #f0fdf4; color: var(--era-success); }
+    .rk-cat-body { padding: 0 16px 12px; display: none; }
+    .rk-cat.open .rk-cat-body { display: block; }
+
+    /* Accessory search */
+    .rk-acc-search {
+      display: flex; align-items: center; gap: 8px; background: var(--era-bg); border: 1px solid var(--era-border);
+      border-radius: 8px; padding: 8px 12px; margin-bottom: 12px;
+    }
+    .rk-acc-search input { flex: 1; border: none; background: transparent; font-size: 13px; outline: none; color: var(--era-navy); }
+    .rk-acc-search input::placeholder { color: var(--era-muted); }
+
+    /* Accessory row (inside category) */
+    .rk-acc-row {
+      display: grid; grid-template-columns: 1fr 120px 50px 36px; align-items: center; gap: 10px;
+      padding: 8px 10px; border-radius: 8px; cursor: pointer; transition: background .1s;
+    }
+    .rk-acc-row:hover { background: var(--era-ice); }
+    .rk-acc-row.below-target { background: #fff9f9; }
+    .rk-acc-name  { font-size: 13px; font-weight: 500; color: var(--era-navy); }
+    .rk-acc-bar   { height: 8px; border-radius: 4px; background: var(--era-bg); position: relative; overflow: visible; }
+    .rk-acc-fill  { height: 100%; border-radius: 4px; transition: width .4s; }
+    .rk-acc-target { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--era-navy); opacity: .3; border-radius: 1px; }
+    .rk-acc-val   { font-size: 12px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+    .rk-acc-drill { width: 24px; height: 24px; border-radius: 6px; background: var(--era-ice); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--era-muted); transition: all .15s; }
+    .rk-acc-drill:hover { background: var(--era-blue); color: #fff; }
+
+    /* Section toggle (show all/below only) */
+    .rk-cat-toggle { font-size: 11px; color: var(--era-blue); font-weight: 600; cursor: pointer; border: none; background: none; padding: 4px 0; margin-top: 4px; }
+
+    /* Summary banner */
+    .rk-summary-banner {
+      background: #fffbeb; border: 1px solid #fcd34d; border-radius: 12px; padding: 12px 16px;
+      margin: 0 0 16px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--era-warning);
+    }
+    .rk-summary-banner strong { color: var(--era-navy); }
+
+    /* Toolbar & table */
+    .rk-toolbar {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+      background: var(--era-surface); border: 1px solid var(--era-border);
+      border-radius: 12px; padding: 12px 16px; margin: 16px 0;
+    }
+    .rk-toolbar-search {
+      flex: 1; min-width: 180px; display: flex; align-items: center; gap: 8px;
+      background: var(--era-bg); border: 1px solid var(--era-border); border-radius: 8px; padding: 8px 12px;
+    }
+    .rk-toolbar-search input { flex: 1; border: none; background: transparent; font-size: 14px; color: var(--era-navy); outline: none; }
+    .rk-toolbar-search input::placeholder { color: var(--era-muted); }
+    .rk-toolbar-select {
+      padding: 8px 12px; border: 1px solid var(--era-border); border-radius: 8px;
+      background: var(--era-bg); font-size: 13px; color: var(--era-navy); cursor: pointer; outline: none;
+    }
+    .rk-toolbar-count { margin-left: auto; font-size: 12px; color: var(--era-muted); font-weight: 500; white-space: nowrap; }
+
+    .rk-table-wrap { background: var(--era-surface); border: 1px solid var(--era-border); border-radius: 12px; overflow: hidden; }
+    .rk-table { width: 100%; border-collapse: collapse; }
+    .rk-table th { padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 600; color: var(--era-muted); text-transform: uppercase; letter-spacing: .4px; border-bottom: 1px solid var(--era-border); background: var(--era-bg); white-space: nowrap; }
+    .rk-table td { padding: 11px 14px; vertical-align: middle; border-bottom: 1px solid var(--era-border); font-size: 13px; }
+    .rk-table tr:last-child td { border-bottom: none; }
+    .rk-table tr.row-pending td { opacity: .75; }
+
+    /* Donut */
+    .rk-donut-wrap { display: flex; flex-direction: column; align-items: center; padding: 16px; gap: 12px; }
+    .rk-donut-legend { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+    .rk-donut-legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--era-secondary); }
+    .rk-donut-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Drill-down modal (desktop) */
+    #rk-modal {
+      display: none; position: fixed; inset: 0; z-index: 500;
+      background: rgba(0,0,0,.5); align-items: flex-start; justify-content: center; padding-top: 60px;
+    }
+    #rk-modal.open { display: flex; }
+    #rk-modal-panel {
+      background: var(--era-surface); border-radius: 16px; width: 100%; max-width: 560px;
+      max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    #rk-modal-head { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--era-border); position: sticky; top: 0; background: var(--era-surface); }
+    #rk-modal-title { font-size: 15px; font-weight: 700; color: var(--era-navy); flex: 1; }
+    #rk-modal-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: var(--era-bg); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--era-muted); }
+    #rk-modal-body { padding: 16px 20px; }
+
+    /* Mobile bottom sheet (drill-down) */
+    #rk-sheet { display: none; position: fixed; inset: 0; z-index: 500; }
+    #rk-sheet.open { display: block; }
+    #rk-sheet-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.5); }
+    #rk-sheet-panel {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: var(--era-surface); border-radius: 20px 20px 0 0; padding: 20px;
+      max-height: 85vh; overflow-y: auto;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+    #rk-sheet-handle { width: 40px; height: 4px; background: var(--era-border); border-radius: 2px; margin: 0 auto 16px; }
+    #rk-sheet-title { font-size: 15px; font-weight: 700; color: var(--era-navy); margin-bottom: 4px; }
+    #rk-sheet-sub { font-size: 12px; color: var(--era-muted); margin-bottom: 16px; }
+    #rk-sheet-body { display: flex; flex-direction: column; gap: 8px; }
+
+    /* Drill store item */
+    .rk-drill-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--era-bg); border-radius: 10px; }
+    .rk-drill-info { flex: 1; min-width: 0; }
+    .rk-drill-name { font-size: 13px; font-weight: 600; color: var(--era-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rk-drill-meta { font-size: 11px; color: var(--era-muted); }
+    .rk-drill-qty  { font-size: 13px; font-weight: 700; color: var(--era-danger); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Section header */
+    .rk-section-head { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 12px; }
+    .rk-section-title { font-size: 15px; font-weight: 700; color: var(--era-navy); display: flex; align-items: center; gap: 8px; }
+
+    /* ERA progress target marker */
+    .era-progress-wrap { position: relative; }
+    .era-progress-target {
+      position: absolute; top: 0; bottom: 0; width: 2px; background: var(--era-navy); opacity: .4; border-radius: 1px;
+    }
+
+    /* Mobile card list */
+    .rk-card-list { display: none; gap: 12px; flex-direction: column; padding: 0 16px; }
+    .rk-store-card { background: var(--era-surface); border: 1px solid var(--era-border); border-radius: 12px; overflow: hidden; }
+    .rk-store-card-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; }
+    .rk-store-card-info { flex: 1; min-width: 0; }
+    .rk-store-card-name { font-size: 13px; font-weight: 700; color: var(--era-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rk-store-card-meta { font-size: 11px; color: var(--era-muted); margin-top: 2px; }
+    .rk-store-card-pct  { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .rk-store-card-body { padding: 0 14px 12px; display: none; }
+    .rk-store-card.expanded .rk-store-card-body { display: block; }
+
+    /* Pagination */
+    .rk-pagination { display: flex; justify-content: center; gap: 6px; padding: 16px; flex-wrap: wrap; }
+    .rk-page-btn {
+      min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--era-border);
+      background: var(--era-surface); font-size: 13px; font-weight: 500; color: var(--era-secondary);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .rk-page-btn.active { background: var(--era-blue); color: #fff; border-color: var(--era-blue); }
+    .rk-page-btn:hover:not(.active) { background: var(--era-ice); }
+
+    /* Belum submit collapsible */
+    .rk-belum-section { background: var(--era-surface); border: 1px solid var(--era-border); border-radius: 12px; overflow: hidden; margin: 16px 0; }
+    .rk-belum-toggle { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; cursor: pointer; }
+    .rk-belum-toggle:hover { background: var(--era-bg); }
+    .rk-belum-title { font-size: 14px; font-weight: 600; color: var(--era-navy); display: flex; align-items: center; gap: 8px; }
+    .rk-belum-body { padding: 0 16px 16px; display: none; }
+    .rk-belum-body.open { display: block; }
+    .rk-belum-list { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; }
+    .rk-belum-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--era-bg); border-radius: 8px; }
+    .rk-belum-item-info { flex: 1; min-width: 0; }
+    .rk-belum-item-name { font-size: 13px; font-weight: 600; color: var(--era-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rk-belum-item-meta { font-size: 11px; color: var(--era-muted); }
+    .rk-wa-btn { padding: 6px 12px; border-radius: 8px; background: #25D366; color: #fff; font-size: 12px; font-weight: 600; border: none; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+
+    /* ── Responsive ───────────────────────────────────────── */
+    @media (max-width: 1279px) {
+      #rk-main { padding: 20px 24px 80px; }
+      .rk-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .rk-charts-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 767px) {
+      #rk-main { padding: 8px 0 90px; overflow-x: hidden; }
+      .rk-brand-seg { display: none; }
+      .rk-brand-sticky { display: block; }
+      .rk-kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 16px; }
+      .rk-area-grid { grid-template-columns: 1fr 1fr; padding: 0 16px; }
+      .rk-charts-row { grid-template-columns: 1fr; padding: 0 16px; }
+      .rk-toolbar { flex-direction: column; align-items: stretch; border-radius: 0; border-left: none; border-right: none; margin: 8px 0; }
+      .rk-toolbar-search { width: 100%; box-sizing: border-box; }
+      .rk-toolbar-select { width: 100%; box-sizing: border-box; }
+      .rk-toolbar-count { margin-left: 0; }
+      .rk-table-wrap { display: none; }
+      .rk-card-list { display: flex; }
+      .rk-section-head { padding: 0 16px; }
+      .rk-cat-list { padding: 0 16px; }
+      .rk-summary-banner { margin: 0 16px 16px; }
+      .rk-belum-section { margin: 8px 16px; }
+    }
+  </style>
 </head>
 <body>
 
-  <!-- TOP BAR -->
-  <div class="topbar">
-    <div class="topbar-left">
-      <a class="topbar-back-btn" href="index.html" style="margin-right:8px">← Hub</a>
-      <div class="topbar-brand-pill"><span class="topbar-brand-full">ERAJAYA DIGITAL · REGION 5</span><span class="topbar-brand-short">ERAJAYA · R5</span></div>
+<!-- ═══ HEADER ═══════════════════════════════════════════════════════ -->
+<header class="era-header" role="banner">
+  <div class="era-header-inner">
+    <a href="index.html" class="era-header-back" aria-label="Kembali ke Hub">
+      <i data-lucide="arrow-left"></i>
+    </a>
+    <div class="era-header-title">
+      <span class="era-header-label">Rak Aksesoris</span>
+      <span class="era-header-sub" id="rk-period-label">Memuat...</span>
     </div>
-    <div class="topbar-right">
-      <span class="topbar-updated" id="topbar-updated">Last updated: —</span>
-      <button class="topbar-icon-btn" onclick="loadMonth(_rk.month)" title="Refresh Data">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+    <div class="era-header-actions">
+      <span class="era-header-updated" id="rk-updated"></span>
+      <button class="era-btn era-btn-ghost era-btn-icon" id="btn-period" aria-label="Ganti periode" title="Ganti Periode">
+        <i data-lucide="calendar"></i>
       </button>
-      <a href="reminder.html?modul=rak-samsung" class="topbar-upload-btn" style="background:#7c3aed;margin-right:6px">🤖 Reminder</a>
-      <a href="issues.html" class="topbar-upload-btn" style="background:#dc2626;margin-right:6px">⚠️ Issues</a>
-      <a href="rak-samsung.html" class="topbar-upload-btn">↑ Input Rak</a>
-    </div>
-  </div>
-
-  <div class="subbar"><div class="subbar-in">
-    <span class="subbar-label">Rak Aksesoris</span>
-    <a class="sub-pill active" href="rak-dashboard.html"><img src="assets/img/brands/samsung.svg" alt=""> Samsung</a>
-    <a class="sub-pill" href="rak-erafone-dashboard.html"><img src="assets/img/brands/erafone.svg" alt=""> Erafone</a>
-  </div></div>
-
-  <!-- BANNER -->
-  <div class="hero-banner-wrap"><div class="hero-banner">
-    <img src="assets/img/banner-default.jpg" alt="ERA-PLANOGRAM" class="hero-banner-img">
-  </div></div>
-
-  <div class="page-body">
-    <div class="rak-head">
-      <div class="rak-head-logo"><img src="assets/img/brands/samsung.svg" alt=""></div>
-      <div><h1>Rak Aksesoris Samsung</h1><p>Update Qty Display Acc &amp; foto rak aksesoris Samsung · Region 5</p></div>
-    </div>
-
-    <div class="summary-grid" id="kpis"><div class="summary-card sc--accent"><div class="state-cell" style="color:#fff"><span class="spinner"></span></div></div></div>
-
-    <div class="section-label">Compliance per Area</div>
-    <div class="brand-scroll" id="area-cards"></div>
-
-    <div class="charts-row charts-row--rak">
-      <div class="chart-card">
-        <div class="chart-card-header"><div>
-          <div class="chart-title">📦 Pemenuhan Qty Display per Aksesoris</div>
-          <div class="chart-sub">% model terpajang dari target, semua toko yang sudah submit</div>
-        </div></div>
-        <div class="acc-grid" id="acc-chart"></div>
+      <!-- Desktop brand seg -->
+      <div class="rk-brand-seg" role="group" aria-label="Pilih brand">
+        <button class="rk-brand-seg-btn active" onclick="rkSwitchBrand('samsung')" id="seg-samsung">
+          <img src="assets/img/brands/samsung.svg" alt="Samsung"> Samsung
+        </button>
+        <button class="rk-brand-seg-btn" onclick="rkSwitchBrand('erafone')" id="seg-erafone">
+          <img src="assets/img/brands/erafone.svg" alt="Erafone"> Erafone
+        </button>
       </div>
-      <div id="donut-card"></div>
+      <div class="era-header-overflow">
+        <button class="era-btn era-btn-ghost era-btn-icon" id="btn-overflow" aria-label="Menu lainnya">
+          <i data-lucide="more-vertical"></i>
+        </button>
+        <div class="era-overflow-menu" id="overflow-menu" role="menu">
+          <a href="reminder.html?modul=rak-samsung" class="era-overflow-item" role="menuitem">
+            <i data-lucide="bell"></i>Kirim Reminder WA
+          </a>
+          <button class="era-overflow-item" onclick="rkExportExcel()" role="menuitem">
+            <i data-lucide="download"></i>Export Excel
+          </button>
+          <a href="rak-samsung.html" class="era-overflow-item" role="menuitem">
+            <i data-lucide="upload"></i>Input Rak
+          </a>
+        </div>
+      </div>
     </div>
+  </div>
+</header>
 
-    <div class="period-row" id="period-row"></div>
+<!-- ═══ PERIOD PICKER ════════════════════════════════════════════════ -->
+<div id="rk-period-popover" style="display:none; position:fixed; top:60px; right:16px; z-index:300; background:var(--era-surface); border:1px solid var(--era-border); border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.12); padding:12px; min-width:200px;">
+  <div style="font-size:11px;font-weight:600;color:var(--era-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Pilih Periode</div>
+  <div id="rk-period-list" style="display:flex;flex-direction:column;gap:4px"></div>
+</div>
 
-    <div class="quick-filter-bar">
-      <button class="qf-pill qf-pill--all active" id="qf-all" onclick="setQf('')">🏪 Semua Toko <span class="qf-count" id="qc-all">—</span></button>
-      <button class="qf-pill qf-pill--submitted" id="qf-sub" onclick="setQf('sub')">✅ Sudah Submit Bulan Ini <span class="qf-count" id="qc-sub">—</span></button>
-      <button class="qf-pill qf-pill--pending" id="qf-pend" onclick="setQf('pend')">⏳ Belum Submit Bulan Ini <span class="qf-count" id="qc-pend">—</span></button>
-    </div>
+<!-- ═══ MOBILE STICKY BRAND SEG ══════════════════════════════════════ -->
+<div class="rk-brand-sticky" id="rk-brand-sticky" aria-hidden="true">
+  <div class="rk-brand-seg" role="group" aria-label="Pilih brand">
+    <button class="rk-brand-seg-btn active" onclick="rkSwitchBrand('samsung')" id="seg-samsung-m">
+      <img src="assets/img/brands/samsung.svg" alt="Samsung"> Samsung
+    </button>
+    <button class="rk-brand-seg-btn" onclick="rkSwitchBrand('erafone')" id="seg-erafone-m">
+      <img src="assets/img/brands/erafone.svg" alt="Erafone"> Erafone
+    </button>
+  </div>
+</div>
 
-    <div class="table-toolbar">
-      <span class="table-toolbar-title">Data Rak Aksesoris Samsung</span>
-      <div class="table-search-wrap"><span class="table-search-icon">🔍</span><input type="text" id="q" placeholder="Cari toko atau Plant Code..." oninput="applyFilters()"></div>
-      <select class="toolbar-select" id="f-area" onchange="applyFilters()"><option value="">Semua Area</option></select>
-      <select class="toolbar-select" id="f-status" onchange="applyFilters()">
-        <option value="">Semua Kondisi Display</option>
-        <option value="full">Lengkap (semua item)</option>
-        <option value="gap">Ada item kurang</option>
-      </select>
-      <span class="filter-count" id="fc">—</span>
-      <button class="btn btn-ghost" onclick="exportRakExcel()" style="height:36px;font-size:12px">📥 Export</button>
-    </div>
+<!-- ═══ MAIN ═════════════════════════════════════════════════════════ -->
+<main id="rk-main">
 
-    <div class="table-wrap"><table class="data-table">
-      <thead><tr><th>Plant Code</th><th>Nama Toko</th><th>Status</th><th>Qty Display Acc</th><th style="text-align:center">Item Kurang</th><th style="text-align:center">Foto</th><th>Last Submit</th><th>Aksi</th></tr></thead>
-      <tbody id="tb"><tr><td colspan="8" class="state-cell"><span class="spinner"></span>Memuat data...</td></tr></tbody>
-    </table></div>
+  <!-- KPI Grid (skeleton) -->
+  <div class="rk-kpi-grid" id="rk-kpi-grid">
+    <div class="era-card era-skeleton" style="height:110px"></div>
+    <div class="era-card era-skeleton" style="height:110px"></div>
+    <div class="era-card era-skeleton" style="height:110px"></div>
+    <div class="era-card era-skeleton" style="height:110px"></div>
   </div>
 
-  <div id="toast"></div>
+  <!-- Area compliance -->
+  <div class="rk-section-head">
+    <h2 class="rk-section-title"><i data-lucide="map-pin"></i> Compliance per Area</h2>
+    <span id="rk-area-filter-active" style="font-size:12px;color:var(--era-blue);font-weight:600;display:none">
+      Filter aktif · <button onclick="rkClearAreaFilter()" style="background:none;border:none;color:var(--era-blue);font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline">Hapus</button>
+    </span>
+  </div>
+  <div class="rk-area-grid" id="rk-area-grid">
+    <div class="era-skeleton" style="height:90px;border-radius:12px"></div>
+    <div class="era-skeleton" style="height:90px;border-radius:12px"></div>
+    <div class="era-skeleton" style="height:90px;border-radius:12px"></div>
+  </div>
 
-  <script src="assets/js/config.js?v=3"></script>
-  <script src="assets/js/rak-common.js?v=2"></script>
-  <script src="assets/js/rak-dashboard.js?v=4"></script>
+  <!-- Charts row: Category accordion + Donut -->
+  <div class="rk-charts-row">
+    <!-- Category accordion panel -->
+    <div class="era-card">
+      <div class="era-card-head">
+        <h3 class="era-card-title"><i data-lucide="package"></i> Pemenuhan Qty Display per Aksesoris</h3>
+        <span style="font-size:11px;color:var(--era-muted)">% dari target, toko yang sudah submit</span>
+      </div>
+      <!-- Accessory search -->
+      <div class="rk-acc-search">
+        <i data-lucide="search" style="width:14px;height:14px;color:var(--era-muted);flex-shrink:0"></i>
+        <input id="rk-acc-q" type="search" placeholder="Cari aksesoris..." oninput="rkFilterAcc()" aria-label="Cari aksesoris">
+      </div>
+      <!-- Summary below target -->
+      <div id="rk-acc-summary" style="display:none" class="rk-summary-banner">
+        <i data-lucide="alert-triangle" style="flex-shrink:0;width:16px;height:16px"></i>
+        <span id="rk-acc-summary-text"></span>
+      </div>
+      <!-- Category accordions -->
+      <div class="rk-cat-list" id="rk-cat-list">
+        <div class="era-skeleton" style="height:52px;border-radius:12px"></div>
+        <div class="era-skeleton" style="height:52px;border-radius:12px"></div>
+        <div class="era-skeleton" style="height:52px;border-radius:12px"></div>
+      </div>
+    </div>
+    <!-- Donut -->
+    <div class="era-card">
+      <div class="era-card-head">
+        <h3 class="era-card-title"><i data-lucide="pie-chart"></i> Status Submit</h3>
+      </div>
+      <div id="rk-donut" class="rk-donut-wrap">
+        <div class="era-skeleton" style="width:140px;height:140px;border-radius:50%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Belum submit -->
+  <div class="rk-belum-section" id="rk-belum-section" style="display:none">
+    <div class="rk-belum-toggle" onclick="rkToggleBelum()" aria-expanded="false" id="rk-belum-toggle">
+      <span class="rk-belum-title">
+        <i data-lucide="clock"></i>
+        <span id="rk-belum-count">0</span> toko belum submit bulan ini
+      </span>
+      <div style="display:flex;align-items:center;gap:10px">
+        <a href="reminder.html?modul=rak-samsung" class="rk-wa-btn">
+          <i data-lucide="bell" style="width:14px;height:14px"></i> Reminder
+        </a>
+        <i data-lucide="chevron-down" id="rk-belum-icon"></i>
+      </div>
+    </div>
+    <div class="rk-belum-body" id="rk-belum-body">
+      <div class="rk-belum-list" id="rk-belum-list"></div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="rk-toolbar">
+    <div class="rk-toolbar-search">
+      <i data-lucide="search" style="width:16px;height:16px;color:var(--era-muted);flex-shrink:0"></i>
+      <input id="rk-q" type="search" placeholder="Cari toko atau kode..." oninput="rkApplyFilters()" aria-label="Cari toko">
+    </div>
+    <select id="rk-f-area" class="rk-toolbar-select" onchange="rkApplyFilters()" aria-label="Filter area">
+      <option value="">Semua Area</option>
+    </select>
+    <select id="rk-f-status" class="rk-toolbar-select" onchange="rkApplyFilters()" aria-label="Filter status display">
+      <option value="">Semua Kondisi Display</option>
+      <option value="sub">Sudah Submit</option>
+      <option value="pend">Belum Submit</option>
+      <option value="full">Display Lengkap</option>
+      <option value="gap">Ada Item Kurang</option>
+    </select>
+    <div class="era-segments" id="rk-qf-seg">
+      <button class="era-segments-btn active" data-qf="" onclick="rkSetQf(this,'')">Semua <span id="qc-all">—</span></button>
+      <button class="era-segments-btn" data-qf="sub" onclick="rkSetQf(this,'sub')">Submit <span id="qc-sub">—</span></button>
+      <button class="era-segments-btn" data-qf="pend" onclick="rkSetQf(this,'pend')">Belum <span id="qc-pend">—</span></button>
+    </div>
+    <span class="rk-toolbar-count" id="rk-fc">— toko</span>
+  </div>
+
+  <!-- Desktop table -->
+  <div class="rk-table-wrap" id="rk-table-wrap">
+    <table class="rk-table" role="grid">
+      <thead>
+        <tr>
+          <th>Kode</th>
+          <th>Nama Toko</th>
+          <th>Status</th>
+          <th>Qty Display</th>
+          <th>Item Kurang</th>
+          <th>Foto</th>
+          <th>Last Submit</th>
+          <th style="width:60px"></th>
+        </tr>
+      </thead>
+      <tbody id="rk-tbody">
+        <tr><td colspan="8" class="era-state-cell"><span class="era-spinner"></span> Memuat data...</td></tr>
+      </tbody>
+    </table>
+    <div class="rk-pagination" id="rk-pagination"></div>
+  </div>
+
+  <!-- Mobile card list -->
+  <div class="rk-card-list" id="rk-card-list"></div>
+  <div class="rk-pagination" id="rk-pagination-mobile"></div>
+
+</main>
+
+<!-- ═══ MOBILE BOTTOM NAV ═══════════════════════════════════════════ -->
+<nav class="era-bottom-nav" role="navigation" aria-label="Navigasi utama">
+  <a href="index.html" class="era-nav-btn">
+    <i data-lucide="home"></i><span>Hub</span>
+  </a>
+  <a href="ldu-dashboard.html" class="era-nav-btn">
+    <i data-lucide="clipboard-list"></i><span>LDU</span>
+  </a>
+  <a href="wallbay-dashboard.html" class="era-nav-btn">
+    <i data-lucide="image"></i><span>Wallbay</span>
+  </a>
+  <a href="rak-dashboard.html" class="era-nav-btn active" aria-current="page">
+    <i data-lucide="package"></i><span>Rak</span>
+  </a>
+  <a href="issues.html" class="era-nav-btn">
+    <i data-lucide="alert-triangle"></i><span>Issues</span>
+  </a>
+</nav>
+
+<!-- ═══ DRILL-DOWN MODAL (desktop) ═══════════════════════════════════ -->
+<div id="rk-modal" role="dialog" aria-modal="true" onclick="rkModalClose(event)">
+  <div id="rk-modal-panel">
+    <div id="rk-modal-head">
+      <span id="rk-modal-title">Detail Toko</span>
+      <button id="rk-modal-close" onclick="rkModalClose()" aria-label="Tutup"><i data-lucide="x"></i></button>
+    </div>
+    <div id="rk-modal-body"></div>
+  </div>
+</div>
+
+<!-- ═══ DRILL-DOWN BOTTOM SHEET (mobile) ════════════════════════════ -->
+<div id="rk-sheet" role="dialog" aria-modal="true">
+  <div id="rk-sheet-backdrop" onclick="rkSheetClose()"></div>
+  <div id="rk-sheet-panel">
+    <div id="rk-sheet-handle"></div>
+    <div id="rk-sheet-title"></div>
+    <div id="rk-sheet-sub"></div>
+    <div id="rk-sheet-body"></div>
+  </div>
+</div>
+
+<!-- ═══ TOAST ═════════════════════════════════════════════════════════ -->
+<div id="era-toast" class="era-toast" role="status" aria-live="polite"></div>
+
+<!-- ═══ SCRIPTS ═══════════════════════════════════════════════════════ -->
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/rak-common.js"></script>
+<script src="assets/js/era-ui.js"></script>
+<script src="assets/js/rak-dashboard.js"></script>
+<script>
+  lucide.createIcons();
+
+  // Overflow menu toggle
+  document.getElementById('btn-overflow').addEventListener('click', function(e) {
+    e.stopPropagation();
+    document.getElementById('overflow-menu').classList.toggle('open');
+  });
+  document.addEventListener('click', function() {
+    document.getElementById('overflow-menu').classList.remove('open');
+    document.getElementById('rk-period-popover').style.display = 'none';
+  });
+
+  // Period popover
+  document.getElementById('btn-period').addEventListener('click', function(e) {
+    e.stopPropagation();
+    var p = document.getElementById('rk-period-popover');
+    p.style.display = p.style.display === 'none' ? 'block' : 'none';
+  });
+
+  // ESC
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') { rkModalClose(); rkSheetClose(); }
+  });
+</script>
 </body>
 </html>

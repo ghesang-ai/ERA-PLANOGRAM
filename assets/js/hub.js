@@ -1,11 +1,11 @@
-// assets/js/hub.js v2 — ERA-PLANOGRAM Hub / Home
+// assets/js/hub.js v3 — ERA-PLANOGRAM Hub / Home
 // Requires: config.js, era-ui.js
 
 'use strict';
 
 /* ── STATE ── */
 var _hubLdu        = null;   // { total, submitted, belumSubmit, totalUnits, activeMonth }
-var _hubWallbay    = null;   // { submit, filled, slots, pct }
+var _hubWallbay    = null;   // { submit, filled, slots, pct, total }
 var _hubRak        = null;   // { submit, actual, target, pct }
 var _hubWallBrand  = null;   // { submit, actual, target, pct }
 var _hubIssues     = null;   // { total, rusak, tidakDisplay }
@@ -13,26 +13,28 @@ var _toastTimer;
 
 /* ── HELPERS ── */
 function hubFmt(n)   { return n == null ? '—' : Number(n).toLocaleString('id-ID'); }
-function hubPct(a,t) { return t ? Math.round(a / t * 100) : null; }
-function hubPctStr(a,t) {
-  if (!t) return 'N/A';
-  return Math.round(a / t * 100) + '%';
+function hubFmtPct(pct) {
+  if (pct == null || isNaN(pct)) return 'N/A';
+  return pct.toFixed(1) + '%';
 }
+function hubPct(a, t) { return t ? Math.round(a / t * 100) : null; }
 function hubSemType(pct) {
   if (pct == null || isNaN(pct)) return 'muted';
   if (pct >= 90) return 'success';
   if (pct >= 50) return 'warning';
   return 'danger';
 }
-function hubSemLabel(pct) {
-  if (pct == null || isNaN(pct)) return 'N/A';
-  return pct + '%';
+function hubStatusLabel(pct) {
+  if (pct == null || isNaN(pct)) return ['muted', 'Tidak berlaku', 'circle-minus'];
+  if (pct >= 90) return ['success', 'Memenuhi target', 'circle-check'];
+  if (pct >= 50) return ['warning', 'Perlu perhatian', 'triangle-alert'];
+  return ['danger', 'Kritis', 'circle-alert'];
 }
 function hubMonthLabel(ym) {
   if (!ym) return '';
   var months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
   var p = String(ym).split('-');
-  if (p.length === 2) return months[parseInt(p[1],10) - 1] + ' ' + p[0];
+  if (p.length === 2) return months[parseInt(p[1], 10) - 1] + ' ' + p[0];
   return ym;
 }
 function hubRowIsSubmit(row, activeMonth) {
@@ -51,72 +53,52 @@ function hubToast(msg) {
   _toastTimer = setTimeout(function() { el.hidden = true; }, 4000);
 }
 
-/* ── PROGRESS BAR HTML ── */
-function hubProgressBar(pct, type) {
-  var clamped = pct == null ? 0 : Math.max(0, Math.min(100, pct));
-  var t = type || hubSemType(pct);
-  return '<div class="era-progress-wrap">' +
-    '<div class="era-progress-bar ' + t + '" style="width:' + clamped + '%" ' +
-    'role="progressbar" aria-valuenow="' + clamped + '" aria-valuemin="0" aria-valuemax="100"></div>' +
-    '</div>';
-}
-
-/* ── BADGE HTML ── */
-function hubBadge(pct) {
-  var type  = hubSemType(pct);
-  var label = pct == null ? 'N/A' : (pct + '%');
-  return '<span class="era-badge ' + type + '"><span class="era-badge-dot"></span>' + label + '</span>';
-}
-
 /* ── MODULE CARD HTML ── */
 function hubModuleCard(opts) {
   /*
     opts: {
-      href, iconName, iconBg, iconColor, eyebrow, eyebrowColor,
-      title, sub,
-      primaryVal, primaryUnit, pct,
-      metric1Val, metric1Label, metric2Val, metric2Label
+      href, iconName,
+      title,
+      pct,                          // null = N/A
+      metric1Val, metric1Label,
+      metric2Val, metric2Label,
+      scopeText
     }
   */
   var pct  = opts.pct;
   var type = hubSemType(pct);
-  return '<a href="' + opts.href + '" class="hub-card" aria-label="Buka ' + opts.title + '">' +
-    '<div class="hub-card-top">' +
-      '<div class="hub-card-icon" style="background:' + opts.iconBg + ';color:' + opts.iconColor + '">' +
-        '<i data-lucide="' + opts.iconName + '"></i>' +
-      '</div>' +
-      hubBadge(pct) +
+  var statusArr = hubStatusLabel(pct);
+  var statusType  = statusArr[0];
+  var statusText  = statusArr[1];
+  var statusIcon  = statusArr[2];
+  var clamped = pct == null ? 0 : Math.max(0, Math.min(100, pct));
+
+  return '<a href="' + opts.href + '" class="hub-module" aria-label="Buka ' + opts.title + '">' +
+    '<div class="hub-module-head">' +
+      '<div class="hub-module-icon"><i data-lucide="' + opts.iconName + '"></i></div>' +
+      '<div class="hub-module-title">' + opts.title + '<small>Modul VMD</small></div>' +
+      '<i class="hub-module-arrow" data-lucide="arrow-up-right"></i>' +
     '</div>' +
-    '<div>' +
-      '<div class="hub-card-eyebrow" style="color:' + opts.eyebrowColor + '">' + opts.eyebrow + '</div>' +
-      '<div class="hub-card-title">' + opts.title + '</div>' +
+
+    '<div class="hub-metric">' +
+      '<div class="hub-metric-num ' + type + '">' + hubFmtPct(pct) + '</div>' +
+      '<span class="hub-metric-label">pemenuhan bulan ini</span>' +
     '</div>' +
-    '<p class="hub-card-sub">' + opts.sub + '</p>' +
-    '<div class="hub-card-metric">' +
-      '<span class="hub-card-metric-val ' +
-        (type === 'success' ? 'era-text-success' : type === 'warning' ? 'era-text-warning' : type === 'danger' ? 'era-text-danger' : '') +
-      '">' + opts.primaryVal + '</span>' +
-      (opts.primaryUnit ? '<span class="hub-card-metric-unit">' + opts.primaryUnit + '</span>' : '') +
+
+    '<div class="hub-track" role="progressbar" aria-valuenow="' + clamped + '" aria-valuemin="0" aria-valuemax="100">' +
+      '<div class="hub-fill ' + type + '" style="width:' + clamped + '%"></div>' +
     '</div>' +
-    '<div>' +
-      '<div class="hub-card-progress-label">' +
-        '<span>Pemenuhan bulan ini</span>' +
-        '<strong class="' +
-          (type === 'success' ? 'era-text-success' : type === 'warning' ? 'era-text-warning' : type === 'danger' ? 'era-text-danger' : 'era-text-muted') +
-        '">' + (pct != null ? pct + '%' : 'N/A') + '</strong>' +
-      '</div>' +
-      hubProgressBar(pct, type) +
+
+    '<div class="hub-status ' + statusType + '">' +
+      '<i data-lucide="' + statusIcon + '"></i>' + statusText +
     '</div>' +
-    '<div class="hub-card-metrics">' +
-      '<div class="hub-metric-item">' +
-        '<div class="hub-metric-val">' + opts.metric1Val + '</div>' +
-        '<div class="hub-metric-label">' + opts.metric1Label + '</div>' +
-      '</div>' +
-      '<div class="hub-metric-item">' +
-        '<div class="hub-metric-val">' + opts.metric2Val + '</div>' +
-        '<div class="hub-metric-label">' + opts.metric2Label + '</div>' +
-      '</div>' +
+
+    '<div class="hub-support">' +
+      '<div><strong>' + opts.metric1Val + '</strong><small>' + opts.metric1Label + '</small></div>' +
+      '<div><strong>' + opts.metric2Val + '</strong><small>' + opts.metric2Label + '</small></div>' +
     '</div>' +
+
+    (opts.scopeText ? '<p class="hub-scope">' + opts.scopeText + '</p>' : '') +
   '</a>';
 }
 
@@ -125,64 +107,79 @@ function renderSummary() {
   var el = document.getElementById('hub-summary');
   if (!el) return;
 
-  var totalToko    = _hubLdu ? _hubLdu.total : null;
-  var belum        = _hubLdu ? _hubLdu.belumSubmit : null;
-  var issueCount   = _hubIssues ? _hubIssues.total : null;
+  var totalToko  = _hubLdu    ? _hubLdu.total      : null;
+  var belum      = _hubLdu    ? _hubLdu.belumSubmit : null;
+  var issueCount = _hubIssues ? _hubIssues.total    : null;
 
   el.innerHTML =
     '<div class="hub-summary-card">' +
-      '<div class="hub-summary-icon" style="background:var(--era-ice);color:var(--era-blue)">' +
-        '<i data-lucide="store"></i>' +
+      '<div class="hub-summary-label"><i data-lucide="chart-no-axes-combined"></i>Toko aktif</div>' +
+      '<div class="hub-summary-num">' + (totalToko != null ? hubFmt(totalToko) : '—') + '</div>' +
+      '<div class="era-caption" style="color:var(--era-muted)">Periode bulan ini</div>' +
+    '</div>' +
+
+    '<div class="hub-summary-card">' +
+      '<div class="hub-summary-label"><i data-lucide="clipboard-clock"></i>Belum submit LDU</div>' +
+      '<div class="hub-summary-num' + (belum > 0 ? ' warning' : '') + '">' +
+        (belum != null ? hubFmt(belum) : '—') +
       '</div>' +
-      '<div>' +
-        '<div class="hub-summary-val">' + (totalToko != null ? hubFmt(totalToko) : '—') + '</div>' +
-        '<div class="hub-summary-label">Total toko aktif</div>' +
+      '<div class="era-caption" style="color:var(--era-muted)">' +
+        (totalToko && belum != null ? hubFmt(totalToko - belum) + ' sudah submit' : 'Dari total toko') +
       '</div>' +
     '</div>' +
 
     '<div class="hub-summary-card">' +
-      '<div class="hub-summary-icon" style="background:var(--era-warning-bg);color:var(--era-warning)">' +
-        '<i data-lucide="clock"></i>' +
+      '<div class="hub-summary-label"><i data-lucide="wrench"></i>Device issues</div>' +
+      '<div class="hub-summary-num' + (issueCount > 0 ? ' danger' : '') + '">' +
+        (issueCount != null ? hubFmt(issueCount) : '—') +
       '</div>' +
-      '<div>' +
-        '<div class="hub-summary-val" style="color:' + (belum > 0 ? 'var(--era-warning)' : 'var(--era-navy)') + '">' +
-          (belum != null ? hubFmt(belum) : '—') +
-        '</div>' +
-        '<div class="hub-summary-label">Belum submit LDU</div>' +
-      '</div>' +
-    '</div>' +
-
-    '<div class="hub-summary-card">' +
-      '<div class="hub-summary-icon" style="background:var(--era-danger-bg);color:var(--era-danger)">' +
-        '<i data-lucide="triangle-alert"></i>' +
-      '</div>' +
-      '<div>' +
-        '<div class="hub-summary-val" style="color:' + (issueCount > 0 ? 'var(--era-danger)' : 'var(--era-navy)') + '">' +
-          (issueCount != null ? hubFmt(issueCount) : '—') +
-        '</div>' +
-        '<div class="hub-summary-label">Device issues</div>' +
+      '<div class="era-caption" style="color:var(--era-muted)">' +
+        (_hubIssues ? (_hubIssues.rusak + ' rusak · ' + _hubIssues.tidakDisplay + ' tidak display') : 'Perangkat bermasalah') +
       '</div>' +
     '</div>';
+
+  /* Reminder strip */
+  var reminderEl = document.getElementById('hub-reminder-strip');
+  if (reminderEl && _hubLdu) {
+    var b = _hubLdu.belumSubmit;
+    if (b > 0) {
+      reminderEl.innerHTML =
+        '<div class="hub-reminder">' +
+          '<i data-lucide="bell-ring"></i>' +
+          '<div class="hub-reminder-copy">' +
+            '<strong>' + hubFmt(b) + ' toko belum submit LDU</strong>' +
+            '<div class="era-caption">Tindak lanjuti laporan bulan ini.</div>' +
+          '</div>' +
+          '<a href="reminder.html" class="era-btn era-btn-secondary">' +
+            'Kirim Reminder <i data-lucide="arrow-right"></i>' +
+          '</a>' +
+        '</div>';
+      reminderEl.hidden = false;
+    } else {
+      reminderEl.hidden = true;
+    }
+  }
 
   if (window.lucide) window.lucide.createIcons();
 }
 
 /* ── RENDER MODULE GRID ── */
 function renderGrid() {
-  var el = document.getElementById('hub-grid');
+  var el = document.getElementById('hub-modules');
   if (!el) return;
 
   /* LDU */
-  var lduSubmit = _hubLdu ? _hubLdu.submitted : null;
-  var lduTotal  = _hubLdu ? _hubLdu.total : null;
+  var lduSubmit = _hubLdu ? _hubLdu.submitted   : null;
+  var lduTotal  = _hubLdu ? _hubLdu.total        : null;
+  var lduBelum  = _hubLdu ? _hubLdu.belumSubmit  : null;
+  var lduUnits  = _hubLdu ? _hubLdu.totalUnits   : null;
   var lduPct    = hubPct(lduSubmit, lduTotal);
-  var lduUnits  = _hubLdu ? _hubLdu.totalUnits : null;
 
   /* Wallbay */
-  var wbFilled = _hubWallbay ? _hubWallbay.filled : null;
-  var wbSlots  = _hubWallbay ? _hubWallbay.slots  : null;
-  var wbPct    = _hubWallbay ? _hubWallbay.pct    : null;
-  var wbSubmit = _hubWallbay ? _hubWallbay.submit  : null;
+  var wbFilled  = _hubWallbay ? _hubWallbay.filled  : null;
+  var wbSlots   = _hubWallbay ? _hubWallbay.slots   : null;
+  var wbPct     = _hubWallbay ? _hubWallbay.pct     : null;
+  var wbSubmit  = _hubWallbay ? _hubWallbay.submit  : null;
 
   /* Rak */
   var rakActual = _hubRak ? _hubRak.actual  : null;
@@ -191,89 +188,86 @@ function renderGrid() {
   var rakSubmit = _hubRak ? _hubRak.submit  : null;
 
   /* Wall Branding */
-  var wbdActual = _hubWallBrand ? _hubWallBrand.actual  : null;
-  var wbdTarget = _hubWallBrand ? _hubWallBrand.target  : null;
-  var wbdPct    = _hubWallBrand ? _hubWallBrand.pct     : null;
-  var wbdSubmit = _hubWallBrand ? _hubWallBrand.submit  : null;
+  var wbdActual  = _hubWallBrand ? _hubWallBrand.actual  : null;
+  var wbdTarget  = _hubWallBrand ? _hubWallBrand.target  : null;
+  var wbdPct     = _hubWallBrand ? _hubWallBrand.pct     : null;
+  var wbdSubmit  = _hubWallBrand ? _hubWallBrand.submit  : null;
 
   el.innerHTML =
 
     /* 1. LDU */
     hubModuleCard({
       href: 'ldu-dashboard.html',
-      iconName: 'smartphone', iconBg: '#EAF7FF', iconColor: '#0068BC',
-      eyebrow: 'MODUL VMD', eyebrowColor: '#0068BC',
+      iconName: 'smartphone',
       title: 'LDU',
-      sub: 'Checklist unit Live Demo per brand di tiap toko.',
-      primaryVal: lduSubmit != null ? hubFmt(lduSubmit) : '—',
-      primaryUnit: lduTotal != null ? '/ ' + hubFmt(lduTotal) + ' toko' : 'toko',
       pct: lduPct,
-      metric1Val: lduUnits != null ? hubFmt(lduUnits) : '—',
-      metric1Label: 'Unit LDU',
-      metric2Val: lduTotal != null && lduSubmit != null ? hubFmt(lduTotal - lduSubmit) : '—',
-      metric2Label: 'Belum Submit'
+      metric1Val: lduSubmit != null ? hubFmt(lduSubmit) : '—',
+      metric1Label: 'Toko Submit',
+      metric2Val: lduUnits != null ? hubFmt(lduUnits) : '—',
+      metric2Label: 'Unit LDU',
+      scopeText: lduTotal && lduBelum != null
+        ? hubFmt(lduSubmit) + ' dari ' + hubFmt(lduTotal) + ' toko eligible · ' + hubFmt(lduBelum) + ' belum submit'
+        : ''
     }) +
 
     /* 2. Wallbay */
     hubModuleCard({
       href: 'wallbay-dashboard.html',
-      iconName: 'image', iconBg: '#f0fdfa', iconColor: '#0d9488',
-      eyebrow: 'MODUL VMD', eyebrowColor: '#0d9488',
+      iconName: 'image',
       title: 'Wallbay',
-      sub: 'Compliance foto Wallbay per brand — 2 foto wajib per brand.',
-      primaryVal: wbFilled != null ? hubFmt(wbFilled) : '—',
-      primaryUnit: wbSlots != null ? '/ ' + hubFmt(wbSlots) + ' slot' : 'slot',
       pct: wbPct,
       metric1Val: wbSubmit != null ? hubFmt(wbSubmit) : '—',
       metric1Label: 'Toko Submit',
       metric2Val: wbSlots != null && wbFilled != null ? hubFmt(wbSlots - wbFilled) : '—',
-      metric2Label: 'Slot Kosong'
+      metric2Label: 'Slot Kosong',
+      scopeText: wbSubmit != null && wbSlots != null
+        ? hubFmt(wbFilled) + ' dari ' + hubFmt(wbSlots) + ' slot terisi · ' + hubFmt(wbSubmit) + ' toko submit'
+        : ''
     }) +
 
     /* 3. Rak Aksesoris */
     hubModuleCard({
       href: 'rak-dashboard.html',
-      iconName: 'box', iconBg: '#f5f3ff', iconColor: '#7c3aed',
-      eyebrow: 'MODUL VMD', eyebrowColor: '#7c3aed',
+      iconName: 'box',
       title: 'Rak Aksesoris',
-      sub: 'Qty display aksesoris Samsung per toko + foto bukti pemasangan.',
-      primaryVal: rakActual != null ? hubFmt(rakActual) : '—',
-      primaryUnit: rakTarget != null ? '/ ' + hubFmt(rakTarget) + ' target' : 'unit',
       pct: rakPct,
       metric1Val: rakSubmit != null ? hubFmt(rakSubmit) : '—',
       metric1Label: 'Toko Submit',
       metric2Val: rakTarget != null && rakActual != null ? hubFmt(rakTarget - rakActual) : '—',
-      metric2Label: 'Gap ke Target'
+      metric2Label: 'Gap ke Target',
+      scopeText: rakActual != null && rakTarget != null
+        ? hubFmt(rakActual) + ' dari ' + hubFmt(rakTarget) + ' unit target · ' + hubFmt(rakSubmit) + ' toko submit'
+        : ''
     }) +
 
     /* 4. Wall Branding */
     hubModuleCard({
       href: 'wall-branding-dashboard.html',
-      iconName: 'layout', iconBg: '#fffbeb', iconColor: '#d97706',
-      eyebrow: 'MODUL VMD', eyebrowColor: '#d97706',
+      iconName: 'layout',
       title: 'Wall Branding',
-      sub: 'Lebar/Tinggi dan foto titik Wall Branding toko Erafone.',
-      primaryVal: wbdActual != null ? hubFmt(wbdActual) : '—',
-      primaryUnit: wbdTarget != null ? '/ ' + hubFmt(wbdTarget) + ' target' : 'titik',
       pct: wbdPct,
       metric1Val: wbdSubmit != null ? hubFmt(wbdSubmit) : '—',
       metric1Label: 'Toko Submit',
       metric2Val: wbdTarget != null && wbdActual != null ? hubFmt(wbdTarget - wbdActual) : '—',
-      metric2Label: 'Gap ke Target'
+      metric2Label: 'Gap ke Target',
+      scopeText: wbdActual != null && wbdTarget != null
+        ? hubFmt(wbdActual) + ' dari ' + hubFmt(wbdTarget) + ' titik · ' + hubFmt(wbdSubmit) + ' toko submit'
+        : ''
     });
 
   if (window.lucide) window.lucide.createIcons();
 }
 
-/* ── RENDER HEADER PERIOD ── */
+/* ── RENDER INTRO STRIP PERIOD ── */
 function renderPeriod(activeMonth) {
-  var el = document.getElementById('hub-period');
-  if (el && activeMonth) el.textContent = hubMonthLabel(activeMonth);
-  var upd = document.getElementById('hub-updated');
-  if (upd) {
+  var periodEl = document.getElementById('hub-period-label');
+  if (periodEl && activeMonth) periodEl.textContent = hubMonthLabel(activeMonth);
+
+  var tsEl = document.getElementById('hub-timestamp');
+  if (tsEl) {
     var now = new Date();
-    upd.textContent = 'Diperbarui ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) +
-      (activeMonth ? ' · Periode ' + hubMonthLabel(activeMonth) : '');
+    var t = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    tsEl.textContent = t + (activeMonth ? ' · ' + hubMonthLabel(activeMonth) : '');
   }
 }
 
@@ -362,8 +356,6 @@ function loadWallBranding() {
 }
 
 function loadIssues() {
-  /* Issues belum ada endpoint terpisah di Apps Script lama — coba action getDeviceIssues,
-     fallback ke 0 tanpa error jika tidak tersedia. */
   var u = new URL(CONFIG.API_URL);
   u.searchParams.set('action', 'getDeviceIssues');
   return fetch(u.toString())
@@ -379,7 +371,7 @@ function loadIssues() {
       renderSummary();
     })
     .catch(function() {
-      /* Endpoint belum ada — abaikan, ringkasan region tetap tampil tanpa angka issues */
+      /* Endpoint belum ada — abaikan */
     });
 }
 
@@ -387,20 +379,22 @@ function loadIssues() {
 function hubLoad() {
   loadLduWallbay().catch(function(err) {
     console.error('hub ldu/wallbay error:', err);
-    var upd = document.getElementById('hub-updated');
-    if (upd) upd.textContent = 'Gagal memuat data LDU. Periksa koneksi.';
+    var tsEl = document.getElementById('hub-timestamp');
+    if (tsEl) tsEl.textContent = 'Gagal memuat data. Cek koneksi.';
   });
-  loadRak().catch(function(err) {
-    console.error('hub rak error:', err);
-  });
-  loadWallBranding().catch(function(err) {
-    console.error('hub wall branding error:', err);
-  });
+  loadRak().catch(function(err) { console.error('hub rak error:', err); });
+  loadWallBranding().catch(function(err) { console.error('hub wall branding error:', err); });
   loadIssues();
 }
 
-/* ── REFRESH ── */
+/* ── INIT ── */
 document.addEventListener('DOMContentLoaded', function() {
+  /* Render period label from current date immediately while API loads */
+  var now = new Date();
+  var months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  var periodEl = document.getElementById('hub-period-label');
+  if (periodEl) periodEl.textContent = months[now.getMonth()] + ' ' + now.getFullYear();
+
   hubLoad();
 
   var refreshBtn = document.getElementById('hub-refresh');
@@ -414,7 +408,5 @@ document.addEventListener('DOMContentLoaded', function() {
   if (window.lucide) window.lucide.createIcons();
 });
 
-/* ── BACKWARD COMPAT: expose renderHub for any other page that might call it ── */
-function renderHub(stats) {
-  /* no-op — legacy callers won't break */
-}
+/* ── BACKWARD COMPAT ── */
+function renderHub() { /* no-op */ }
