@@ -121,7 +121,7 @@ function renderAll() {
       '<div class="sc-value sc-value--rusak">' + (tgt - act) + '</div><div class="sc-label">Unit Belum Terpajang</div>' +
       '<div class="sc-bar"><div class="sc-bar-fill sc-bar-fill--rusak" style="width:' + (tgt ? (tgt - act) / tgt * 100 : 0) + '%"></div></div><div class="sc-foot">⚠️ ' + gapStores + ' toko masih ada brand kurang</div></div>';
 
-  renderAreas(); renderAccChart(subs); renderDonut(nSub, nPend, total, pct); renderPeriods(); populateAreaFilter();
+  renderAreas(); renderAccChart(subs); renderGudangChart(subs); renderDonut(nSub, nPend, total, pct); renderPeriods(); populateAreaFilter();
   document.getElementById('qc-all').textContent  = total;
   document.getElementById('qc-sub').textContent  = nSub;
   document.getElementById('qc-pend').textContent = nPend;
@@ -156,6 +156,37 @@ function renderAccChart(subs) {
       '<div class="acc-name">' + rakEsc(it.name) + '</div>' +
       '<div class="acc-bar"><div style="width:' + (none ? 0 : p) + '%;background:' + c + '"></div></div>' +
       '<div class="acc-val" style="color:' + (none ? 'var(--gray-400)' : c) + '">' + (none ? '—' : p + '%') + '</div></div>';
+  }).join('');
+}
+
+// Brand yang ditandai "Gudang" (stock ada, belum dipajang) oleh toko yang sudah submit —
+// diurutkan dari yang paling sering numpuk di gudang, supaya kelihatan brand mana yang jarang di-display.
+function computeGudangSummary(subs) {
+  return _ef.cfg.items.map(function(it) {
+    var stores = 0, qty = 0;
+    subs.forEach(function(d) {
+      var saved = (d.row.items || []).filter(function(x) { return x.key === it.key; })[0];
+      if (saved && saved.gudang) { stores++; qty += Number(saved.gudangQty) || 0; }
+    });
+    return { key: it.key, name: it.name, stores: stores, qty: qty };
+  }).filter(function(r) { return r.stores > 0; }).sort(function(a, b) { return b.stores - a.stores; });
+}
+
+function renderGudangChart(subs) {
+  var el = document.getElementById('gudang-chart');
+  if (!el) return;
+  var data = computeGudangSummary(subs);
+  if (data.length === 0) {
+    el.innerHTML = '<div class="state-cell" style="color:var(--gray-400)">Belum ada brand yang ditandai stock Gudang bulan ini</div>';
+    return;
+  }
+  var max = data[0].stores;
+  el.innerHTML = data.map(function(r) {
+    var p = max ? Math.round(r.stores / max * 100) : 0;
+    return '<div class="acc-row" title="' + rakEsc(r.name) + ': ' + r.stores + ' toko ada stock gudang, total ' + r.qty + ' unit">' +
+      '<div class="acc-name">' + rakEsc(r.name) + '</div>' +
+      '<div class="acc-bar"><div style="width:' + p + '%;background:#d97706"></div></div>' +
+      '<div class="acc-val" style="color:#d97706">' + r.stores + ' toko</div></div>';
   }).join('');
 }
 
@@ -275,6 +306,26 @@ function exportRakExcel() {
   var ws2 = XLSX.utils.json_to_sheet(summary);
   ws2['!cols'] = [{ wch: 30 }, { wch: 22 }, { wch: 12 }, { wch: 16 }, { wch: 12 }, { wch: 14 }];
   XLSX.utils.book_append_sheet(wb, ws2, 'Summary Aksesoris');
+
+  var subs = D.filter(function(d) { return d.sub; });
+  var gudangSummary = computeGudangSummary(subs);
+  if (gudangSummary.length) {
+    var ws3 = XLSX.utils.json_to_sheet(gudangSummary.map(function(r) {
+      return { 'Brand Aksesoris': r.name, 'Jumlah Toko Ada di Gudang': r.stores, 'Total Qty Gudang': r.qty };
+    }));
+    ws3['!cols'] = [{ wch: 30 }, { wch: 24 }, { wch: 18 }];
+    XLSX.utils.book_append_sheet(wb, ws3, 'Rekap Stock Gudang');
+
+    var gudangDetail = [];
+    subs.forEach(function(d) {
+      (d.row.items || []).forEach(function(x) {
+        if (x.gudang) gudangDetail.push({ 'Plant Code': d.code, 'Nama Toko': d.name, 'Area': d.area, 'Brand': x.name, 'Qty Gudang': Number(x.gudangQty) || 0 });
+      });
+    });
+    var ws4 = XLSX.utils.json_to_sheet(gudangDetail);
+    ws4['!cols'] = [{ wch: 12 }, { wch: 28 }, { wch: 18 }, { wch: 24 }, { wch: 14 }];
+    XLSX.utils.book_append_sheet(wb, ws4, 'Detail Gudang per Toko');
+  }
 
   var label = _ef.qf === 'pend' ? 'BELUM-SUBMIT' : _ef.qf === 'sub' ? 'SUDAH-SUBMIT' : 'SEMUA-TOKO';
   var now = new Date(), ymd = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');

@@ -93,7 +93,7 @@ async function verifyPlantCode() {
   _ef.items = _ef.cfg.items;
   _ef.picked = {};
   _ef.st = {};
-  _ef.items.forEach(function(it) { _ef.st[it.key] = { ok: it.types.map(function() { return true; }), file: null, url: '', fileId: '', meta: null, err: '' }; });
+  _ef.items.forEach(function(it) { _ef.st[it.key] = { ok: it.types.map(function() { return true; }), file: null, url: '', fileId: '', meta: null, err: '', gudang: false, gudangQty: 0 }; });
   _efSubmitted = false;
 
   document.getElementById('verify-result').style.display = 'none';
@@ -141,6 +141,7 @@ function loadPreviousSubmit() {
         var s = _ef.st[saved.key];
         if (!s) return;
         if (saved.selected || saved.photoUrl) _ef.picked[saved.key] = true;
+        s.gudang = !!saved.gudang; s.gudangQty = Number(saved.gudangQty) || 0;
         if (!saved.photoUrl) return;
         s.url = saved.photoUrl; s.fileId = saved.fileId || rkFileId(saved.photoUrl); s.meta = saved.meta || null;
         if (saved.ok && saved.ok.length === s.ok.length) s.ok = saved.ok;
@@ -294,6 +295,17 @@ function renderItems() {
                   : s.file ? '<span class="rak-info ok">✅ Foto baru siap upload</span>'
                   : s.url  ? '<span class="rak-info ok">✅ Sudah terkirim</span>' : '';
 
+        var kurang = qty < it.target;
+        var gudang = kurang
+          ? '<div class="rak-gudang' + (s.gudang ? ' on' : '') + '">' +
+              '<label class="rak-gudang-toggle">' +
+                '<input type="checkbox" ' + (s.gudang ? 'checked' : '') + ' onchange="toggleGudang(\'' + it.key + '\',this.checked)">' +
+                '📦 Stock ada di Gudang toko (belum dipajang)' +
+              '</label>' +
+              (s.gudang ? '<input type="number" min="0" class="rak-gudang-qty" placeholder="Qty di Gudang" value="' + (s.gudangQty || '') + '" oninput="setGudangQty(\'' + it.key + '\',this.value)">' : '') +
+            '</div>'
+          : '';
+
         return '<div class="rak-item' + (has ? ' filled' : '') + (s.err ? ' err' : '') + '" id="ri-' + it.key + '">' +
           '<div class="rak-thumb" onclick="document.getElementById(\'rf-' + it.key + '\').click()">' + thumb + '</div>' +
           '<div class="rak-body">' +
@@ -304,7 +316,7 @@ function renderItems() {
               '<input type="file" id="rf-' + it.key + '" accept="image/*" style="display:none" onchange="onRakFoto(\'' + it.key + '\',this)">' +
               (has ? '<button type="button" class="rak-btn del" onclick="removeFoto(\'' + it.key + '\')">Hapus</button>' : '') +
               info +
-            '</div>' +
+            '</div>' + gudang +
           '</div></div>';
       }).join('');
 
@@ -324,6 +336,17 @@ function toggleType(key, j) {
   var s = _ef.st[key];
   s.ok[j] = !s.ok[j];
   renderItems();
+}
+
+function toggleGudang(key, checked) {
+  var s = _ef.st[key];
+  s.gudang = checked;
+  if (!checked) s.gudangQty = 0;
+  renderItems();
+}
+
+function setGudangQty(key, val) {
+  _ef.st[key].gudangQty = Math.max(0, parseInt(val, 10) || 0);
 }
 
 function removeFoto(key) {
@@ -417,6 +440,7 @@ function updateSummary() {
   var target = picked.reduce(function(a, it) { return a + it.target; }, 0);
   var actual = picked.reduce(function(a, it) { return a + rkQty(it); }, 0);
   var pct    = target ? Math.round(actual / target * 100) : 0;
+  var gudang = picked.filter(function(it) { return _ef.st[it.key].gudang; });
 
   if (picked.length === 0) {
     document.getElementById('submit-summary').innerHTML =
@@ -432,6 +456,8 @@ function updateSummary() {
     '<div class="summary-row"><div class="summary-label">Brand Ada Foto</div><div class="summary-value"><strong style="font-size:18px;color:var(--blue)">' + filled.length + '</strong> dari ' + picked.length + ' brand terpilih' +
       (rkPendingCount() ? ' <span style="color:var(--gray-400);font-size:12px">(' + rkPendingCount() + ' foto baru akan diupload)</span>' : '') + '</div></div>' +
     '<div class="summary-row"><div class="summary-label">Qty Display</div><div class="summary-value"><strong>' + actual + ' / ' + target + '</strong> unit (' + pct + '%)</div></div>' +
+    (gudang.length ? '<div class="summary-row"><div class="summary-label">📦 Stock di Gudang</div><div class="summary-value"><div class="rak-miss">' +
+      gudang.map(function(it) { return '<span>' + escHtml(it.name) + '</span>'; }).join('') + '</div></div></div>' : '') +
     '<div class="summary-row"><div class="summary-label">Brand Kosong</div><div class="summary-value">' +
       (empty.length ? '<div class="rak-miss">' + empty.map(function(it) { return '<span>' + escHtml(it.name) + '</span>'; }).join('') + '</div>'
                     : '<span style="color:#15803d;font-weight:600">Semua brand terpilih sudah ada foto 🎉</span>') + '</div></div>';
@@ -494,7 +520,8 @@ async function submitRak() {
         var s = _ef.st[it.key], has = rkHasPhoto(it.key);
         return { key: it.key, name: it.name, target: it.target, types: it.types, ok: s.ok, qty: rkQty(it),
                  selected: !!_ef.picked[it.key],
-                 photoUrl: has ? s.url : '', fileId: has ? s.fileId : '', meta: has ? s.meta : null };
+                 photoUrl: has ? s.url : '', fileId: has ? s.fileId : '', meta: has ? s.meta : null,
+                 gudang: !!s.gudang, gudangQty: s.gudang ? (parseInt(s.gudangQty, 10) || 0) : 0 };
       })
     };
     var r2 = await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) });

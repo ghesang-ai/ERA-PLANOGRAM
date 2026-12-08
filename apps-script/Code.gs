@@ -846,12 +846,14 @@ function saveRakErafone(payload) {
     if (qty < target) kurang++;
     if (hasPhoto) fotoCount++;
     var m = it.meta || null;
+    var gudang = !!it.gudang;
     return {
       key: String(it.key || '').slice(0, 60), name: String(it.name || '').slice(0, 80),
       target: target, types: Array.isArray(it.types) ? it.types.map(String).slice(0, 8) : [],
       ok: ok, qty: qty, selected: !!it.selected,
       photoUrl: hasPhoto ? String(it.photoUrl) : '', fileId: hasPhoto ? String(it.fileId || '') : '',
-      meta: (hasPhoto && m) ? { takenAt: m.takenAt || '', device: m.device || '', lat: m.lat, lng: m.lng, address: m.address || '' } : null
+      meta: (hasPhoto && m) ? { takenAt: m.takenAt || '', device: m.device || '', lat: m.lat, lng: m.lng, address: m.address || '' } : null,
+      gudang: gudang, gudangQty: gudang ? Math.max(0, parseInt(it.gudangQty, 10) || 0) : 0
     };
   });
 
