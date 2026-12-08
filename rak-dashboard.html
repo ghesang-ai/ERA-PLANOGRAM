@@ -218,6 +218,9 @@
       #rk-main { padding: 8px 0 90px; overflow-x: hidden; }
       .rk-brand-seg { display: none; }
       .rk-brand-sticky { display: block; }
+      #btn-input { padding: 0; width: var(--era-touch); }
+      #btn-input span { display: none; }
+      .era-header-updated { display: none; }
       .rk-kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 16px; }
       .rk-area-grid { grid-template-columns: 1fr 1fr; padding: 0 16px; }
       .rk-charts-row { grid-template-columns: 1fr; padding: 0 16px; }
@@ -259,6 +262,9 @@
         <img src="assets/img/brands/erafone.svg" alt="Erafone"> Erafone
       </button>
     </div>
+    <a href="rak-samsung.html" class="era-btn era-btn-primary" id="btn-input" title="Input Rak Aksesoris Samsung">
+      <i data-lucide="upload"></i><span>Input Rak</span>
+    </a>
     <div class="era-header-overflow">
       <button class="era-btn era-btn-ghost era-btn-icon" id="btn-overflow" aria-label="Menu lainnya">
         <i data-lucide="more-vertical"></i>
@@ -270,9 +276,6 @@
         <button class="era-overflow-item" onclick="rkExportExcel()" role="menuitem">
           <i data-lucide="download"></i>Export Excel
         </button>
-        <a href="rak-samsung.html" class="era-overflow-item" role="menuitem">
-          <i data-lucide="upload"></i>Input Rak
-        </a>
       </div>
     </div>
   </div>
