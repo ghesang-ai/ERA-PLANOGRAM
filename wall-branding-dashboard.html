@@ -203,6 +203,9 @@
       .wb-brand-chip { margin: 8px 16px; }
       .wb-alert { margin: 0 16px 12px; }
       .wb-mobile-chips { display: flex; }
+      #btn-input { padding: 0; width: var(--era-touch); }
+      #btn-input span { display: none; }
+      .era-header-updated { display: none; }
       .wb-kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 16px; }
       .wb-type-grid { grid-template-columns: repeat(2, 1fr); padding: 0 16px; gap: 10px; }
       .wb-area-grid { grid-template-columns: 1fr 1fr; padding: 0 16px; }
@@ -234,6 +237,9 @@
     <button class="era-btn era-btn-ghost era-btn-icon" id="btn-period" aria-label="Ganti periode">
       <i data-lucide="calendar"></i>
     </button>
+    <a href="wall-branding.html" class="era-btn era-btn-primary" id="btn-input" title="Input Wall Branding">
+      <i data-lucide="upload"></i><span>Input Wall Branding</span>
+    </a>
     <div class="era-header-overflow">
       <button class="era-btn era-btn-ghost era-btn-icon" id="btn-overflow" aria-label="Menu lainnya">
         <i data-lucide="more-vertical"></i>
@@ -245,9 +251,6 @@
         <button class="era-overflow-item" onclick="wbExportExcel()" role="menuitem">
           <i data-lucide="download"></i>Export Excel
         </button>
-        <a href="wall-branding.html" class="era-overflow-item" role="menuitem">
-          <i data-lucide="upload"></i>Input Wall Branding
-        </a>
       </div>
     </div>
   </div>
