@@ -134,6 +134,11 @@ svg.lucide { width: 20px; height: 20px; flex-shrink: 0; }
   display: grid;
   gap: var(--era-gap);
 }
+/* Grid item default min-width:auto lets an un-wrapped descendant (long text,
+   flex row, dsb) force the implicit column track wider than the viewport —
+   ini penyebab layout "mepet/terpotong" di mobile pada beberapa dashboard.
+   min-width:0 memastikan setiap section selalu ikut lebar container. */
+.era-page > * { min-width: 0; }
 
 /* ── 7. CARD ── */
 .era-card {

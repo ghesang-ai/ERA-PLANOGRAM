@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Device Issues — ERA-PLANOGRAM</title>
-  <link rel="stylesheet" href="assets/css/era-ui.css?v=1">
+  <link rel="stylesheet" href="assets/css/era-ui.css?v=2">
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     /* ── Charts ── */
@@ -120,46 +120,43 @@
 
   <!-- ── Header ── -->
   <header class="era-header">
-    <div class="era-header-inner">
-      <a href="index.html" class="era-header-back" aria-label="Kembali">
-        <i data-lucide="arrow-left" width="18" height="18"></i>
-      </a>
-      <div class="era-header-title-wrap">
-        <div class="era-header-title">Device Issue &amp; Recovery Center</div>
-        <div class="era-header-sub" id="iss-header-sub">Memuat data...</div>
-      </div>
-      <div class="era-header-actions">
-        <!-- Desktop export -->
-        <button class="era-btn era-btn-secondary era-btn-sm iss-desktop-only" id="btn-export" onclick="issExportExcel()">
-          <i data-lucide="download" width="14" height="14"></i>
-          Export Excel
+    <a href="index.html" class="era-header-back" aria-label="Kembali ke Home">
+      <i data-lucide="arrow-left" width="18" height="18"></i>
+    </a>
+    <div class="era-header-brand">
+      <span class="era-header-name">Device Issue &amp; Recovery Center</span>
+      <span class="era-header-sub" id="iss-header-sub">Memuat data...</span>
+    </div>
+    <div class="era-header-actions">
+      <!-- Desktop export -->
+      <button class="era-btn era-btn-secondary era-btn-sm iss-desktop-only" id="btn-export" onclick="issExportExcel()">
+        <i data-lucide="download" width="14" height="14"></i>
+        Export Excel
+      </button>
+      <button class="era-btn era-btn-ghost era-btn-icon" onclick="issLoad()" title="Refresh">
+        <i data-lucide="refresh-cw" width="16" height="16"></i>
+      </button>
+      <!-- Mobile overflow -->
+      <div class="iss-overflow-wrap iss-mobile-only">
+        <button class="era-btn era-btn-ghost era-btn-icon" id="btn-overflow" onclick="issToggleOverflow()" aria-label="Menu lainnya">
+          <i data-lucide="more-vertical" width="16" height="16"></i>
         </button>
-        <button class="era-btn era-btn-ghost era-btn-icon" onclick="issLoad()" title="Refresh">
-          <i data-lucide="refresh-cw" width="16" height="16"></i>
-        </button>
-        <!-- Mobile overflow -->
-        <div class="iss-overflow-wrap iss-mobile-only">
-          <button class="era-btn era-btn-ghost era-btn-icon" id="btn-overflow" onclick="issToggleOverflow()" aria-label="Menu lainnya">
-            <i data-lucide="more-vertical" width="16" height="16"></i>
+        <div class="iss-overflow-menu" id="iss-overflow-menu">
+          <button class="iss-overflow-item" onclick="issExportExcel(); issToggleOverflow()">
+            <i data-lucide="download" width="15" height="15"></i>
+            Export Excel
           </button>
-          <div class="iss-overflow-menu" id="iss-overflow-menu">
-            <button class="iss-overflow-item" onclick="issExportExcel(); issToggleOverflow()">
-              <i data-lucide="download" width="15" height="15"></i>
-              Export Excel
-            </button>
-            <button class="iss-overflow-item" onclick="issLoad(); issToggleOverflow()">
-              <i data-lucide="refresh-cw" width="15" height="15"></i>
-              Refresh Data
-            </button>
-          </div>
+          <button class="iss-overflow-item" onclick="issLoad(); issToggleOverflow()">
+            <i data-lucide="refresh-cw" width="15" height="15"></i>
+            Refresh Data
+          </button>
         </div>
       </div>
     </div>
   </header>
 
   <!-- ── Page body ── -->
-  <main class="era-page-body" style="padding-top:72px; padding-bottom:88px;">
-    <div class="era-container" style="max-width:1200px;">
+  <main class="era-page" id="iss-main">
 
       <!-- KPI Row -->
       <div class="era-kpi-grid era-kpi-grid-4" style="margin-bottom:20px;" id="iss-kpi-grid">
@@ -254,7 +251,6 @@
       <!-- Pagination -->
       <div class="iss-pagination" id="iss-pagination" style="display:none;"></div>
 
-    </div><!-- /era-container -->
   </main>
 
   <!-- ── Mobile bottom sheet ── -->
