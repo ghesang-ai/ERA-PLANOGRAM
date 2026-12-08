@@ -624,7 +624,7 @@ svg.lucide { width: 20px; height: 20px; flex-shrink: 0; }
   z-index: 100;
   box-shadow: 0 -1px 8px rgba(16,36,62,.06);
 }
-.era-nav-items { display: flex; }
+.era-nav-items { display: flex; width: 100%; }
 .era-nav-btn {
   flex: 1;
   display: flex;
