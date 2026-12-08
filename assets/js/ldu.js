@@ -541,6 +541,233 @@ function lduRenderDeviceBrand() {
   }).join('');
 }
 
+/* ── EXPORT EXCEL: DAFTAR TOKO PER BRAND DEVICE ── */
+function lduExportDeviceBrandExcel() {
+  var sel = document.getElementById('ldu-devicebrand-select');
+  var brand = sel ? sel.value : '';
+  if (!brand) { lduToast('Pilih brand device terlebih dahulu.'); return; }
+
+  var stores = _lduAllData
+    .map(function(d) { return { row: d, qty: parseInt(d[brand]) || 0 }; })
+    .filter(function(x) { return x.qty > 0; })
+    .sort(function(a, b) { return b.qty - a.qty; });
+
+  if (!stores.length) { lduToast('Tidak ada toko dengan unit LDU brand ' + brand + '.'); return; }
+
+  var rows = stores.map(function(x) {
+    var d = x.row;
+    var rec = { 'Plant Code': d['Plant Code'] || '', 'Nama Toko': d['Store Name'] || '', 'Tipe Toko': CONFIG.detectBrandToko(d['Store Name']) };
+    rec['Unit ' + brand] = x.qty;
+    rec['Total LDU'] = CONFIG.calcTotalLDU(d);
+    rec['Last Submit'] = d['Last Submit'] || '';
+    return rec;
+  });
+
+  var ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = [{ wch: 12 }, { wch: 36 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 14 }];
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, brand.substring(0, 28));
+
+  var dateStr = new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(wb, 'ERA-LDU-' + brand.replace(/[^a-zA-Z0-9]/g, '-') + '-' + dateStr + '.xlsx');
+  lduToast('✅ Excel berhasil diunduh');
+}
+
+/* ── EXPORT PDF: FOTO LDU PER BRAND DEVICE (lintas toko) ── */
+var _LDU_PDF_W = 1920, _LDU_PDF_H = 1080, _LDU_PDF_BLUE = '#0a4fb0';
+
+function _lduPdfRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+function _lduPdfFileId(url) {
+  var m = String(url || '').match(/\/d\/([^\/?]+)/);
+  return m ? m[1] : '';
+}
+function _lduPdfLoadImg(url) {
+  return new Promise(function(resolve) {
+    var BACKOFFS = [1500, 3000]; // ms — Google CDN rate-limit (429) perlu jeda lebih lama antar percobaan
+    function tryLoad(attempt) {
+      var img = new Image();
+      img.crossOrigin = 'anonymous';
+      var tid = setTimeout(function() { img.src = ''; resolve(null); }, 25000);
+      img.onload  = function() { clearTimeout(tid); resolve(img); };
+      img.onerror = function() {
+        clearTimeout(tid);
+        if (attempt < BACKOFFS.length) setTimeout(function() { tryLoad(attempt + 1); }, BACKOFFS[attempt]);
+        else resolve(null);
+      };
+      img.src = url;
+    }
+    tryLoad(0);
+  });
+}
+/* Loader dengan batas concurrency global + jeda antar-request — tanpa ini,
+   memuat 100+ foto sekaligus dari lh3.googleusercontent.com kena rate-limit (429)
+   dan semua foto gagal (fallback ke placeholder kosong). */
+function _lduPdfLoadImagesThrottled(tasks, concurrency, onProgress) {
+  var queue = tasks.slice();
+  var done = 0;
+  function worker() {
+    var t = queue.shift();
+    if (!t) return Promise.resolve();
+    return _lduPdfLoadImg(t.url).then(function(img) {
+      t.item[t.slot] = img;
+      done++;
+      if (onProgress) onProgress(done, tasks.length);
+      return new Promise(function(r) { setTimeout(r, 150); }).then(worker);
+    });
+  }
+  var workers = [];
+  for (var i = 0; i < concurrency; i++) workers.push(worker());
+  return Promise.all(workers);
+}
+function _lduPdfCover(ctx, img, x, y, w, h) {
+  var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  if (!iw || !ih) return;
+  var scale = Math.max(w / iw, h / ih);
+  ctx.drawImage(img, x + (w - iw * scale) / 2, y + (h - ih * scale) / 2, iw * scale, ih * scale);
+}
+
+function _lduPdfBuildPage(items, brand, pageNum, totalPages) {
+  var FONT = 'Inter, -apple-system, "Segoe UI", Arial, sans-serif';
+  var COLS = 3, GAP = 12, PAD = 24, titleH = 64, HEAD = 46;
+
+  var canvas = document.createElement('canvas');
+  canvas.width = _LDU_PDF_W; canvas.height = _LDU_PDF_H;
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#eef2f7'; ctx.fillRect(0, 0, _LDU_PDF_W, _LDU_PDF_H);
+
+  var months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  var now = new Date();
+  var monthLabel = months[now.getMonth()] + ' ' + now.getFullYear();
+  var pgSuffix = totalPages > 1 ? '  (' + pageNum + '/' + totalPages + ')' : '';
+  var title = 'Foto LDU — ' + brand + pgSuffix;
+
+  ctx.font = '800 30px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  var tw = Math.min(_LDU_PDF_W - 60, Math.round(ctx.measureText(title).width) + 100);
+  _lduPdfRoundRect(ctx, (_LDU_PDF_W - tw) / 2, PAD, tw, titleH, 12);
+  ctx.fillStyle = _LDU_PDF_BLUE; ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillText(title, _LDU_PDF_W / 2, PAD + titleH / 2 + 1, tw - 40);
+  ctx.font = '600 20px ' + FONT; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,.65)';
+  ctx.fillText(monthLabel, _LDU_PDF_W - PAD - 10, PAD + titleH / 2 + 1);
+
+  var rows = Math.ceil(items.length / COLS);
+  var gridTop = PAD + titleH + 12, gridBot = _LDU_PDF_H - PAD - 10;
+  var fh = Math.floor((gridBot - gridTop - (rows - 1) * GAP) / rows);
+  var fw = Math.floor((_LDU_PDF_W - 2 * PAD - (COLS - 1) * GAP) / COLS);
+  var photoAreaH = fh - HEAD, vertPad = 8;
+  var photoH = photoAreaH - vertPad * 2;
+  var photoW = Math.floor(photoH * 3 / 4);
+  var horizGap = 10, totalPhotoW = photoW * 2 + horizGap;
+  if (totalPhotoW > fw - 8) { photoW = Math.floor((fw - 8 - horizGap) / 2); photoH = Math.floor(photoW * 4 / 3); totalPhotoW = photoW * 2 + horizGap; }
+
+  items.forEach(function(item, i) {
+    var row2 = Math.floor(i / COLS), col = i % COLS;
+    var inRow = Math.min(COLS, items.length - row2 * COLS);
+    var rowW = inRow * fw + (inRow - 1) * GAP;
+    var x = Math.round((_LDU_PDF_W - rowW) / 2 + col * (fw + GAP));
+    var y = gridTop + row2 * (fh + GAP);
+
+    _lduPdfRoundRect(ctx, x, y, fw, fh, 10); ctx.fillStyle = _LDU_PDF_BLUE; ctx.fill();
+
+    ctx.font = '700 17px ' + FONT; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(item.storeName.toUpperCase(), x + fw / 2, y + 18, fw - 20);
+    ctx.font = '600 14px ' + FONT; ctx.fillStyle = 'rgba(255,255,255,.6)';
+    ctx.fillText(item.plantCode, x + fw / 2, y + 38, fw - 20);
+
+    var photoY = y + HEAD + vertPad;
+    var photo1X = x + Math.floor((fw - totalPhotoW) / 2);
+    var photo2X = photo1X + photoW + horizGap;
+
+    [[photo1X, item.img1, 'Foto 1'], [photo2X, item.img2, 'Foto 2']].forEach(function(slot) {
+      var px = slot[0], pimg = slot[1], plabel = slot[2];
+      ctx.save();
+      _lduPdfRoundRect(ctx, px, photoY, photoW, photoH, 6); ctx.clip();
+      if (pimg) { _lduPdfCover(ctx, pimg, px, photoY, photoW, photoH); }
+      else {
+        ctx.fillStyle = '#1e3a8a'; ctx.fillRect(px, photoY, photoW, photoH);
+        ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.font = '500 12px ' + FONT;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(plabel, px + photoW / 2, photoY + photoH / 2);
+      }
+      ctx.restore();
+    });
+  });
+
+  return canvas;
+}
+
+async function lduExportDeviceBrandPdf() {
+  if (!window.jspdf) { lduToast('⚠️ Pustaka PDF belum termuat. Muat ulang halaman.'); return; }
+  var sel = document.getElementById('ldu-devicebrand-select');
+  var brand = sel ? sel.value : '';
+  if (!brand) { lduToast('Pilih brand device terlebih dahulu.'); return; }
+
+  var stores = _lduAllData
+    .map(function(d) { return { row: d, qty: parseInt(d[brand]) || 0 }; })
+    .filter(function(x) { return x.row[brand + '_LDU_Foto'] || x.row[brand + '_LDU2_Foto']; })
+    .sort(function(a, b) { return b.qty - a.qty; });
+
+  if (!stores.length) { lduToast('Belum ada foto LDU untuk brand ' + brand + '.'); return; }
+
+  var btn = document.getElementById('ldu-devicebrand-pdf');
+  var origHtml = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '⏳ Memproses…'; }
+
+  try {
+    var items = stores.map(function(x) {
+      var d = x.row;
+      return {
+        storeName: d['Store Name'] || '—',
+        plantCode: d['Plant Code'] || '',
+        url1: d[brand + '_LDU_Foto']  || '',
+        url2: d[brand + '_LDU2_Foto'] || '',
+        img1: null, img2: null
+      };
+    });
+
+    var tasks = [];
+    items.forEach(function(item) {
+      if (item.url1) { var f1 = _lduPdfFileId(item.url1); if (f1) tasks.push({ item: item, slot: 'img1', url: 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(f1) + '=w800' }); }
+      if (item.url2) { var f2 = _lduPdfFileId(item.url2); if (f2) tasks.push({ item: item, slot: 'img2', url: 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(f2) + '=w800' }); }
+    });
+
+    await _lduPdfLoadImagesThrottled(tasks, 4, function(done, total) {
+      if (btn) btn.innerHTML = '⏳ Memuat foto ' + done + '/' + total + '…';
+    });
+
+    var PER_PAGE = 6;
+    var pages = [];
+    for (var i = 0; i < items.length; i += PER_PAGE) pages.push(items.slice(i, i + PER_PAGE));
+    var doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'px', format: [_LDU_PDF_W, _LDU_PDF_H], compress: true });
+    for (var p = 0; p < pages.length; p++) {
+      var c = _lduPdfBuildPage(pages[p], brand, p + 1, pages.length);
+      if (p > 0) doc.addPage();
+      doc.addImage(c.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, _LDU_PDF_W, _LDU_PDF_H);
+    }
+    var d = new Date();
+    var ymd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    doc.save('ERA-LDU-FOTO-' + brand.replace(/[^a-zA-Z0-9]/g, '-') + '-' + ymd + '.pdf');
+    var gagal = tasks.filter(function(t) { return !t.item[t.slot]; }).length;
+    lduToast('✅ PDF berhasil diunduh (' + pages.length + ' hal.)' + (gagal ? ' · ' + gagal + ' foto gagal dimuat' : ''));
+  } catch (err) {
+    lduToast('⚠️ Export PDF gagal: ' + err.message);
+    console.error(err);
+  }
+
+  if (btn) { btn.disabled = false; btn.innerHTML = origHtml; if (window.lucide) window.lucide.createIcons(); }
+}
+
 /* ── FILTERS ── */
 function lduComputeBase() {
   var search = ((document.getElementById('ldu-search')||{}).value||'').toLowerCase();

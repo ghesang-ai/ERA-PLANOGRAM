@@ -8,6 +8,7 @@
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     /* ── PAGE-SPECIFIC: LDU ── */
 
@@ -445,10 +446,16 @@
       <span class="era-caption" id="ldu-devicebrand-count"></span>
     </div>
     <div style="background:var(--era-surface);border:1px solid var(--era-border);border-radius:var(--era-radius-lg);padding:20px 22px;box-shadow:var(--era-shadow-xs)">
-      <div style="margin-bottom:14px">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
         <select class="ldu-toolbar-select ldu-devicebrand-select" id="ldu-devicebrand-select" aria-label="Pilih brand device">
           <option value="">Pilih brand device…</option>
         </select>
+        <button class="era-btn era-btn-secondary" id="ldu-devicebrand-excel" onclick="lduExportDeviceBrandExcel()" style="white-space:nowrap">
+          <i data-lucide="file-spreadsheet"></i> Excel
+        </button>
+        <button class="era-btn era-btn-secondary" id="ldu-devicebrand-pdf" onclick="lduExportDeviceBrandPdf()" style="white-space:nowrap">
+          <i data-lucide="file-text"></i> PDF
+        </button>
       </div>
       <div class="ldu-belum-list" id="ldu-devicebrand-list">
         <div class="ldu-state-cell" id="ldu-devicebrand-empty">Pilih brand device di atas untuk melihat daftar toko yang memiliki unit LDU brand tersebut, diurutkan dari jumlah unit terbanyak.</div>
@@ -653,7 +660,7 @@
 
 <script src="assets/js/config.js?v=4"></script>
 <script src="assets/js/era-ui.js"></script>
-<script src="assets/js/ldu.js?v=2"></script>
+<script src="assets/js/ldu.js?v=3"></script>
 <script>
   /* Menu toggle */
   (function() {
