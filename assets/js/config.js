@@ -9,9 +9,12 @@ const CONFIG = {
   SUBMIT_WINDOW_START: '2026-08-01',
 
   // Daftar semua kolom brand LDU (urutan sesuai Google Form)
+  // ZTE & ITELL ditambahkan Des 2026 — brand smartphone yang muncul di data stock SAP
+  // tapi belum ada di form; backend (Code.gs) auto-buat kolom sheet baru dari nama field ini.
   BRAND_LDU_COLUMNS: [
     'Apple', 'Samsung', 'Oppo', 'Vivo', 'Xiaomi', 'Infinix', 'Honor',
     'Realme', 'Tecno', 'Sharp', 'IQOO', 'Huawei', 'Motorola', 'Advan',
+    'ZTE', 'ITELL',
     'Apple Macbook', 'Acer Laptop', 'Asus Laptop', 'HP Laptop',
     'Huawei Laptop', 'Lenovo Laptop', 'Others Laptop',
     'Samsung CE', 'Xiaomi CE', 'Infinix CE', 'Toshiba CE', 'LG CE',

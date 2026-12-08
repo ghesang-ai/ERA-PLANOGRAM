@@ -352,6 +352,7 @@
       <div id="ldu-menu-panel" class="era-menu-panel" hidden role="menu">
         <a href="reminder.html?modul=ldu"  class="era-menu-item" role="menuitem"><i data-lucide="bell"></i> Kirim Reminder LDU</a>
         <a href="issues.html"              class="era-menu-item" role="menuitem"><i data-lucide="triangle-alert"></i> Device Issues</a>
+        <a href="ldu-stock.html"           class="era-menu-item" role="menuitem"><i data-lucide="bar-chart-3"></i> Analisis Stock LDU per Brand</a>
         <button class="era-menu-item" onclick="lduExportExcel()" role="menuitem"><i data-lucide="download"></i> Export Excel</button>
       </div>
     </div>
@@ -553,7 +554,7 @@
       <span class="ldu-filter-count" id="ldu-filter-count">—</span>
       <div class="ldu-view-toggle era-desktop-only">
         <button class="ldu-view-btn active" id="ldu-btn-summary" onclick="lduSetView('summary')">Summary</button>
-        <button class="ldu-view-btn" id="ldu-btn-full" onclick="lduSetView('full')">Full 32 Brand</button>
+        <button class="ldu-view-btn" id="ldu-btn-full" onclick="lduSetView('full')">Full Brand</button>
       </div>
       <button class="era-btn era-btn-secondary era-desktop-only" onclick="lduExportExcel()" style="height:36px;font-size:12px;white-space:nowrap">
         <i data-lucide="download"></i> Export
@@ -624,7 +625,7 @@
 
 <div id="era-toast" class="era-toast" role="status" aria-live="polite" hidden></div>
 
-<script src="assets/js/config.js?v=3"></script>
+<script src="assets/js/config.js?v=4"></script>
 <script src="assets/js/era-ui.js"></script>
 <script src="assets/js/ldu.js?v=1"></script>
 <script>

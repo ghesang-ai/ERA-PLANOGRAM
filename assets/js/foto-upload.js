@@ -29,7 +29,7 @@ function compressImage(file, maxKB, callback) {
   reader.readAsDataURL(file);
 }
 
-// Render accordion Step 3 — semua 32 brand dari CONFIG.BRAND_LDU_COLUMNS,
+// Render accordion Step 3 — semua brand dari CONFIG.BRAND_LDU_COLUMNS,
 // hanya expand brand yang ada di brandsWithCount
 function buildFotoAccordion(brandsWithCount) {
   _fotoData = {};
@@ -45,7 +45,7 @@ function buildFotoAccordion(brandsWithCount) {
   var countMap = {};
   brandsWithCount.forEach(function(b) { countMap[b.name] = b.count; });
 
-  // Tampilkan semua 32 brand, bukan hanya yang terpilih
+  // Tampilkan semua brand di CONFIG.BRAND_LDU_COLUMNS, bukan hanya yang terpilih
   var allBrands = (typeof CONFIG !== 'undefined' && CONFIG.BRAND_LDU_COLUMNS)
     ? CONFIG.BRAND_LDU_COLUMNS
     : brandsWithCount.map(function(b) { return b.name; });

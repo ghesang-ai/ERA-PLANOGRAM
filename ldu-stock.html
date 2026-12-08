@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id" data-era-page="ldu-stock">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Analisis Stock LDU — ERA-PLANOGRAM</title>
+  <link rel="stylesheet" href="assets/css/era-ui.css">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    /* ── PAGE-SPECIFIC: LDU STOCK ANALYSIS ── */
+
+    .stock-intro {
+      background: linear-gradient(110deg, #eaf7ff, #f5fbff);
+      border: 1px solid #c7e3f6;
+      border-radius: var(--era-radius-lg);
+      padding: 18px 24px;
+    }
+    .stock-intro h1 { font-size: 20px; font-weight: 700; letter-spacing: -.5px; margin-bottom: 4px; }
+    .stock-intro p  { font-size: 13px; color: var(--era-muted); margin: 0; }
+
+    /* Dropzone */
+    .stock-dropzone {
+      border: 1.5px dashed var(--era-border);
+      border-radius: var(--era-radius-lg);
+      background: var(--era-surface);
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .stock-dropzone:hover, .stock-dropzone.dragover { border-color: var(--era-blue); background: var(--era-ice); }
+    .stock-dropzone svg { color: var(--era-blue); margin: 0 auto 10px; display: block; }
+    .stock-dropzone-title { font-size: 14px; font-weight: 600; color: var(--era-navy); margin-bottom: 4px; }
+    .stock-dropzone-sub { font-size: 12px; color: var(--era-muted); }
+    .stock-demo-toggle {
+      display: flex; align-items: center; gap: 8px; justify-content: center;
+      margin-top: 14px; font-size: 12px; color: var(--era-secondary);
+    }
+
+    /* KPI */
+    .stock-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--era-gap); }
+    .stock-kpi {
+      background: var(--era-surface); border: 1px solid var(--era-border);
+      border-radius: var(--era-radius-lg); padding: 16px 18px; box-shadow: var(--era-shadow-xs);
+    }
+    .stock-kpi-label { font-size: 12px; font-weight: 500; color: var(--era-muted); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .stock-kpi-label svg { color: var(--era-blue); width: 15px; height: 15px; }
+    .stock-kpi-value { font-size: 24px; font-weight: 700; color: var(--era-navy); font-variant-numeric: tabular-nums; }
+    .stock-kpi-value.small { font-size: 13px; font-weight: 600; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Toolbar */
+    .stock-toolbar {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: var(--era-surface); border: 1px solid var(--era-border);
+      border-radius: var(--era-radius); padding: 12px 14px;
+    }
+    .stock-toolbar select, .stock-toolbar input[type="search"] {
+      padding: 8px 10px; border: 1px solid var(--era-border); border-radius: var(--era-radius);
+      font-size: 13px; color: var(--era-secondary); background: var(--era-bg); outline: none;
+    }
+    .stock-toolbar select:focus, .stock-toolbar input:focus { border-color: var(--era-blue); background: white; }
+    .stock-toolbar .stock-brand-select { flex: 1.4; min-width: 220px; }
+    .stock-toolbar input[type="search"] { flex: 1; min-width: 160px; }
+    .stock-export-row { display: flex; gap: 8px; margin-left: auto; }
+
+    /* Overview table */
+    .stock-brand-link {
+      background: none; border: none; padding: 0; color: var(--era-blue); font-weight: 600;
+      font-size: 13px; cursor: pointer; text-align: left;
+    }
+    .stock-brand-link:hover { text-decoration: underline; }
+
+    /* Table */
+    .stock-table-wrap {
+      background: var(--era-surface); border: 1px solid var(--era-border);
+      border-radius: var(--era-radius-lg); overflow: hidden; box-shadow: var(--era-shadow-xs);
+    }
+    .stock-table-scroll { overflow-x: auto; max-height: 520px; overflow-y: auto; }
+    .stock-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .stock-table th {
+      position: sticky; top: 0; z-index: 1;
+      text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px;
+      color: var(--era-muted); background: var(--era-bg); padding: 10px 14px;
+      border-bottom: 1px solid var(--era-border); white-space: nowrap;
+    }
+    .stock-table td { padding: 10px 14px; border-bottom: 1px solid var(--era-border); vertical-align: middle; }
+    .stock-table tr:last-child td { border-bottom: 0; }
+    .stock-table tr:hover td { background: var(--era-bg); }
+    .stock-col-num { text-align: center; font-variant-numeric: tabular-nums; color: var(--era-secondary); }
+    .stock-col-store { font-weight: 500; word-break: break-word; }
+    .stock-col-total { font-weight: 700; text-align: center; color: var(--era-navy); font-variant-numeric: tabular-nums; }
+    .stock-table code { font-size: 11px; background: var(--era-bg); border: 1px solid var(--era-border); border-radius: 4px; padding: 2px 6px; font-family: monospace; }
+    .stock-state-cell { text-align: center; padding: 32px 16px; color: var(--era-muted); font-size: 13px; }
+
+    .stock-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 10px; flex-wrap: wrap; }
+    .stock-section-head h2 { font-size: 16px; font-weight: 700; color: var(--era-navy); margin: 0; }
+    .stock-section-sub { font-size: 12px; color: var(--era-muted); }
+
+    .stock-empty {
+      text-align: center; padding: 48px 20px; color: var(--era-muted);
+    }
+
+    @media (max-width: 767px) {
+      .stock-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .stock-toolbar { flex-direction: column; align-items: stretch; }
+      .stock-export-row { margin-left: 0; width: 100%; }
+      .stock-export-row .era-btn { flex: 1; }
+      .stock-table-wrap { border-radius: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header class="era-header">
+  <a href="ldu-dashboard.html" class="era-header-back">
+    <i data-lucide="arrow-left"></i>
+  </a>
+  <div class="era-header-logo" aria-hidden="true">
+    <i data-lucide="layout-grid"></i>
+  </div>
+  <div class="era-header-brand">
+    <span class="era-header-name">ERA-PLANOGRAM</span>
+    <span class="era-header-sub">Analisis Stock LDU · Region 5</span>
+  </div>
+  <div class="era-header-actions">
+    <a href="ldu-dashboard.html" class="era-btn era-btn-secondary era-desktop-only">
+      <i data-lucide="smartphone"></i> LDU Monitoring
+    </a>
+  </div>
+</header>
+
+<!-- ── MAIN ── -->
+<main class="era-page" id="stock-main">
+
+  <section class="stock-intro">
+    <h1>Analisis Stock LDU per Brand &amp; Toko</h1>
+    <p>Upload file stock LDU mingguan (export SAP, Sheet1, kolom "Brand Name") untuk menjawab pertanyaan seperti:
+      <em>"Brand Oppo LDU-nya ada di toko Erafone mana saja?"</em> — lalu export hasilnya ke Excel atau PDF.
+      Data diproses langsung di browser, tidak dikirim ke server manapun.</p>
+  </section>
+
+  <!-- Upload -->
+  <section aria-labelledby="stock-upload-title">
+    <div class="stock-section-head">
+      <h2 id="stock-upload-title">1. Upload File Stock</h2>
+      <span class="stock-section-sub">Format .xlsx / .xls, kolom wajib: Plant, Name 1, Brand Name, Quantity, Stor. Loc.</span>
+    </div>
+    <div class="stock-dropzone" id="stock-dropzone">
+      <input type="file" id="stock-file-input" accept=".xlsx,.xls" hidden>
+      <i data-lucide="upload-cloud" width="32" height="32"></i>
+      <div class="stock-dropzone-title">Klik atau tarik file ke sini</div>
+      <div class="stock-dropzone-sub">Contoh: "LDU All Region 5 Week 49.xlsx"</div>
+      <label class="stock-demo-toggle" onclick="event.stopPropagation()">
+        <input type="checkbox" id="stock-demo-only" checked onchange="stockOnDemoToggle(this.checked)">
+        Hanya hitung unit DEMO/LDU (Stor. Loc. 1004) — kecualikan stock gudang biasa (GOOD STOCK)
+      </label>
+    </div>
+  </section>
+
+  <!-- Empty state -->
+  <div class="stock-empty" id="stock-empty-state">
+    <i data-lucide="file-spreadsheet" style="color:var(--era-border);width:40px;height:40px;margin:0 auto 10px;display:block"></i>
+    Belum ada file yang diupload. Upload file stock di atas untuk mulai menganalisis.
+  </div>
+
+  <!-- Content (hidden until a file is parsed) -->
+  <div id="stock-content" hidden>
+
+    <!-- KPI -->
+    <section aria-labelledby="stock-kpi-title" style="margin-top:4px">
+      <div class="stock-kpi-grid">
+        <div class="stock-kpi">
+          <div class="stock-kpi-label"><i data-lucide="smartphone"></i>Total Unit LDU</div>
+          <div class="stock-kpi-value" id="stock-kpi-unit">—</div>
+        </div>
+        <div class="stock-kpi">
+          <div class="stock-kpi-label"><i data-lucide="tags"></i>Brand Terdeteksi</div>
+          <div class="stock-kpi-value" id="stock-kpi-brand">—</div>
+        </div>
+        <div class="stock-kpi">
+          <div class="stock-kpi-label"><i data-lucide="store"></i>Toko Ada LDU</div>
+          <div class="stock-kpi-value" id="stock-kpi-toko">—</div>
+        </div>
+        <div class="stock-kpi">
+          <div class="stock-kpi-label"><i data-lucide="file-clock"></i>Sumber File</div>
+          <div class="stock-kpi-value small" id="stock-kpi-file">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter toolbar -->
+    <section aria-labelledby="stock-filter-title" style="margin-top:20px">
+      <div class="stock-section-head">
+        <h2 id="stock-filter-title">2. Pilih Brand &amp; Filter Toko</h2>
+      </div>
+      <div class="stock-toolbar">
+        <select class="stock-brand-select" id="stock-filter-brand" onchange="stockOnFilterChange()">
+          <option value="">— Pilih brand —</option>
+        </select>
+        <select id="stock-filter-storetype" onchange="stockOnFilterChange()">
+          <option value="">Semua Tipe Toko</option>
+        </select>
+        <select id="stock-filter-category" onchange="stockOnFilterChange()">
+          <option value="">Semua Kategori</option>
+          <option value="Device">Device</option>
+          <option value="Accessories">Accessories</option>
+          <option value="CE">CE</option>
+          <option value="Laptop">Laptop</option>
+        </select>
+        <input type="search" id="stock-search" placeholder="Cari nama toko / plant code…" oninput="stockOnFilterChange()">
+        <button class="era-btn era-btn-ghost" onclick="stockResetFilter()">
+          <i data-lucide="rotate-ccw"></i> Reset
+        </button>
+        <div class="stock-export-row">
+          <button class="era-btn era-btn-secondary" onclick="stockExportExcel()">
+            <i data-lucide="file-spreadsheet"></i> Export Excel
+          </button>
+          <button class="era-btn era-btn-primary" onclick="stockExportPdf()">
+            <i data-lucide="file-text"></i> Export PDF
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Overview (semua brand) -->
+    <section aria-labelledby="stock-overview-title" id="stock-overview-section" style="margin-top:20px">
+      <div class="stock-section-head">
+        <h2 id="stock-overview-title">Ringkasan Semua Brand</h2>
+        <span class="stock-section-sub">Klik nama brand untuk melihat sebaran tokonya</span>
+      </div>
+      <div class="stock-table-wrap">
+        <div class="stock-table-scroll">
+          <table class="stock-table">
+            <thead>
+              <tr><th>No</th><th>Brand</th><th>Jumlah Toko</th><th>Total Unit</th></tr>
+            </thead>
+            <tbody id="stock-overview-tbody">
+              <tr><td colspan="4" class="stock-state-cell">Memuat…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detail per brand -->
+    <section aria-labelledby="stock-detail-title" id="stock-detail-section" style="margin-top:20px" hidden>
+      <div class="stock-section-head">
+        <h2 id="stock-detail-title"><span id="stock-detail-brand-title">—</span></h2>
+        <span class="stock-section-sub" id="stock-detail-count">—</span>
+      </div>
+      <div class="stock-table-wrap">
+        <div class="stock-table-scroll">
+          <table class="stock-table">
+            <thead>
+              <tr><th>No</th><th>Plant Code</th><th>Nama Toko</th><th>Tipe Toko</th><th>Artikel</th><th>Jumlah Unit</th></tr>
+            </thead>
+            <tbody id="stock-detail-tbody">
+              <tr><td colspan="6" class="stock-state-cell">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <p class="ldu-foot" style="text-align:center;color:var(--era-muted);font-size:12px;margin-top:24px;padding-bottom:8px">
+    ERA-PLANOGRAM · Analisis Stock LDU · RMO Erajaya Digital Region 5
+  </p>
+
+</main>
+
+<!-- Mobile bottom nav -->
+<nav class="era-bottom-nav" aria-label="Navigasi utama">
+  <div class="era-nav-items">
+    <button class="era-nav-btn" onclick="location.href='index.html'">
+      <i data-lucide="house"></i><span>Home</span>
+    </button>
+    <button class="era-nav-btn" onclick="location.href='ldu-dashboard.html'">
+      <i data-lucide="smartphone"></i><span>LDU</span>
+    </button>
+    <button class="era-nav-btn active" aria-current="page">
+      <i data-lucide="bar-chart-3"></i><span>Stock</span>
+    </button>
+    <button class="era-nav-btn" onclick="location.href='submit.html'">
+      <i data-lucide="clipboard-pen-line"></i><span>Input</span>
+    </button>
+  </div>
+</nav>
+
+<div id="era-toast" class="era-toast" role="status" aria-live="polite" hidden></div>
+
+<script src="assets/js/era-ui.js"></script>
+<script>
+  // Isi filter tipe toko setelah ldu-stock.js (yang punya STOCK_STORE_TYPES) dimuat
+  window.addEventListener('DOMContentLoaded', function() {
+    var sel = document.getElementById('stock-filter-storetype');
+    if (sel && window.STOCK_STORE_TYPES) {
+      STOCK_STORE_TYPES.forEach(function(t) {
+        var opt = document.createElement('option');
+        opt.value = t; opt.textContent = t;
+        sel.appendChild(opt);
+      });
+    }
+    if (window.lucide) window.lucide.createIcons();
+  });
+</script>
+<script src="assets/js/ldu-stock.js?v=1"></script>
+</body>
+</html>
