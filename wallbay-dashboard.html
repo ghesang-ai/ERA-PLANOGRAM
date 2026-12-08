@@ -103,6 +103,7 @@
       color: var(--era-muted);
     }
     .wb-photo-status { font-size: 10px; font-weight: 600; }
+    .wb-photo-dim { font-size: 9px; color: var(--era-blue); font-weight: 600; white-space: nowrap; }
 
     /* Pagination */
     .wb-pagination { display: flex; justify-content: center; gap: 6px; padding: 16px; flex-wrap: wrap; }
@@ -144,6 +145,7 @@
     #wb-sheet-handle { width: 40px; height: 4px; background: var(--era-border); border-radius: 2px; margin: 0 auto 16px; }
     #wb-sheet img { width: 100%; border-radius: 10px; object-fit: contain; max-height: 60vh; }
     #wb-sheet-label { font-size: 14px; font-weight: 600; color: var(--era-navy); margin-bottom: 12px; }
+    #wb-sheet-dim { font-size: 13px; font-weight: 600; color: var(--era-blue); text-align: center; margin-top: 10px; }
 
     /* Mobile sticky chips */
     .wb-mobile-chips {
@@ -177,6 +179,7 @@
     .wb-store-photo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
     .wb-store-photo-brand-label { font-size: 10px; font-weight: 600; color: var(--era-muted); margin-bottom: 4px; }
     .wb-store-photo-thumbs { display: flex; gap: 4px; }
+    .wb-store-photo-dim { font-size: 9px; color: var(--era-blue); font-weight: 600; margin-top: 3px; }
 
     /* Section header */
     .wb-section-head { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 12px; }
@@ -491,6 +494,7 @@
     <div id="wb-sheet-handle"></div>
     <div id="wb-sheet-label"></div>
     <img id="wb-sheet-img" src="" alt="Foto Wallbay">
+    <div id="wb-sheet-dim"></div>
   </div>
 </div>
 
@@ -504,7 +508,7 @@
 <script src="assets/js/config.js"></script>
 <script src="assets/js/rak-common.js"></script>
 <script src="assets/js/era-ui.js"></script>
-<script src="assets/js/wallbay-dashboard.js?v=1"></script>
+<script src="assets/js/wallbay-dashboard.js?v=2"></script>
 <script>
   lucide.createIcons();
 

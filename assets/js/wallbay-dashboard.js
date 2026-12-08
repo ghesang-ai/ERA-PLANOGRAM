@@ -531,6 +531,8 @@ function wbToggleInspector(code) {
     var thumb2 = pb.url2 ? wbThumbUrl(pb.url2) : '';
     var statusCls = pb.filled === 2 ? 'success' : pb.filled === 1 ? 'warning' : 'danger';
     var statusText = pb.filled === 2 ? '✓' : pb.filled + '/2';
+    var hasDim = pb.lebar && pb.tinggi;
+    var dimText = wbDimText(pb);
     html += '<div class="wb-photo-brand">' +
       '<div class="wb-photo-brand-label">' + rakEsc(pb.brand.substring(0,7)) + '</div>' +
       '<div class="wb-photo-thumbs">';
@@ -538,7 +540,7 @@ function wbToggleInspector(code) {
     // Photo 1
     if (thumb1) {
       html += '<img class="wb-thumb" src="' + thumb1 + '" alt="' + rakEsc(pb.brand) + ' Wallbay 1"' +
-        ' onclick="wbOpenPhoto(\'' + encodeURIComponent(pb.url1) + '\',\'' + rakEsc(pb.brand) + ' - Wallbay 1\')"' +
+        ' onclick="wbOpenPhoto(\'' + encodeURIComponent(pb.url1) + '\',\'' + rakEsc(pb.brand) + ' - Wallbay 1\',\'' + rakEsc(dimText) + '\')"' +
         ' onerror="this.src=\'\';this.className=\'wb-thumb-empty\';this.innerHTML=\'?\';">';
     } else {
       html += '<div class="wb-thumb-empty" title="Foto 1 belum ada"><i data-lucide="image-off" style="width:16px;height:16px"></i></div>';
@@ -547,13 +549,15 @@ function wbToggleInspector(code) {
     // Photo 2
     if (thumb2) {
       html += '<img class="wb-thumb" src="' + thumb2 + '" alt="' + rakEsc(pb.brand) + ' Wallbay 2"' +
-        ' onclick="wbOpenPhoto(\'' + encodeURIComponent(pb.url2) + '\',\'' + rakEsc(pb.brand) + ' - Wallbay 2\')"' +
+        ' onclick="wbOpenPhoto(\'' + encodeURIComponent(pb.url2) + '\',\'' + rakEsc(pb.brand) + ' - Wallbay 2\',\'' + rakEsc(dimText) + '\')"' +
         ' onerror="this.src=\'\';this.className=\'wb-thumb-empty\';">';
     } else {
       html += '<div class="wb-thumb-empty" title="Foto 2 belum ada"><i data-lucide="image-off" style="width:16px;height:16px"></i></div>';
     }
 
-    html += '</div><span class="wb-photo-status ' + statusCls + '">' + statusText + '</span></div>';
+    html += '</div><span class="wb-photo-status ' + statusCls + '">' + statusText + '</span>' +
+      (hasDim ? '<span class="wb-photo-dim">' + rakEsc(pb.lebar + '×' + pb.tinggi) + '</span>' : '') +
+      '</div>';
   });
 
   html += '</div></td></tr>';
@@ -564,18 +568,20 @@ function wbToggleInspector(code) {
 }
 
 // ── Open photo (lightbox / bottom sheet) ────────────────────────────
-function wbOpenPhoto(encodedUrl, label) {
+function wbOpenPhoto(encodedUrl, label, dimText) {
   var url = decodeURIComponent(encodedUrl);
   var thumb = wbThumbUrl(url) || url;
   if (window.innerWidth < 768) {
     document.getElementById('wb-sheet-label').textContent = label;
     document.getElementById('wb-sheet-img').src = thumb;
+    document.getElementById('wb-sheet-dim').textContent = dimText || '';
     document.getElementById('wb-sheet').classList.add('open');
     document.body.style.overflow = 'hidden';
   } else {
     document.getElementById('wb-lightbox-img').src = thumb;
     document.getElementById('wb-lightbox-info').innerHTML =
-      label + ' · <a href="' + wbViewUrl(url) + '" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">Buka di Drive ↗</a>';
+      label + (dimText ? ' · <b>' + rakEsc(dimText) + '</b>' : '') +
+      ' · <a href="' + wbViewUrl(url) + '" target="_blank" rel="noopener" style="color:#fff;text-decoration:underline">Buka di Drive ↗</a>';
     document.getElementById('wb-lightbox').classList.add('open');
     document.body.style.overflow = 'hidden';
   }
@@ -625,14 +631,17 @@ function wbRenderCards() {
             d.perBrand.map(function(pb) {
               var thumb1 = pb.url1 ? wbThumbUrl(pb.url1) : '';
               var thumb2 = pb.url2 ? wbThumbUrl(pb.url2) : '';
+              var hasDim = pb.lebar && pb.tinggi;
+              var dimText = wbDimText(pb);
               return '<div>' +
                 '<div class="wb-store-photo-brand-label">' + rakEsc(pb.brand.substring(0,6)) + '</div>' +
                 '<div class="wb-store-photo-thumbs">' +
-                  (thumb1 ? '<img class="wb-thumb" src="' + thumb1 + '" alt="' + rakEsc(pb.brand) + ' 1" style="width:40px;height:40px" onclick="wbOpenPhoto(\'' + encodeURIComponent(pb.url1) + '\',\'' + rakEsc(pb.brand) + ' - Wallbay 1\')">'
+                  (thumb1 ? '<img class="wb-thumb" src="' + thumb1 + '" alt="' + rakEsc(pb.brand) + ' 1" style="width:40px;height:40px" onclick="wbOpenPhoto(\'' + encodeURIComponent(pb.url1) + '\',\'' + rakEsc(pb.brand) + ' - Wallbay 1\',\'' + rakEsc(dimText) + '\')">'
                            : '<div class="wb-thumb-empty" style="width:40px;height:40px"><i data-lucide="image-off" style="width:12px;height:12px"></i></div>') +
-                  (thumb2 ? '<img class="wb-thumb" src="' + thumb2 + '" alt="' + rakEsc(pb.brand) + ' 2" style="width:40px;height:40px" onclick="wbOpenPhoto(\'' + encodeURIComponent(pb.url2) + '\',\'' + rakEsc(pb.brand) + ' - Wallbay 2\')">'
+                  (thumb2 ? '<img class="wb-thumb" src="' + thumb2 + '" alt="' + rakEsc(pb.brand) + ' 2" style="width:40px;height:40px" onclick="wbOpenPhoto(\'' + encodeURIComponent(pb.url2) + '\',\'' + rakEsc(pb.brand) + ' - Wallbay 2\',\'' + rakEsc(dimText) + '\')">'
                            : '<div class="wb-thumb-empty" style="width:40px;height:40px"><i data-lucide="image-off" style="width:12px;height:12px"></i></div>') +
                 '</div>' +
+                (hasDim ? '<div class="wb-store-photo-dim">' + rakEsc(pb.lebar + '×' + pb.tinggi) + '</div>' : '') +
               '</div>';
             }).join('') +
           '</div>';
