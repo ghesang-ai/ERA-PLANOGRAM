@@ -185,6 +185,11 @@
 
     /* Belum submit details */
     .wb-belum-section { background: var(--era-surface); border: 1px solid var(--era-border); border-radius: 12px; overflow: hidden; margin: 16px 0; }
+
+    /* Cari Toko per Brand */
+    .wb-devicebrand-card { background: var(--era-surface); border: 1px solid var(--era-border); border-radius: var(--era-radius-lg); padding: 20px 22px; box-shadow: var(--era-shadow-xs); margin: 16px 0; }
+    .wb-devicebrand-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+    .wb-devicebrand-select { max-width: 280px; }
     .wb-belum-toggle { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; cursor: pointer; }
     .wb-belum-toggle:hover { background: var(--era-bg); }
     .wb-belum-title { font-size: 14px; font-weight: 600; color: var(--era-navy); display: flex; align-items: center; gap: 8px; }
@@ -242,6 +247,8 @@
       .wb-card-list { display: flex; }
       .wb-section-head { padding: 0 16px; }
       .wb-belum-section { margin: 8px 16px; }
+      .wb-devicebrand-card { margin: 8px 16px; border-radius: 0; border-left: none; border-right: none; padding: 16px; }
+      .wb-devicebrand-select { max-width: 100%; }
       .wb-pagination { padding: 12px 16px; }
     }
   </style>
@@ -368,6 +375,30 @@
     </div>
   </div>
 
+  <!-- Cari Toko per Brand -->
+  <section aria-labelledby="wb-devicebrand-title">
+    <div class="wb-section-head">
+      <h2 id="wb-devicebrand-title">Cari Toko per Brand</h2>
+      <span class="era-caption" id="wb-devicebrand-count"></span>
+    </div>
+    <div class="wb-devicebrand-card">
+      <div class="wb-devicebrand-toolbar">
+        <select class="wb-toolbar-select wb-devicebrand-select" id="wb-devicebrand-select" aria-label="Pilih brand Wallbay">
+          <option value="">Pilih brand…</option>
+        </select>
+        <button class="era-btn era-btn-secondary" id="wb-devicebrand-excel" onclick="wbExportBrandExcel()" style="white-space:nowrap">
+          <i data-lucide="file-spreadsheet"></i> Excel
+        </button>
+        <button class="era-btn era-btn-secondary" id="wb-devicebrand-pdf" onclick="wbExportBrandPdf()" style="white-space:nowrap">
+          <i data-lucide="file-text"></i> PDF
+        </button>
+      </div>
+      <div class="wb-belum-list" id="wb-devicebrand-list">
+        <div class="era-state-cell" id="wb-devicebrand-empty">Pilih brand di atas untuk melihat daftar toko yang sudah submit foto Wallbay brand tersebut, lengkap dengan ukuran (lebar × tinggi).</div>
+      </div>
+    </div>
+  </section>
+
   <!-- Toolbar -->
   <div class="wb-toolbar">
     <div class="wb-toolbar-search">
@@ -469,10 +500,11 @@
 <!-- ═══ SCRIPTS ═══════════════════════════════════════════════════════ -->
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/rak-common.js"></script>
 <script src="assets/js/era-ui.js"></script>
-<script src="assets/js/wallbay-dashboard.js"></script>
+<script src="assets/js/wallbay-dashboard.js?v=1"></script>
 <script>
   lucide.createIcons();
 

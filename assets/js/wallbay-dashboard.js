@@ -110,11 +110,13 @@ function wbBuildStores(rows) {
     var perBrand = DISPLAY_BRANDS.map(function(b) {
       var url1 = row[b + '_Wallbay_Foto']  || '';
       var url2 = row[b + '_Wallbay2_Foto'] || '';
+      var lebar  = row[b + '_Wallbay_Lebar']  || '';
+      var tinggi = row[b + '_Wallbay_Tinggi'] || '';
       var f1 = !!url1, f2 = !!url2;
       var filled = (f1 ? 1 : 0) + (f2 ? 1 : 0);
       filledSlots += filled;
       if (filled === 2) completeBrands++;
-      return { brand: b, filled: filled, url1: url1, url2: url2 };
+      return { brand: b, filled: filled, url1: url1, url2: url2, lebar: lebar, tinggi: tinggi };
     });
 
     var pct = rakPct(filledSlots, DISPLAY_BRANDS.length * 2);
@@ -168,6 +170,8 @@ function wbRenderAll() {
   wbRenderBelum(S);
   wbPopulateFilters(S);
   wbApplyFilters();
+  wbPopulateDeviceBrandSelect();
+  wbRenderDeviceBrand();
   lucide.createIcons();
 }
 
@@ -740,4 +744,280 @@ function wbExportExcel() {
   XLSX.utils.book_append_sheet(wb, ws, 'Wallbay');
   var now = new Date(), ymd = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
   XLSX.writeFile(wb, 'ERA-PLANOGRAM-WALLBAY_' + bulan.toUpperCase().replace(/\s+/g, '-') + '_' + ymd + '.xlsx');
+}
+
+// ── Cari Toko per Brand ───────────────────────────────────────────────
+function wbPopulateDeviceBrandSelect() {
+  var sel = document.getElementById('wb-devicebrand-select');
+  if (!sel || sel.options.length > 1) return; // populate once
+  sel.innerHTML = '<option value="">Pilih brand…</option>' +
+    DISPLAY_BRANDS.map(function(b) { return '<option value="' + rakEsc(b) + '">' + rakEsc(b) + '</option>'; }).join('');
+  sel.addEventListener('change', wbRenderDeviceBrand);
+}
+
+function wbDimText(pb) {
+  if (pb.lebar && pb.tinggi) return pb.lebar + ' × ' + pb.tinggi + ' cm';
+  if (pb.lebar) return 'L: ' + pb.lebar + ' cm';
+  if (pb.tinggi) return 'T: ' + pb.tinggi + ' cm';
+  return 'Ukuran belum diisi';
+}
+
+function wbRenderDeviceBrand() {
+  var sel = document.getElementById('wb-devicebrand-select');
+  var brand = sel ? sel.value : '';
+  var listEl = document.getElementById('wb-devicebrand-list');
+  var countEl = document.getElementById('wb-devicebrand-count');
+
+  if (!brand) {
+    listEl.innerHTML = '<div class="era-state-cell" id="wb-devicebrand-empty">Pilih brand di atas untuk melihat daftar toko yang sudah submit foto Wallbay brand tersebut, lengkap dengan ukuran (lebar × tinggi).</div>';
+    countEl.textContent = '';
+    return;
+  }
+
+  var matches = _wb.stores
+    .map(function(d) { return { store: d, pb: d.perBrand.filter(function(x) { return x.brand === brand; })[0] }; })
+    .filter(function(x) { return x.pb && x.pb.filled > 0; })
+    .sort(function(a, b) { return b.pb.filled - a.pb.filled || a.store.name.localeCompare(b.store.name); });
+
+  countEl.textContent = matches.length + ' toko';
+
+  if (!matches.length) {
+    listEl.innerHTML = '<div class="era-state-cell">Belum ada toko yang submit foto Wallbay brand ' + rakEsc(brand) + '.</div>';
+    return;
+  }
+
+  listEl.innerHTML = matches.map(function(x) {
+    var d = x.store, pb = x.pb;
+    var cls = pb.filled === 2 ? 'success' : 'warning';
+    return '<div class="wb-belum-item">' +
+      '<div class="wb-belum-item-info">' +
+        '<div class="wb-belum-item-name">' + rakEsc(d.name) + '</div>' +
+        '<div class="wb-belum-item-meta"><code>' + rakEsc(d.code) + '</code> · ' + rakEsc(d.area) + ' · ' + rakEsc(wbDimText(pb)) + '</div>' +
+      '</div>' +
+      '<span class="era-badge ' + cls + '">' + pb.filled + '/2 foto</span>' +
+    '</div>';
+  }).join('');
+}
+
+function wbExportBrandExcel() {
+  var sel = document.getElementById('wb-devicebrand-select');
+  var brand = sel ? sel.value : '';
+  if (!brand) { EraUI && EraUI.toast && EraUI.toast('Pilih brand terlebih dahulu.'); return; }
+
+  var matches = _wb.stores
+    .map(function(d) { return { store: d, pb: d.perBrand.filter(function(x) { return x.brand === brand; })[0] }; })
+    .filter(function(x) { return x.pb && x.pb.filled > 0; })
+    .sort(function(a, b) { return b.pb.filled - a.pb.filled || a.store.name.localeCompare(b.store.name); });
+
+  if (!matches.length) { EraUI && EraUI.toast && EraUI.toast('Belum ada toko yang submit foto Wallbay brand ' + brand + '.'); return; }
+
+  var rows = matches.map(function(x) {
+    var d = x.store, pb = x.pb;
+    return {
+      'Plant Code': d.code, 'Store Name': d.name, 'Area': d.area,
+      'Lebar (cm)': pb.lebar || '', 'Tinggi (cm)': pb.tinggi || '',
+      'Foto Terisi': pb.filled + '/2', 'Last Submit': d.last ? rakFmtDate(d.last) : ''
+    };
+  });
+
+  var wbk = typeof XLSX !== 'undefined' ? XLSX.utils.book_new() : null;
+  if (!wbk) { alert('XLSX library tidak tersedia.'); return; }
+  var ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = Object.keys(rows[0]).map(function(k) { return { wch: Math.max(k.length + 2, 12) }; });
+  XLSX.utils.book_append_sheet(wbk, ws, brand.replace(/[^a-zA-Z0-9]/g, '-').slice(0, 28));
+  var now = new Date(), ymd = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  XLSX.writeFile(wbk, 'ERA-WALLBAY-BRAND-' + brand.replace(/[^a-zA-Z0-9]/g, '-') + '_' + ymd + '.xlsx');
+}
+
+/* ── Export PDF: foto + ukuran per brand (lintas toko) ───────────────── */
+var _WB_PDF_W = 1920, _WB_PDF_H = 1080, _WB_PDF_BLUE = '#0a4fb0';
+
+function _wbPdfRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function _wbPdfLoadImg(url) {
+  return new Promise(function(resolve) {
+    var BACKOFFS = [1500, 3000];
+    function tryLoad(attempt) {
+      var img = new Image();
+      img.crossOrigin = 'anonymous';
+      var tid = setTimeout(function() { resolve(null); }, 25000);
+      img.onload  = function() { clearTimeout(tid); resolve(img); };
+      img.onerror = function() {
+        clearTimeout(tid);
+        if (attempt < BACKOFFS.length) setTimeout(function() { tryLoad(attempt + 1); }, BACKOFFS[attempt]);
+        else resolve(null);
+      };
+      img.src = url;
+    }
+    tryLoad(0);
+  });
+}
+
+function _wbPdfLoadImagesThrottled(tasks, concurrency, onProgress) {
+  var queue = tasks.slice();
+  var done = 0;
+  function worker() {
+    var t = queue.shift();
+    if (!t) return Promise.resolve();
+    return _wbPdfLoadImg(t.url).then(function(img) {
+      t.item[t.slot] = img;
+      done++;
+      if (onProgress) onProgress(done, tasks.length);
+      return new Promise(function(r) { setTimeout(r, 150); }).then(worker);
+    });
+  }
+  var workers = [];
+  for (var i = 0; i < concurrency; i++) workers.push(worker());
+  return Promise.all(workers);
+}
+
+function _wbPdfCover(ctx, img, x, y, w, h) {
+  var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  if (!iw || !ih) return;
+  var scale = Math.max(w / iw, h / ih);
+  ctx.drawImage(img, x + (w - iw * scale) / 2, y + (h - ih * scale) / 2, iw * scale, ih * scale);
+}
+
+function _wbPdfBuildPage(items, brand, pageNum, totalPages) {
+  var FONT = 'Inter, -apple-system, "Segoe UI", Arial, sans-serif';
+  var COLS = 3, GAP = 12, PAD = 24, titleH = 64, HEAD = 64;
+
+  var canvas = document.createElement('canvas');
+  canvas.width = _WB_PDF_W; canvas.height = _WB_PDF_H;
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#eef2f7'; ctx.fillRect(0, 0, _WB_PDF_W, _WB_PDF_H);
+
+  var months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  var now = new Date();
+  var monthLabel = months[now.getMonth()] + ' ' + now.getFullYear();
+  var pgSuffix = totalPages > 1 ? '  (' + pageNum + '/' + totalPages + ')' : '';
+  var title = 'Foto Wallbay — ' + brand + pgSuffix;
+
+  ctx.font = '800 30px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  var tw = Math.min(_WB_PDF_W - 60, Math.round(ctx.measureText(title).width) + 100);
+  _wbPdfRoundRect(ctx, (_WB_PDF_W - tw) / 2, PAD, tw, titleH, 12);
+  ctx.fillStyle = _WB_PDF_BLUE; ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillText(title, _WB_PDF_W / 2, PAD + titleH / 2 + 1, tw - 40);
+  ctx.font = '600 20px ' + FONT; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,.65)';
+  ctx.fillText(monthLabel, _WB_PDF_W - PAD - 10, PAD + titleH / 2 + 1);
+
+  var rows = Math.ceil(items.length / COLS);
+  var gridTop = PAD + titleH + 12, gridBot = _WB_PDF_H - PAD - 10;
+  var fh = Math.floor((gridBot - gridTop - (rows - 1) * GAP) / rows);
+  var fw = Math.floor((_WB_PDF_W - 2 * PAD - (COLS - 1) * GAP) / COLS);
+  var photoAreaH = fh - HEAD, vertPad = 8;
+  var photoH = photoAreaH - vertPad * 2;
+  var photoW = Math.floor(photoH * 3 / 4);
+  var horizGap = 10, totalPhotoW = photoW * 2 + horizGap;
+  if (totalPhotoW > fw - 8) { photoW = Math.floor((fw - 8 - horizGap) / 2); photoH = Math.floor(photoW * 4 / 3); totalPhotoW = photoW * 2 + horizGap; }
+
+  items.forEach(function(item, i) {
+    var rowIdx = Math.floor(i / COLS), col = i % COLS;
+    var inRow = Math.min(COLS, items.length - rowIdx * COLS);
+    var rowW = inRow * fw + (inRow - 1) * GAP;
+    var x = Math.round((_WB_PDF_W - rowW) / 2 + col * (fw + GAP));
+    var y = gridTop + rowIdx * (fh + GAP);
+
+    _wbPdfRoundRect(ctx, x, y, fw, fh, 10); ctx.fillStyle = _WB_PDF_BLUE; ctx.fill();
+
+    ctx.font = '700 17px ' + FONT; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(item.storeName.toUpperCase(), x + fw / 2, y + 18, fw - 20);
+    ctx.font = '600 13px ' + FONT; ctx.fillStyle = 'rgba(255,255,255,.6)';
+    ctx.fillText(item.plantCode, x + fw / 2, y + 36, fw - 20);
+    ctx.font = '600 14px ' + FONT; ctx.fillStyle = item.ukuran ? '#7dd3fc' : 'rgba(255,255,255,.4)';
+    ctx.fillText(item.ukuran || 'Ukuran belum diisi', x + fw / 2, y + 54, fw - 20);
+
+    var photoY = y + HEAD + vertPad;
+    var photo1X = x + Math.floor((fw - totalPhotoW) / 2);
+    var photo2X = photo1X + photoW + horizGap;
+
+    [[photo1X, item.img1, 'Foto 1'], [photo2X, item.img2, 'Foto 2']].forEach(function(slot) {
+      var px = slot[0], pimg = slot[1], plabel = slot[2];
+      ctx.save();
+      _wbPdfRoundRect(ctx, px, photoY, photoW, photoH, 6); ctx.clip();
+      if (pimg) {
+        _wbPdfCover(ctx, pimg, px, photoY, photoW, photoH);
+      } else {
+        ctx.fillStyle = '#1e3a8a'; ctx.fillRect(px, photoY, photoW, photoH);
+        ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.font = '500 12px ' + FONT;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(plabel, px + photoW / 2, photoY + photoH / 2);
+      }
+      ctx.restore();
+    });
+  });
+
+  return canvas;
+}
+
+async function wbExportBrandPdf() {
+  if (!window.jspdf) { EraUI && EraUI.toast && EraUI.toast('⚠️ Pustaka PDF belum termuat. Muat ulang halaman.'); return; }
+  var sel = document.getElementById('wb-devicebrand-select');
+  var brand = sel ? sel.value : '';
+  if (!brand) { EraUI && EraUI.toast && EraUI.toast('Pilih brand terlebih dahulu.'); return; }
+
+  var matches = _wb.stores
+    .map(function(d) { return { store: d, pb: d.perBrand.filter(function(x) { return x.brand === brand; })[0] }; })
+    .filter(function(x) { return x.pb && (x.pb.url1 || x.pb.url2); })
+    .sort(function(a, b) { return b.pb.filled - a.pb.filled || a.store.name.localeCompare(b.store.name); });
+
+  if (!matches.length) { EraUI && EraUI.toast && EraUI.toast('Belum ada foto Wallbay untuk brand ' + brand + '.'); return; }
+
+  var btn = document.getElementById('wb-devicebrand-pdf');
+  var origHtml = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '⏳ Memproses…'; }
+
+  try {
+    var items = matches.map(function(x) {
+      var d = x.store, pb = x.pb;
+      var ukuran = (pb.lebar && pb.tinggi) ? (pb.lebar + ' × ' + pb.tinggi + ' cm') : '';
+      return {
+        storeName: d.name, plantCode: d.code, ukuran: ukuran,
+        url1: pb.url1 || '', url2: pb.url2 || '', img1: null, img2: null
+      };
+    });
+
+    var tasks = [];
+    items.forEach(function(item) {
+      if (item.url1) { var f1 = wbPhotoFileId(item.url1); if (f1) tasks.push({ item: item, slot: 'img1', url: 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(f1) + '=w800' }); }
+      if (item.url2) { var f2 = wbPhotoFileId(item.url2); if (f2) tasks.push({ item: item, slot: 'img2', url: 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(f2) + '=w800' }); }
+    });
+
+    await _wbPdfLoadImagesThrottled(tasks, 4, function(done, total) {
+      if (btn) btn.innerHTML = '⏳ Memuat foto ' + done + '/' + total + '…';
+    });
+
+    var PER_PAGE = 6;
+    var pages = [];
+    for (var i = 0; i < items.length; i += PER_PAGE) pages.push(items.slice(i, i + PER_PAGE));
+    var doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'px', format: [_WB_PDF_W, _WB_PDF_H], compress: true });
+    for (var p = 0; p < pages.length; p++) {
+      var c = _wbPdfBuildPage(pages[p], brand, p + 1, pages.length);
+      if (p > 0) doc.addPage();
+      doc.addImage(c.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, _WB_PDF_W, _WB_PDF_H);
+    }
+    var d = new Date();
+    var ymd = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    doc.save('ERA-WALLBAY-FOTO-' + brand.replace(/[^a-zA-Z0-9]/g, '-') + '-' + ymd + '.pdf');
+
+    var gagal = tasks.filter(function(t) { return !t.item[t.slot]; }).length;
+    EraUI && EraUI.toast && EraUI.toast('✅ PDF berhasil diunduh (' + pages.length + ' hal.)' + (gagal ? ' · ' + gagal + ' foto gagal dimuat' : ''));
+  } catch (err) {
+    EraUI && EraUI.toast && EraUI.toast('⚠️ Export PDF gagal: ' + err.message);
+    console.error(err);
+  }
+
+  if (btn) { btn.disabled = false; btn.innerHTML = origHtml; if (window.lucide) window.lucide.createIcons(); }
 }
