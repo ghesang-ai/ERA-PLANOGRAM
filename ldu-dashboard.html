@@ -242,6 +242,13 @@
     .ldu-belum-code { font-size: 11px; color: var(--era-muted); font-family: monospace; white-space: nowrap; }
     .ldu-belum-brand { font-size: 12px; color: var(--era-muted); white-space: nowrap; }
 
+    /* Cari toko per brand device */
+    .ldu-devicebrand-select { max-width: 280px; }
+    .ldu-devicebrand-badge {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: var(--era-ice); color: var(--era-blue); white-space: nowrap;
+    }
+
     /* Pagination */
     .ldu-pagination { display: flex; align-items: center; gap: 6px; justify-content: center; padding: 12px 0 0; }
     .ldu-page-btn {
@@ -320,6 +327,7 @@
       /* Prevent horizontal overflow on mobile */
       #ldu-main { overflow-x: hidden; }
       .ldu-toolbar-select { width: 100%; max-width: 100%; }
+      .ldu-devicebrand-select { width: 100%; max-width: 100%; }
     }
   </style>
 </head>
@@ -427,6 +435,24 @@
       <button class="ldu-toggle-hidden" id="ldu-na-btn" hidden>
         <i data-lucide="eye"></i> <span id="ldu-na-btn-text">Tampilkan brand tanpa toko eligible</span>
       </button>
+    </div>
+  </section>
+
+  <!-- Cari Toko per Brand Device -->
+  <section aria-labelledby="ldu-devicebrand-title">
+    <div class="ldu-section-head">
+      <h2 id="ldu-devicebrand-title">Cari Toko per Brand Device</h2>
+      <span class="era-caption" id="ldu-devicebrand-count"></span>
+    </div>
+    <div style="background:var(--era-surface);border:1px solid var(--era-border);border-radius:var(--era-radius-lg);padding:20px 22px;box-shadow:var(--era-shadow-xs)">
+      <div style="margin-bottom:14px">
+        <select class="ldu-toolbar-select ldu-devicebrand-select" id="ldu-devicebrand-select" aria-label="Pilih brand device">
+          <option value="">Pilih brand device…</option>
+        </select>
+      </div>
+      <div class="ldu-belum-list" id="ldu-devicebrand-list">
+        <div class="ldu-state-cell" id="ldu-devicebrand-empty">Pilih brand device di atas untuk melihat daftar toko yang memiliki unit LDU brand tersebut, diurutkan dari jumlah unit terbanyak.</div>
+      </div>
     </div>
   </section>
 
@@ -627,7 +653,7 @@
 
 <script src="assets/js/config.js?v=4"></script>
 <script src="assets/js/era-ui.js"></script>
-<script src="assets/js/ldu.js?v=1"></script>
+<script src="assets/js/ldu.js?v=2"></script>
 <script>
   /* Menu toggle */
   (function() {

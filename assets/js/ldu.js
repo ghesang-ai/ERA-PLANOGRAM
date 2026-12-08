@@ -1,4 +1,4 @@
-// assets/js/ldu.js v1 — ERA-PLANOGRAM LDU Monitoring
+// assets/js/ldu.js v2 — ERA-PLANOGRAM LDU Monitoring
 // Requires: config.js, era-ui.js, Chart.js, xlsx.js
 
 'use strict';
@@ -112,6 +112,7 @@ function lduFetch() {
 
       /* Populate area filter */
       lduPopulateArea(j.data);
+      lduPopulateDeviceBrandSelect();
 
       /* Render all sections */
       lduRenderKPI(j.data);
@@ -120,6 +121,7 @@ function lduFetch() {
       lduRenderTopStores(j.data);
       lduRenderDonut(j.data);
       lduRenderBelum(j.data);
+      lduRenderDeviceBrand();
       lduApplyFilters();
     })
     .catch(function(err) {
@@ -487,6 +489,58 @@ function lduPopulateArea(data) {
     areas.map(function(a) { return '<option value="' + lduEsc(a) + '"' + (a===current?' selected':'') + '>' + lduEsc(a) + '</option>'; }).join('');
 }
 
+/* ── CARI TOKO PER BRAND DEVICE ── */
+function lduPopulateDeviceBrandSelect() {
+  var sel = document.getElementById('ldu-devicebrand-select');
+  if (!sel || sel.options.length > 1) return; // isi sekali saja, daftar brand statis dari CONFIG
+  sel.innerHTML = '<option value="">Pilih brand device…</option>' +
+    CONFIG.BRAND_LDU_COLUMNS.map(function(b) { return '<option value="' + lduEsc(b) + '">' + lduEsc(b) + '</option>'; }).join('');
+}
+
+function lduRenderDeviceBrand() {
+  var sel     = document.getElementById('ldu-devicebrand-select');
+  var list    = document.getElementById('ldu-devicebrand-list');
+  var countEl = document.getElementById('ldu-devicebrand-count');
+  if (!sel || !list) return;
+  var brand = sel.value;
+
+  if (!brand) {
+    list.innerHTML = '<div class="ldu-state-cell">Pilih brand device di atas untuk melihat daftar toko yang memiliki unit LDU brand tersebut, diurutkan dari jumlah unit terbanyak.</div>';
+    if (countEl) countEl.textContent = '';
+    return;
+  }
+
+  var stores = _lduAllData
+    .map(function(d) { return { row: d, qty: parseInt(d[brand]) || 0 }; })
+    .filter(function(x) { return x.qty > 0; })
+    .sort(function(a, b) { return b.qty - a.qty; });
+
+  if (countEl) {
+    var totalUnit = stores.reduce(function(s, x) { return s + x.qty; }, 0);
+    countEl.textContent = stores.length + ' toko · ' + lduFmt(totalUnit) + ' unit';
+  }
+
+  if (stores.length === 0) {
+    list.innerHTML = '<div class="ldu-state-cell">Belum ada toko dengan unit LDU brand ' + lduEsc(brand) + '.</div>';
+    return;
+  }
+
+  list.innerHTML = stores.map(function(x) {
+    var d = x.row;
+    var tipeToko = CONFIG.detectBrandToko(d['Store Name']);
+    return '<div class="ldu-belum-row">' +
+      '<div style="display:flex;flex-direction:column;flex:1;min-width:0">' +
+        '<div class="ldu-belum-name">' + lduEsc(d['Store Name'] || '—') + '</div>' +
+        '<div style="display:flex;gap:8px;margin-top:2px">' +
+          '<span class="ldu-belum-code">' + lduEsc(d['Plant Code']||'') + '</span>' +
+          '<span class="ldu-belum-brand">' + lduEsc(tipeToko) + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<span class="ldu-devicebrand-badge">' + lduFmt(x.qty) + ' unit</span>' +
+    '</div>';
+  }).join('');
+}
+
 /* ── FILTERS ── */
 function lduComputeBase() {
   var search = ((document.getElementById('ldu-search')||{}).value||'').toLowerCase();
@@ -738,6 +792,10 @@ document.addEventListener('DOMContentLoaded', function() {
     var el = document.getElementById(id);
     if (el) el.addEventListener('change', function() { _lduActiveQF=''; lduApplyFilters(); });
   });
+
+  /* Cari toko per brand device */
+  var devBrandSel = document.getElementById('ldu-devicebrand-select');
+  if (devBrandSel) devBrandSel.addEventListener('change', lduRenderDeviceBrand);
 
   /* Dialog close on overlay click */
   var dlg = document.getElementById('ldu-dialog');
