@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Wall Branding Erafone — ERA-PLANOGRAM</title>
-  <link rel="stylesheet" href="assets/css/era-ui.css?v=2">
+  <link rel="stylesheet" href="assets/css/era-ui.css?v=3">
   <style>
     /* ── Page-specific ────────────────────────────────────── */
     #wb-main { max-width: 1400px; margin: 0 auto; padding: 24px 32px 80px; }
@@ -222,34 +222,32 @@
 
 <!-- ═══ HEADER ═══════════════════════════════════════════════════════ -->
 <header class="era-header" role="banner">
-  <div class="era-header-inner">
-    <a href="index.html" class="era-header-back" aria-label="Kembali ke Hub">
-      <i data-lucide="arrow-left"></i>
-    </a>
-    <div class="era-header-title">
-      <span class="era-header-label">Wall Branding</span>
-      <span class="era-header-sub" id="wb-period-label">Memuat...</span>
-    </div>
-    <div class="era-header-actions">
-      <span class="era-header-updated" id="wb-updated"></span>
-      <button class="era-btn era-btn-ghost era-btn-icon" id="btn-period" aria-label="Ganti periode">
-        <i data-lucide="calendar"></i>
+  <a href="index.html" class="era-header-back" aria-label="Kembali ke Hub">
+    <i data-lucide="arrow-left"></i>
+  </a>
+  <div class="era-header-brand">
+    <span class="era-header-name">Wall Branding</span>
+    <span class="era-header-sub" id="wb-period-label">Memuat...</span>
+  </div>
+  <div class="era-header-actions">
+    <span class="era-header-updated" id="wb-updated"></span>
+    <button class="era-btn era-btn-ghost era-btn-icon" id="btn-period" aria-label="Ganti periode">
+      <i data-lucide="calendar"></i>
+    </button>
+    <div class="era-header-overflow">
+      <button class="era-btn era-btn-ghost era-btn-icon" id="btn-overflow" aria-label="Menu lainnya">
+        <i data-lucide="more-vertical"></i>
       </button>
-      <div class="era-header-overflow">
-        <button class="era-btn era-btn-ghost era-btn-icon" id="btn-overflow" aria-label="Menu lainnya">
-          <i data-lucide="more-vertical"></i>
+      <div class="era-overflow-menu" id="overflow-menu" role="menu">
+        <a href="reminder.html?modul=wall-branding" class="era-overflow-item" role="menuitem">
+          <i data-lucide="bell"></i>Kirim Reminder WA
+        </a>
+        <button class="era-overflow-item" onclick="wbExportExcel()" role="menuitem">
+          <i data-lucide="download"></i>Export Excel
         </button>
-        <div class="era-overflow-menu" id="overflow-menu" role="menu">
-          <a href="reminder.html?modul=wall-branding" class="era-overflow-item" role="menuitem">
-            <i data-lucide="bell"></i>Kirim Reminder WA
-          </a>
-          <button class="era-overflow-item" onclick="wbExportExcel()" role="menuitem">
-            <i data-lucide="download"></i>Export Excel
-          </button>
-          <a href="wall-branding.html" class="era-overflow-item" role="menuitem">
-            <i data-lucide="upload"></i>Input Wall Branding
-          </a>
-        </div>
+        <a href="wall-branding.html" class="era-overflow-item" role="menuitem">
+          <i data-lucide="upload"></i>Input Wall Branding
+        </a>
       </div>
     </div>
   </div>

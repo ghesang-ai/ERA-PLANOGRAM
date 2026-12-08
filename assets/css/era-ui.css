@@ -615,6 +615,42 @@ svg.lucide { width: 20px; height: 20px; flex-shrink: 0; }
   flex-shrink: 0;
 }
 .era-header-back:hover { background: var(--era-ice); text-decoration: none; }
+.era-header-updated { font-size: 11px; color: var(--era-muted); white-space: nowrap; }
+
+/* Overflow menu dropdown (dipakai Wallbay/Rak/Wall Branding dashboard) */
+.era-header-overflow { position: relative; }
+.era-overflow-menu {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  background: var(--era-surface);
+  border: 1px solid var(--era-border);
+  border-radius: var(--era-radius-md);
+  padding: var(--era-sp-2);
+  min-width: 200px;
+  box-shadow: var(--era-shadow-md);
+  z-index: 50;
+}
+.era-overflow-menu.open { display: block; }
+.era-overflow-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--era-sp-2);
+  min-height: 40px;
+  padding: 0 var(--era-sp-3);
+  border: 0;
+  background: transparent;
+  color: var(--era-text);
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: var(--era-radius-sm);
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+}
+.era-overflow-item:hover { background: var(--era-bg); color: var(--era-blue); }
 
 /* ── 20. BOTTOM NAV (mobile) ── */
 .era-bottom-nav {
