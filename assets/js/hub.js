@@ -128,7 +128,7 @@ function renderSummary() {
       '</div>' +
     '</div>' +
 
-    '<div class="hub-summary-card">' +
+    '<a href="issues.html" class="hub-summary-card" aria-label="Lihat detail device issues">' +
       '<div class="hub-summary-label"><i data-lucide="wrench"></i>Device issues</div>' +
       '<div class="hub-summary-num' + (issueCount > 0 ? ' danger' : '') + '">' +
         (issueCount != null ? hubFmt(issueCount) : '—') +
@@ -136,7 +136,8 @@ function renderSummary() {
       '<div class="era-caption" style="color:var(--era-muted)">' +
         (_hubIssues ? (_hubIssues.rusak + ' rusak · ' + _hubIssues.tidakDisplay + ' tidak display') : 'Perangkat bermasalah') +
       '</div>' +
-    '</div>';
+      '<i class="hub-summary-card-arrow" data-lucide="arrow-up-right" width="16" height="16"></i>' +
+    '</a>';
 
   /* Reminder strip */
   var reminderEl = document.getElementById('hub-reminder-strip');

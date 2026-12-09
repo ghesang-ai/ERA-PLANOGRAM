@@ -79,6 +79,16 @@
       border-radius: var(--era-radius-lg);
       padding: 18px 20px;
       box-shadow: var(--era-shadow-xs);
+      position: relative;
+    }
+    a.hub-summary-card {
+      display: block; text-decoration: none; color: inherit;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    a.hub-summary-card:hover  { border-color: var(--era-blue); box-shadow: var(--era-shadow-md); }
+    a.hub-summary-card:focus-visible { outline: 2px solid var(--era-blue); outline-offset: 2px; }
+    .hub-summary-card-arrow {
+      position: absolute; top: 18px; right: 20px; color: var(--era-muted);
     }
     .hub-summary-label {
       display: flex; align-items: center; gap: 8px;
@@ -407,7 +417,7 @@
 
 <script src="assets/js/config.js?v=4"></script>
 <script src="assets/js/era-ui.js"></script>
-<script src="assets/js/hub.js?v=4"></script>
+<script src="assets/js/hub.js?v=5"></script>
 <script>
   /* ── MENU TOGGLE ── */
   (function() {
