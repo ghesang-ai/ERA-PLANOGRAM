@@ -10,7 +10,7 @@
     #rk-main { max-width: 1400px; margin: 0 auto; padding: 24px 32px 80px; }
 
     /* Brand segmented (desktop) */
-    .rk-brand-seg { display: flex; gap: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--era-border); background: var(--era-bg); }
+    .rk-brand-seg, .rk-brand-seg-m { display: flex; gap: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--era-border); background: var(--era-bg); }
     .rk-brand-seg-btn {
       flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
       padding: 10px 20px; font-size: 14px; font-weight: 600; border: none; cursor: pointer;
@@ -288,8 +288,8 @@
 </div>
 
 <!-- ═══ MOBILE STICKY BRAND SEG ══════════════════════════════════════ -->
-<div class="rk-brand-sticky" id="rk-brand-sticky" aria-hidden="true">
-  <div class="rk-brand-seg" role="group" aria-label="Pilih brand">
+<div class="rk-brand-sticky" id="rk-brand-sticky">
+  <div class="rk-brand-seg-m" role="group" aria-label="Pilih brand">
     <button class="rk-brand-seg-btn active" onclick="rkSwitchBrand('samsung')" id="seg-samsung-m">
       <img src="assets/img/brands/samsung.svg" alt="Samsung"> Samsung
     </button>
