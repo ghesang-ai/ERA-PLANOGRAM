@@ -617,6 +617,38 @@ svg.lucide { width: 20px; height: 20px; flex-shrink: 0; }
 .era-header-back:hover { background: var(--era-ice); text-decoration: none; }
 .era-header-updated { font-size: 11px; color: var(--era-muted); white-space: nowrap; }
 
+/* Header inner wrapper (reminder.html, input-toko.html) — back/title/actions dalam satu baris */
+.era-header-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--era-sp-3);
+  width: 100%;
+  min-width: 0;
+}
+.era-header-inner > .era-header-title-wrap,
+.era-header-inner > .era-header-title {
+  flex: 1;
+  min-width: 0;
+}
+.era-header-title-wrap,
+.era-header-inner > .era-header-title {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  min-width: 0;
+}
+.era-header-title-wrap > .era-header-title,
+.era-header-inner > .era-header-title > .era-header-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--era-navy);
+  letter-spacing: .2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Overflow menu dropdown (dipakai Wallbay/Rak/Wall Branding dashboard) */
 .era-header-overflow { position: relative; }
 .era-overflow-menu {
