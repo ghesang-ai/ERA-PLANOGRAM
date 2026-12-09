@@ -47,6 +47,9 @@
     .rmd-toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
     .rmd-toolbar-search { flex:1; min-width:200px; }
     .rmd-count { font-size:12px; color:var(--era-muted); margin-left:auto; white-space:nowrap; }
+    @media (min-width: 768px) {
+      .rmd-toolbar select.era-input { width:auto; min-width:140px; flex:0 1 auto; }
+    }
 
     /* Desktop table */
     .rmd-table-wrap { overflow:auto; border-radius:12px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
