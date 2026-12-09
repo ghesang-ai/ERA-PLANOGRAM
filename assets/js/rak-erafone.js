@@ -338,10 +338,15 @@ function toggleType(key, j) {
   renderItems();
 }
 
+var GUDANG_FOTO_ERR = '⚠️ Status Gudang wajib disertai foto';
+
 function toggleGudang(key, checked) {
   var s = _ef.st[key];
   s.gudang = checked;
-  if (!checked) s.gudangQty = 0;
+  if (!checked) {
+    s.gudangQty = 0;
+    if (s.err === GUDANG_FOTO_ERR) s.err = '';
+  }
   renderItems();
 }
 
@@ -477,6 +482,16 @@ async function submitRak() {
   if (picked.length === 0) { showToast('⚠️ Pilih minimal 1 brand di Step 2 terlebih dahulu.'); return; }
   var filled = picked.filter(function(it) { return rkHasPhoto(it.key); });
   if (filled.length === 0) { showToast('⚠️ Belum ada foto. Upload minimal 1 brand sebelum mengirim.'); return; }
+
+  var gudangNoFoto = picked.filter(function(it) { return _ef.st[it.key].gudang && !rkHasPhoto(it.key); });
+  if (gudangNoFoto.length > 0) {
+    gudangNoFoto.forEach(function(it) { _ef.st[it.key].err = GUDANG_FOTO_ERR; });
+    renderItems();
+    showToast('⚠️ ' + gudangNoFoto.length + ' brand ditandai "Stock ada di Gudang" tapi belum ada foto. Upload foto dulu sebelum kirim.');
+    var firstErr = document.querySelector('.rak-item.err');
+    if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
 
   var btn = document.getElementById('btn-submit'), txt = document.getElementById('btn-submit-text');
   btn.disabled = true;

@@ -836,6 +836,14 @@ function saveRakErafone(payload) {
   if (!plantCode) return { status: 'error', message: 'Plant Code kosong' };
   if (!Array.isArray(items) || items.length === 0 || items.length > 120) return { status: 'error', message: 'Daftar item tidak valid' };
 
+  var gudangNoFoto = items.filter(function(it) {
+    var hasPhoto = !!(it.photoUrl && String(it.photoUrl).indexOf('https://drive.google.com/') === 0);
+    return !!it.gudang && !hasPhoto;
+  });
+  if (gudangNoFoto.length > 0) {
+    return { status: 'error', message: 'Brand berstatus Gudang wajib ada foto: ' + gudangNoFoto.map(function(it) { return it.name || it.key; }).join(', ') };
+  }
+
   var qtyActual = 0, qtyTarget = 0, kurang = 0, fotoCount = 0;
   var clean = items.map(function(it) {
     var target   = Math.max(1, parseInt(it.target, 10) || 1);
