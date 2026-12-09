@@ -292,9 +292,10 @@ function loadLduWallbay() {
         activeMonth: activeMonth
       };
 
-      /* Wallbay */
+      /* Wallbay — slot dihitung dari SEMUA toko eligible (bukan cuma yang submit),
+         supaya toko yang belum submit menghitung sebagai 0% terisi, bukan dibuang. */
       var subs   = rows.filter(function(r) { return hubRowIsSubmit(r, activeMonth); });
-      var slots  = subs.length * CONFIG.BRAND_WALLBAY_COLUMNS.length * 2;
+      var slots  = total * CONFIG.BRAND_WALLBAY_COLUMNS.length * 2;
       var filled = 0;
       subs.forEach(function(r) {
         CONFIG.BRAND_WALLBAY_COLUMNS.forEach(function(b) {
@@ -318,41 +319,61 @@ function loadLduWallbay() {
 function loadRak() {
   var u = new URL(CONFIG.API_URL);
   u.searchParams.set('action', 'getRakSamsung');
-  return fetch(u.toString())
-    .then(function(r) { return r.json(); })
-    .then(function(j) {
-      if (j.status !== 'success' || typeof j.month !== 'string') throw new Error(j.message || 'API lama');
-      var rows   = j.data || [];
-      var actual = rows.reduce(function(s, r) { return s + (Number(r.qtyActual) || 0); }, 0);
-      var target = rows.reduce(function(s, r) { return s + (Number(r.qtyTarget) || 0); }, 0);
-      _hubRak = {
-        submit: rows.length,
-        actual: actual,
-        target: target,
-        pct: target ? Math.round(actual / target * 100) : null
-      };
-      renderGrid();
-    });
+  return Promise.all([
+    fetch(u.toString()).then(function(r) { return r.json(); }),
+    fetch('assets/data/rak-samsung.json').then(function(r) { return r.json(); })
+  ]).then(function(res) {
+    var j = res[0], cfg = res[1];
+    if (j.status !== 'success' || typeof j.month !== 'string') throw new Error(j.message || 'API lama');
+    var rows   = j.data || [];
+    var actual = rows.reduce(function(s, r) { return s + (Number(r.qtyActual) || 0); }, 0);
+    /* Target dihitung dari SEMUA toko eligible di katalog (bukan cuma yang submit),
+       supaya toko yang belum submit menghitung sebagai 0% terisi, bukan dibuang. */
+    var strapSet = {};
+    (cfg.strapStores || []).forEach(function(code) { strapSet[code] = true; });
+    var target = Object.keys(cfg.stores || {}).reduce(function(sum, code) {
+      var strap = !!strapSet[code];
+      return sum + (cfg.items || []).reduce(function(s, it) {
+        return s + ((!it.selected || strap) ? it.target : 0);
+      }, 0);
+    }, 0);
+    _hubRak = {
+      submit: rows.length,
+      actual: actual,
+      target: target,
+      pct: target ? Math.round(actual / target * 100) : null
+    };
+    renderGrid();
+  });
 }
 
 function loadWallBranding() {
   var u = new URL(CONFIG.API_URL);
   u.searchParams.set('action', 'getWallBranding');
-  return fetch(u.toString())
-    .then(function(r) { return r.json(); })
-    .then(function(j) {
-      if (j.status !== 'success' || typeof j.month !== 'string') throw new Error(j.message || 'API lama');
-      var rows   = j.data || [];
-      var actual = rows.reduce(function(s, r) { return s + (Number(r.qtyActual) || 0); }, 0);
-      var target = rows.reduce(function(s, r) { return s + (Number(r.qtyTarget) || 0); }, 0);
-      _hubWallBrand = {
-        submit: rows.length,
-        actual: actual,
-        target: target,
-        pct: target ? Math.round(actual / target * 100) : null
-      };
-      renderGrid();
-    });
+  return Promise.all([
+    fetch(u.toString()).then(function(r) { return r.json(); }),
+    fetch(CONFIG.API_URL).then(function(r) { return r.json(); }),
+    fetch('assets/data/wall-branding.json').then(function(r) { return r.json(); })
+  ]).then(function(res) {
+    var j = res[0], roster = res[1], cfg = res[2];
+    if (j.status !== 'success' || typeof j.month !== 'string') throw new Error(j.message || 'API lama');
+    var rows   = j.data || [];
+    var actual = rows.reduce(function(s, r) { return s + (Number(r.qtyActual) || 0); }, 0);
+    /* Target dihitung dari SEMUA toko Erafone eligible (bukan cuma yang submit),
+       supaya toko yang belum submit menghitung sebagai 0% terisi, bukan dibuang. */
+    var perStoreTarget = (cfg.items || []).reduce(function(s, it) { return s + (it.target || 0); }, 0);
+    var eligibleStores = (roster.data || []).filter(function(r) {
+      return CONFIG.detectBrandToko(r['Store Name']) === 'Erafone';
+    }).length;
+    var target = perStoreTarget * eligibleStores;
+    _hubWallBrand = {
+      submit: rows.length,
+      actual: actual,
+      target: target,
+      pct: target ? Math.round(actual / target * 100) : null
+    };
+    renderGrid();
+  });
 }
 
 function loadIssues() {
