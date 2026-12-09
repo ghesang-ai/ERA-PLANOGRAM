@@ -4,7 +4,7 @@
 //
 // Beda dari rak-samsung.js: TIDAK ada katalog toko statis (rak-samsung.json punya "stores").
 // Verifikasi Plant Code di sini ASYNC — toko divalidasi langsung dari sheet master
-// (CONFIG.API_URL) lalu dicek CONFIG.detectBrandToko(storeName) === 'Erafone'.
+// (CONFIG.API_URL). Semua brand toko diterima (tidak dibatasi brand Erafone saja).
 //
 // Daftar brand ada 96 (rak-erafone.json), tidak semua toko punya semua brand, jadi ada Step
 // "Pilih Brand" (_ef.picked) sebelum Step Qty & Foto supaya hanya brand relevan yang perlu
@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', function() {
   if (typeof flowAutoStart === 'function') flowAutoStart(verifyPlantCode, function() { return !!_ef.cfg; });
 });
 
-// ── Step 1: verifikasi Plant Code (async — cek ke sheet master, harus brand toko Erafone) ──
+// ── Step 1: verifikasi Plant Code (async — cek ke sheet master, semua brand toko diterima) ──
 async function verifyPlantCode() {
   var code = (document.getElementById('input-plant-code').value || '').trim().toUpperCase();
   if (!code) { showVerifyError('Masukkan Plant Code terlebih dahulu.'); return; }
@@ -82,12 +82,6 @@ async function verifyPlantCode() {
     lockSteps();
     return;
   }
-  if (CONFIG.detectBrandToko(storeName) !== 'Erafone') {
-    showVerifyError('Plant Code <strong>' + escHtml(code) + '</strong> (' + escHtml(storeName) + ') bukan toko <strong>Erafone</strong>. Form ini khusus toko Erafone.');
-    lockSteps();
-    return;
-  }
-
   _ef.store = { code: code, name: storeName, area: _ef.areas[code] || '-' };
   _ef.month = rkMonthNow();
   _ef.items = _ef.cfg.items;
@@ -100,6 +94,13 @@ async function verifyPlantCode() {
   document.getElementById('info-store-name').textContent = storeName;
   document.getElementById('info-plant-code').textContent = code;
   document.getElementById('info-area').textContent = _ef.store.area;
+  var efBrand = CONFIG.detectBrandToko(storeName);
+  var efBrandColor = CONFIG.BRAND_TOKO_COLORS[efBrand] || '#64748b';
+  var efPill = document.getElementById('info-brand-pill');
+  efPill.textContent = efBrand;
+  efPill.style.background = efBrandColor + '22';
+  efPill.style.color = efBrandColor;
+  efPill.style.borderColor = efBrandColor;
   document.getElementById('info-item-count').textContent = '🗄️ ' + _ef.items.length + ' brand aksesoris tersedia dipilih';
   document.getElementById('store-info').style.display = 'flex';
 

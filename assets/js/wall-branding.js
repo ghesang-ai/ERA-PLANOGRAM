@@ -2,8 +2,8 @@
 // Requires: config.js, exifr, foto-upload.js (helper: getCurrentLocation, parseUserAgentDevice,
 //           formatFotoAge, FOTO_MAX_AGE_MIN). Tidak memakai fungsi LDU di foto-upload.js.
 //
-// Mirip rak-erafone.js (verifikasi Plant Code async ke sheet master + detectBrandToko === 'Erafone',
-// tanpa katalog toko statis), bedanya tiap item/titik lokasi punya field tambahan Lebar & Tinggi (cm,
+// Mirip rak-erafone.js (verifikasi Plant Code async ke sheet master, tanpa katalog toko statis,
+// semua brand toko diterima), bedanya tiap item/titik lokasi punya field tambahan Lebar & Tinggi (cm,
 // konsep sama seperti modul Wallbay).
 
 var _wb = {
@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', function() {
   if (typeof flowAutoStart === 'function') flowAutoStart(verifyPlantCode, function() { return !!_wb.cfg; });
 });
 
-// ── Step 1: verifikasi Plant Code (async — cek ke sheet master, harus brand toko Erafone) ──
+// ── Step 1: verifikasi Plant Code (async — cek ke sheet master, semua brand toko diterima) ──
 async function verifyPlantCode() {
   var code = (document.getElementById('input-plant-code').value || '').trim().toUpperCase();
   if (!code) { showVerifyError('Masukkan Plant Code terlebih dahulu.'); return; }
@@ -76,12 +76,6 @@ async function verifyPlantCode() {
     lockSteps();
     return;
   }
-  if (CONFIG.detectBrandToko(storeName) !== 'Erafone') {
-    showVerifyError('Plant Code <strong>' + escHtml(code) + '</strong> (' + escHtml(storeName) + ') bukan toko <strong>Erafone</strong>. Form ini khusus toko Erafone.');
-    lockSteps();
-    return;
-  }
-
   _wb.store = { code: code, name: storeName, area: _wb.areas[code] || '-' };
   _wb.month = rkMonthNow();
   _wb.items = _wb.cfg.items;
@@ -93,6 +87,13 @@ async function verifyPlantCode() {
   document.getElementById('info-store-name').textContent = storeName;
   document.getElementById('info-plant-code').textContent = code;
   document.getElementById('info-area').textContent = _wb.store.area;
+  var wbBrand = CONFIG.detectBrandToko(storeName);
+  var wbBrandColor = CONFIG.BRAND_TOKO_COLORS[wbBrand] || '#64748b';
+  var wbPill = document.getElementById('info-brand-pill');
+  wbPill.textContent = wbBrand;
+  wbPill.style.background = wbBrandColor + '22';
+  wbPill.style.color = wbBrandColor;
+  wbPill.style.borderColor = wbBrandColor;
   document.getElementById('info-item-count').textContent = '🎨 ' + _wb.items.length + ' titik lokasi perlu diupdate';
   document.getElementById('store-info').style.display = 'flex';
 

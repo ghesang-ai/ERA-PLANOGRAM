@@ -3,8 +3,8 @@
 // Requires: config.js, rak-common.js, SheetJS (Export)
 //
 // Beda dari rak-detail.js (Samsung): toko TIDAK dicari di katalog statis — diverifikasi async ke
-// sheet master (CONFIG.API_URL) + CONFIG.detectBrandToko === 'Erafone'. Tidak ada logic strap/selected,
-// semua item di rak-erafone.json berlaku untuk semua toko.
+// sheet master (CONFIG.API_URL). Tidak ada logic strap/selected, semua item di rak-erafone.json
+// berlaku untuk semua toko.
 
 var _d = { code: '', store: null, month: '', months: [], row: null, tab: 'foto', items: [], byKey: {}, cfg: null };
 
@@ -21,12 +21,12 @@ document.addEventListener('DOMContentLoaded', function() {
     _d.cfg = res[0];
     _d.items = _d.cfg.items;
     _d.store = res[1];
-    if (!_d.store) return showFail('Toko <b>' + rakEsc(_d.code || '-') + '</b> tidak ditemukan atau bukan toko Erafone.');
+    if (!_d.store) return showFail('Toko <b>' + rakEsc(_d.code || '-') + '</b> tidak ditemukan di data toko ERA-PLANOGRAM.');
     load();
   }).catch(function(err) { showFail('Gagal memuat data toko. ' + rakEsc(err.message)); });
 });
 
-// Verifikasi toko dari sheet master (bukan katalog statis) — harus brand toko "Erafone"
+// Verifikasi toko dari sheet master (bukan katalog statis) — semua brand toko diterima
 function lookupErafoneStore(code) {
   if (!code) return Promise.resolve(null);
   return Promise.all([
@@ -37,7 +37,7 @@ function lookupErafoneStore(code) {
     if (j.status !== 'success') throw new Error(j.message || 'Gagal memeriksa toko');
     var row = (j.data && j.data[0]) || null;
     var name = row ? row['Store Name'] : '';
-    if (!name || CONFIG.detectBrandToko(name) !== 'Erafone') return null;
+    if (!name) return null;
     return { name: name, area: areas[code] || '-' };
   });
 }
