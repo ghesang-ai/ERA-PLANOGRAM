@@ -546,6 +546,12 @@ function saveFotoUrls(payload) {
 }
 
 // ── Device Issues: kumpulkan semua device Tidak Display / Rusak dari master sheet ──
+// Sheet ERA-PLANOGRAM punya 1 baris per (toko, Submit_Month) — histori semua bulan tersimpan
+// sekaligus di sheet yang sama. Supaya angka Device Issues tidak menyesatkan (ikut menghitung
+// status device dari submission bulan-bulan lama yang belum di-refresh), hanya baris dengan
+// Submit_Month = bulan aktif DAN Status = Submitted yang dihitung — sama seperti logic filter
+// bulan aktif di handler utama (lihat readMonth/activeMonth di doGet). Baris bulan lama tetap
+// utuh di sheet untuk histori, cuma tidak ikut dihitung di sini.
 function getIssues(ss, params) {
   var sheet   = ss.getSheetByName(SHEET_NAME);
   if (!sheet) return { status: 'error', message: 'Sheet tidak ditemukan' };
@@ -560,15 +566,28 @@ function getIssues(ss, params) {
     if (m) dsColIdxs.push({ idx: idx, brand: m[1] });
   });
 
-  // Temukan kolom store name, plant code, last submit
-  var storeNameIdx  = headers.indexOf('Store Name');
-  var plantCodeIdx  = headers.indexOf('Plant Code');
-  var lastSubmitIdx = headers.indexOf('Last Submit');
+  // Temukan kolom store name, plant code, last submit, submit month, status
+  var storeNameIdx   = headers.indexOf('Store Name');
+  var plantCodeIdx   = headers.indexOf('Plant Code');
+  var lastSubmitIdx  = headers.indexOf('Last Submit');
+  var submitMonthIdx = headers.indexOf('Submit_Month');
+  var statusIdx      = headers.indexOf('Status');
+
+  function readMonth(val) {
+    if (!val) return '';
+    if (val instanceof Date) return Utilities.formatDate(val, 'Asia/Jakarta', 'yyyy-MM');
+    return val.toString().trim();
+  }
+
+  var activeMonth = (params.month || '').trim() || rakMonthNow();
 
   var issues = [];
   for (var i = 1; i < allData.length; i++) {
     var row = allData[i];
     if (!row[plantCodeIdx]) continue;
+    if (statusIdx > -1 && row[statusIdx] !== 'Submitted') continue;
+    if (submitMonthIdx > -1 && readMonth(row[submitMonthIdx]) !== activeMonth) continue;
+
     var plantCode = row[plantCodeIdx].toString().trim();
     var storeName = row[storeNameIdx] ? row[storeNameIdx].toString().trim() : plantCode;
     var lastSubmit = row[lastSubmitIdx] ? row[lastSubmitIdx].toString() : '';
@@ -598,7 +617,7 @@ function getIssues(ss, params) {
     });
   }
 
-  return { status: 'success', count: issues.length, data: issues };
+  return { status: 'success', count: issues.length, activeMonth: activeMonth, data: issues };
 }
 
 // ============================================================

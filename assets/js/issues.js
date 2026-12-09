@@ -28,6 +28,12 @@
     var d = new Date(v);
     return isNaN(d.getTime()) ? String(v) : d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
   }
+  function monthLabel(ym) {
+    if (!ym) return '';
+    var names = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    var p = String(ym).split('-');
+    return p.length===2 ? (names[parseInt(p[1],10)-1]+' '+p[0]) : ym;
+  }
 
   /* ── Load ── */
   window.issLoad = function() {
@@ -47,7 +53,8 @@
         issRender();
         var total = _iss.all.length;
         var stores = new Set(_iss.all.map(function(d){return d.plantCode;})).size;
-        if (sub) sub.textContent = total.toLocaleString('id-ID')+' issues · '+stores+' toko terdampak';
+        var periodeTxt = json.activeMonth ? ' · Periode '+monthLabel(json.activeMonth) : '';
+        if (sub) sub.textContent = total.toLocaleString('id-ID')+' issues · '+stores+' toko terdampak'+periodeTxt;
       })
       .catch(function(err){
         issShowError(err.message);
@@ -550,7 +557,8 @@
         issRender();
         var total = _iss.all.length;
         var stores = new Set(_iss.all.map(function(d){return d.plantCode;})).size;
-        if (sub) sub.textContent = total.toLocaleString('id-ID')+' issues · '+stores+' toko terdampak';
+        var periodeTxt = json.activeMonth ? ' · Periode '+monthLabel(json.activeMonth) : '';
+        if (sub) sub.textContent = total.toLocaleString('id-ID')+' issues · '+stores+' toko terdampak'+periodeTxt;
       })
       .catch(function(err){
         issShowError(err.message);
