@@ -378,7 +378,7 @@ function loadWallBranding() {
 
 function loadIssues() {
   var u = new URL(CONFIG.API_URL);
-  u.searchParams.set('action', 'getDeviceIssues');
+  u.searchParams.set('action', 'getIssues');
   return fetch(u.toString())
     .then(function(r) { return r.json(); })
     .then(function(j) {
@@ -386,8 +386,8 @@ function loadIssues() {
       var rows = Array.isArray(j.data) ? j.data : [];
       _hubIssues = {
         total: rows.length,
-        rusak: rows.filter(function(x) { return x.status === 'Rusak' || x.Status === 'Rusak'; }).length,
-        tidakDisplay: rows.filter(function(x) { return x.status === 'Tidak Display' || x.Status === 'Tidak Display'; }).length
+        rusak: rows.filter(function(x) { return x.status === 'rusak'; }).length,
+        tidakDisplay: rows.filter(function(x) { return x.status === 'tidak'; }).length
       };
       renderSummary();
     })
