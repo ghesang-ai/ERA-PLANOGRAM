@@ -157,6 +157,8 @@ svg.lucide { width: 20px; height: 20px; flex-shrink: 0; }
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--era-sp-4);
 }
+.era-kpi-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.era-kpi-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .era-kpi {
   background: var(--era-surface);
   border: 1px solid var(--era-border);
