@@ -6,6 +6,7 @@
   /* ── State ── */
   var _iss = {
     all:        [],
+    activeMonth: '',
     group:      'store',    // 'store'|'brand'|'flat'
     page:       1,
     pageSize:   25,
@@ -47,6 +48,7 @@
       .then(function(json){
         if (json.status!=='success') throw new Error(json.message||'Gagal memuat');
         _iss.all = json.data||[];
+        _iss.activeMonth = json.activeMonth || '';
         issPopulateFilters();
         issRenderKpi();
         issRenderCharts();
@@ -89,7 +91,9 @@
     el=$id('kpi-tidak-val');  if(el) el.textContent = nTidak.toLocaleString('id-ID');
     el=$id('kpi-rusak-val');  if(el) el.textContent = nRusak.toLocaleString('id-ID');
     el=$id('kpi-stores-val'); if(el) el.textContent = stores;
-    el=$id('kpi-total-sub');  if(el) el.textContent = 'Semua device bermasalah';
+    el=$id('kpi-total-sub');  if(el) el.textContent = _iss.activeMonth
+      ? 'Periode '+monthLabel(_iss.activeMonth)+' · dari toko yang sudah submit'
+      : 'Semua device bermasalah';
     el=$id('kpi-stores-sub'); if(el) el.textContent = 'dari total toko Region 5';
   }
 
@@ -551,6 +555,7 @@
       .then(function(json){
         if (json.status!=='success') throw new Error(json.message||'Gagal memuat');
         _iss.all = json.data||[];
+        _iss.activeMonth = json.activeMonth || '';
         issPopulateFilters();
         issRenderKpi();
         issRenderCharts();

@@ -8,7 +8,7 @@ var _hubLdu        = null;   // { total, submitted, belumSubmit, totalUnits, act
 var _hubWallbay    = null;   // { submit, filled, slots, pct, total }
 var _hubRak        = null;   // { submit, actual, target, pct }
 var _hubWallBrand  = null;   // { submit, actual, target, pct }
-var _hubIssues     = null;   // { total, rusak, tidakDisplay }
+var _hubIssues     = null;   // { total, rusak, tidakDisplay, stores, activeMonth }
 var _toastTimer;
 
 /* ── HELPERS ── */
@@ -110,6 +110,10 @@ function renderSummary() {
   var totalToko  = _hubLdu    ? _hubLdu.total      : null;
   var belum      = _hubLdu    ? _hubLdu.belumSubmit : null;
   var issueCount = _hubIssues ? _hubIssues.total    : null;
+  var issueScopeTxt = _hubIssues
+    ? ((_hubIssues.activeMonth ? hubMonthLabel(_hubIssues.activeMonth) + ' · ' : '') +
+       'dari ' + hubFmt(_hubIssues.stores) + ' toko yang sudah submit')
+    : '';
 
   el.innerHTML =
     '<div class="hub-summary-card">' +
@@ -136,6 +140,7 @@ function renderSummary() {
       '<div class="era-caption" style="color:var(--era-muted)">' +
         (_hubIssues ? (_hubIssues.rusak + ' rusak · ' + _hubIssues.tidakDisplay + ' tidak display') : 'Perangkat bermasalah') +
       '</div>' +
+      (_hubIssues ? '<div class="era-caption" style="color:var(--era-muted);margin-top:2px">' + issueScopeTxt + '</div>' : '') +
       '<i class="hub-summary-card-arrow" data-lucide="arrow-up-right" width="16" height="16"></i>' +
     '</a>';
 
@@ -388,7 +393,9 @@ function loadIssues() {
       _hubIssues = {
         total: rows.length,
         rusak: rows.filter(function(x) { return x.status === 'rusak'; }).length,
-        tidakDisplay: rows.filter(function(x) { return x.status === 'tidak'; }).length
+        tidakDisplay: rows.filter(function(x) { return x.status === 'tidak'; }).length,
+        stores: new Set(rows.map(function(x) { return x.plantCode; })).size,
+        activeMonth: j.activeMonth || ''
       };
       renderSummary();
     })
