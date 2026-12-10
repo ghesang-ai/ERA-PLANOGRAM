@@ -17,6 +17,9 @@ var _ef = {
   store:  null,   // { code, name, area }
   items:  [],     // = _ef.cfg.items (semua 96 brand, dipakai sebagai master list Step 2)
   picked: {},     // key -> true (brand yang dicentang di Step 2)
+  alokasi: null,  // isi assets/data/rak-aksesoris-alokasi.json ({ plants: { E281: [key,...] } })
+  alloc:  null,   // key -> true: brand yang dialokasikan ke toko ini (null = toko tidak ada di file alokasi)
+  showAll: false, // Step 2: tampilkan juga brand di luar alokasi
   st:     {},     // key -> { ok:[bool], file:{base64,meta}|null, url, fileId, meta, err }
   month:  ''
 };
@@ -37,6 +40,12 @@ document.addEventListener('DOMContentLoaded', function() {
     .then(function(r) { return r.json(); })
     .then(function(cfg) { _ef.cfg = cfg; })
     .catch(function(err) { console.warn('rak-erafone.json gagal dimuat:', err); });
+  // Alokasi brand aksesoris per toko (dari file LDU, lihat scripts/build-alokasi-aksesoris.py).
+  // Opsional: kalau gagal dimuat, Step 2 kembali menampilkan semua brand seperti sebelumnya.
+  fetch('assets/data/rak-aksesoris-alokasi.json')
+    .then(function(r) { return r.json(); })
+    .then(function(a) { _ef.alokasi = a || null; })
+    .catch(function() { /* opsional */ });
   fetch('assets/data/store-areas.json')
     .then(function(r) { return r.json(); })
     .then(function(a) { _ef.areas = a || {}; })
@@ -86,6 +95,13 @@ async function verifyPlantCode() {
   _ef.month = rkMonthNow();
   _ef.items = _ef.cfg.items;
   _ef.picked = {};
+  _ef.alloc = null;
+  _ef.showAll = false;
+  var allocKeys = _ef.alokasi && _ef.alokasi.plants && _ef.alokasi.plants[code];
+  if (allocKeys && allocKeys.length) {
+    _ef.alloc = {};
+    allocKeys.forEach(function(k) { _ef.alloc[k] = true; });
+  }
   _ef.st = {};
   _ef.items.forEach(function(it) { _ef.st[it.key] = { ok: it.types.map(function() { return true; }), file: null, url: '', fileId: '', meta: null, err: '', gudang: false, gudangQty: 0 }; });
   _efSubmitted = false;
@@ -101,7 +117,9 @@ async function verifyPlantCode() {
   efPill.style.background = efBrandColor + '22';
   efPill.style.color = efBrandColor;
   efPill.style.borderColor = efBrandColor;
-  document.getElementById('info-item-count').textContent = '🗄️ ' + _ef.items.length + ' brand aksesoris tersedia dipilih';
+  document.getElementById('info-item-count').textContent = _ef.alloc
+    ? '🗄️ ' + allocCount() + ' brand aksesoris sesuai alokasi toko ini'
+    : '🗄️ ' + _ef.items.length + ' brand aksesoris tersedia dipilih';
   document.getElementById('store-info').style.display = 'flex';
 
   unlockSteps();
@@ -209,16 +227,61 @@ function rkThumbSrc(s) {
 }
 
 // ── Step 2: pilih brand (chip picker) ──
+function allocCount() { return _ef.alloc ? Object.keys(_ef.alloc).length : 0; }
+function isAlloc(key)  { return !!(_ef.alloc && _ef.alloc[key]); }
+
+// Brand yang tampil sebagai chip: kalau toko punya data alokasi, default hanya brand alokasi
+// (+ brand non-alokasi yang sudah terpilih/ada foto, supaya tidak hilang diam-diam).
+// Tombol "Tampilkan brand lain" membuka seluruh daftar 96 brand.
+function chipBrandList() {
+  if (!_ef.alloc) return _ef.items;
+  var inAlloc = _ef.items.filter(function(it) { return isAlloc(it.key); });
+  var others  = _ef.items.filter(function(it) {
+    return !isAlloc(it.key) && (_ef.showAll || _ef.picked[it.key] || rkHasPhoto(it.key));
+  });
+  return inAlloc.concat(others);
+}
+
 function renderChips() {
   if (!_ef.store) return;
   var q = (document.getElementById('bp-search').value || '').toLowerCase();
-  var visible = _ef.items.filter(function(it) { return !q || it.name.toLowerCase().indexOf(q) !== -1; });
-  document.getElementById('brand-chips').innerHTML = visible.map(function(it) {
+  var visible = chipBrandList().filter(function(it) { return !q || it.name.toLowerCase().indexOf(q) !== -1; });
+  var html = '', sepShown = false;
+  visible.forEach(function(it) {
+    if (_ef.alloc && !isAlloc(it.key) && !sepShown) {
+      html += '<div class="bp-sep">Di luar alokasi</div>';
+      sepShown = true;
+    }
     var active = !!_ef.picked[it.key];
-    return '<div class="brand-chip' + (active ? ' active' : '') + '" onclick="toggleBrand(\'' + it.key + '\')">' +
+    html += '<div class="brand-chip' + (active ? ' active' : '') + (_ef.alloc && !isAlloc(it.key) ? ' extra' : '') + '" onclick="toggleBrand(\'' + it.key + '\')">' +
       '<span class="ck">' + (active ? '✓' : '+') + '</span>' + escHtml(it.name) + '</div>';
-  }).join('') || '<div class="cl-empty">Tidak ada brand ditemukan</div>';
+  });
+  document.getElementById('brand-chips').innerHTML = html || '<div class="cl-empty">Tidak ada brand ditemukan' +
+    (_ef.alloc && !_ef.showAll ? ' di alokasi toko ini — tap "Tampilkan brand lain"' : '') + '</div>';
+
+  var allocBar = document.getElementById('bp-alloc-bar');
+  if (_ef.alloc) {
+    var nOther = _ef.items.length - allocCount();
+    allocBar.style.display = 'flex';
+    document.getElementById('bp-alloc-text').innerHTML = '📦 <strong>' + allocCount() + ' brand</strong> sesuai alokasi LDU toko ini' +
+      (_ef.alokasi.source ? ' <span class="bp-alloc-src">· ' + escHtml(_ef.alokasi.source.replace(/\.xlsx$/i, '')) + '</span>' : '');
+    document.getElementById('bp-toggle-all').textContent = _ef.showAll ? '− Sembunyikan brand lain' : '+ Tampilkan brand lain (' + nOther + ')';
+  } else {
+    allocBar.style.display = 'none';
+  }
   updatePickCount();
+}
+
+function pickAllAlloc() {
+  if (!_ef.alloc) return;
+  Object.keys(_ef.alloc).forEach(function(k) { _ef.picked[k] = true; });
+  renderChips();
+  renderItems();
+}
+
+function toggleShowAll() {
+  _ef.showAll = !_ef.showAll;
+  renderChips();
 }
 
 function toggleBrand(key) {
@@ -236,7 +299,7 @@ function clearPicks() {
 function updatePickCount() {
   var n = Object.keys(_ef.picked).length;
   document.getElementById('bp-count').textContent = n + ' brand dipilih';
-  document.getElementById('pick-badge').textContent = n + ' / ' + _ef.items.length + ' dipilih';
+  document.getElementById('pick-badge').textContent = n + ' / ' + (_ef.alloc ? allocCount() : _ef.items.length) + ' dipilih';
 }
 
 // Brand yang perlu ditampilkan di Step 3: yang dicentang di Step 2, ATAU yang sudah ada data
@@ -568,7 +631,7 @@ function closeSuccess() {
 }
 
 function resetForm() {
-  _ef.store = null; _ef.items = []; _ef.picked = {}; _ef.st = {}; _efSubmitted = false;
+  _ef.store = null; _ef.items = []; _ef.picked = {}; _ef.alloc = null; _ef.showAll = false; _ef.st = {}; _efSubmitted = false;
   document.getElementById('input-plant-code').value = '';
   document.getElementById('verify-result').style.display = 'none';
   document.getElementById('store-info').style.display = 'none';
