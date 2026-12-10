@@ -252,7 +252,7 @@ function renderChips() {
   var html = '', sepShown = false;
   visible.forEach(function(it) {
     if (_ef.alloc && !isAlloc(it.key) && !sepShown) {
-      html += '<div class="bp-sep">Di luar alokasi</div>';
+      html += '<div class="bp-sep">Di luar alokasi' + (_ef.showAll ? '' : ' <span class="bp-sep-note">· sudah dipilih / pernah disubmit</span>') + '</div>';
       sepShown = true;
     }
     var active = !!_ef.picked[it.key];
@@ -302,7 +302,14 @@ function clearPicks() {
 function updatePickCount() {
   var n = Object.keys(_ef.picked).length;
   document.getElementById('bp-count').textContent = n + ' brand dipilih';
-  document.getElementById('pick-badge').textContent = n + ' / ' + (_ef.alloc ? allocCount() : _ef.items.length) + ' dipilih';
+  var badge = document.getElementById('pick-badge');
+  if (_ef.alloc) {
+    var inAlloc = Object.keys(_ef.picked).filter(isAlloc).length;
+    var extra = n - inAlloc;
+    badge.textContent = inAlloc + ' / ' + allocCount() + ' alokasi' + (extra > 0 ? ' · +' + extra + ' di luar alokasi' : '');
+  } else {
+    badge.textContent = n + ' / ' + _ef.items.length + ' dipilih';
+  }
 }
 
 // Brand yang perlu ditampilkan di Step 3: yang dicentang di Step 2, ATAU yang sudah ada data
