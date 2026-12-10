@@ -795,12 +795,18 @@ function getRakSamsung(params) {
 const ERAFONE_SHEET   = 'RAK_ERAFONE';
 const ERAFONE_FOLDER  = 'Rak Aksesoris Erafone';
 const ERAFONE_HEADERS = ['submit_month','plant_code','store_name','first_submit','last_updated',
-                         'qty_actual','qty_target','items_kurang','foto_count','items_json'];
+                         'qty_actual','qty_target','items_kurang','foto_count','items_json','wall_json'];
+const ERAFONE_WALL_MAX = 10;   // maks foto Wall Aksesoris per toko per bulan (kolom wall_json)
 
 function getErafoneSheet(ss) {
   var existed = !!ss.getSheetByName(ERAFONE_SHEET);
   var sheet = getOrCreateSheetWithHeaders(ss, ERAFONE_SHEET, ERAFONE_HEADERS);
   if (!existed) sheet.getRange(1, 1, sheet.getMaxRows(), 5).setNumberFormat('@');
+  // Sheet lama dibuat sebelum kolom wall_json ada: tambahkan header yang belum ada di baris 1.
+  var hdr = sheet.getRange(1, 1, 1, ERAFONE_HEADERS.length).getValues()[0];
+  ERAFONE_HEADERS.forEach(function(h, i) {
+    if (!hdr[i]) sheet.getRange(1, i + 1).setValue(h).setBackground('#1e293b').setFontColor('#ffffff').setFontWeight('bold');
+  });
   return sheet;
 }
 
@@ -884,6 +890,15 @@ function saveRakErafone(payload) {
     };
   });
 
+  // Foto Wall Aksesoris (opsional, maks ERAFONE_WALL_MAX): hanya link Drive yang valid disimpan.
+  var wall = (Array.isArray(payload.wall) ? payload.wall : []).filter(function(w) {
+    return w && w.photoUrl && String(w.photoUrl).indexOf('https://drive.google.com/') === 0;
+  }).slice(0, ERAFONE_WALL_MAX).map(function(w, i) {
+    var m = w.meta || null;
+    return { slot: i + 1, photoUrl: String(w.photoUrl), fileId: String(w.fileId || ''),
+             meta: m ? { takenAt: m.takenAt || '', device: m.device || '', lat: m.lat, lng: m.lng, address: m.address || '' } : null };
+  });
+
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -903,10 +918,10 @@ function saveRakErafone(payload) {
         }
       }
     }
-    var values = [month, plantCode, storeName, firstSubmit, now, qtyActual, qtyTarget, kurang, fotoCount, JSON.stringify(clean)];
+    var values = [month, plantCode, storeName, firstSubmit, now, qtyActual, qtyTarget, kurang, fotoCount, JSON.stringify(clean), JSON.stringify(wall)];
     if (rowIdx === -1) rowIdx = lastRow + 1;
     sheet.getRange(rowIdx, 1, 1, ERAFONE_HEADERS.length).setValues([values]);
-    return { status: 'success', month: month, qtyActual: qtyActual, qtyTarget: qtyTarget, itemsKurang: kurang, fotoCount: fotoCount };
+    return { status: 'success', month: month, qtyActual: qtyActual, qtyTarget: qtyTarget, itemsKurang: kurang, fotoCount: fotoCount, wallCount: wall.length };
   } finally {
     lock.releaseLock();
   }
@@ -922,7 +937,8 @@ function getRakErafone(params) {
     return { status: 'success', month: month, availableMonths: [rakMonthNow()], lastByStore: {}, data: store ? null : [] };
   }
 
-  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, ERAFONE_HEADERS.length).getValues();
+  var nCols = Math.max(10, Math.min(ERAFONE_HEADERS.length, sheet.getLastColumn()));   // sheet lama: belum ada wall_json
+  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, nCols).getValues();
   var months = {}, lastByStore = {};
   months[rakMonthNow()] = true;
   rows.forEach(function(r) {
@@ -939,10 +955,12 @@ function getRakErafone(params) {
     if (store && String(r[1]).trim().toUpperCase() !== store) return;
     var items = [];
     try { items = JSON.parse(r[9] || '[]'); } catch (e) {}
+    var wall = [];
+    try { wall = JSON.parse(r[10] || '[]'); } catch (e) {}
     out.push({
       month: month, plantCode: String(r[1]).trim(), storeName: r[2],
       firstSubmit: rakStr(r[3]), lastUpdated: rakStr(r[4]),
-      qtyActual: r[5], qtyTarget: r[6], itemsKurang: r[7], fotoCount: r[8], items: items
+      qtyActual: r[5], qtyTarget: r[6], itemsKurang: r[7], fotoCount: r[8], items: items, wall: wall
     });
   });
   return { status: 'success', month: month, availableMonths: availableMonths, lastByStore: lastByStore, data: store ? (out[0] || null) : out };

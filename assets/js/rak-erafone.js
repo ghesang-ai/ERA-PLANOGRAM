@@ -20,10 +20,17 @@ var _ef = {
   alokasi: null,  // isi assets/data/rak-aksesoris-alokasi.json ({ plants: { E281: [key,...] } })
   alloc:  null,   // key -> true: brand yang dialokasikan ke toko ini (null = toko tidak ada di file alokasi)
   showAll: false, // Step 2: tampilkan juga brand di luar alokasi
+  wall:   [],     // Step 4 Foto Wall Aksesoris: WALL_MAX slot { file:{base64,meta}|null, url, fileId, meta, err }
   st:     {},     // key -> { ok:[bool], file:{base64,meta}|null, url, fileId, meta, err }
   month:  ''
 };
 var _efSubmitted = false;
+var WALL_MAX = 10;
+function wallEmptySlots() {
+  var a = [];
+  for (var i = 0; i < WALL_MAX; i++) a.push({ file: null, url: '', fileId: '', meta: null, err: '' });
+  return a;
+}
 
 function escHtml(s) {
   return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -36,6 +43,7 @@ function rkMonthNow() {
 
 document.addEventListener('DOMContentLoaded', function() {
   updateProgress(1);
+  renderWall();
   fetch('assets/data/rak-erafone.json?v=2')
     .then(function(r) { return r.json(); })
     .then(function(cfg) { _ef.cfg = cfg; })
@@ -97,6 +105,7 @@ async function verifyPlantCode() {
   _ef.picked = {};
   _ef.alloc = null;
   _ef.showAll = false;
+  _ef.wall = wallEmptySlots();
   var allocKeys = _ef.alokasi && _ef.alokasi.plants && _ef.alokasi.plants[code];
   if (allocKeys && allocKeys.length) {
     var known = {};
@@ -129,6 +138,7 @@ async function verifyPlantCode() {
   updateProgress(2);
   renderChips();
   renderItems();
+  renderWall();
   loadPreviousSubmit();
   setTimeout(function() { document.getElementById('step-pick').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
 }
@@ -158,6 +168,11 @@ function loadPreviousSubmit() {
         loadPrevMonthSelection(code);
         return;
       }
+      (json.data.wall || []).slice(0, WALL_MAX).forEach(function(w, i) {
+        if (!w || !w.photoUrl) return;
+        _ef.wall[i] = { file: null, url: w.photoUrl, fileId: w.fileId || rkFileId(w.photoUrl), meta: w.meta || null, err: '' };
+      });
+      renderWall();
       var filled = 0;
       json.data.items.forEach(function(saved) {
         var s = _ef.st[saved.key];
@@ -221,7 +236,8 @@ function rkQty(it) {
   return s.ok.filter(Boolean).length;
 }
 function rkPendingCount() {
-  return Object.keys(_ef.st).filter(function(k) { return _ef.st[k].file; }).length;
+  return Object.keys(_ef.st).filter(function(k) { return _ef.st[k].file; }).length +
+         _ef.wall.filter(function(w) { return w.file; }).length;
 }
 function rkThumbSrc(s) {
   if (s.file) return s.file.base64;
@@ -436,19 +452,9 @@ function removeFoto(key) {
 }
 
 // ── Foto: validasi (EXIF ≤ 2 jam + GPS, sama seperti LDU), crop 3:4, kompres ──
-async function onRakFoto(key, input) {
-  if (!input.files || !input.files[0]) return;
-  var file = input.files[0];
-  var s = _ef.st[key];
-  var box = document.getElementById('ri-' + key);
-  var setInfo = function(html) {
-    var el = box && box.querySelector('.rak-actions');
-    if (!el) return;
-    var old = el.querySelector('.rak-info'); if (old) old.remove();
-    el.insertAdjacentHTML('beforeend', '<span class="rak-info">' + html + '</span>');
-  };
-  var fail = function(msg) { input.value = ''; s.err = msg; renderItems(); };
-
+// Dipakai foto brand (Step 3) dan foto Wall Aksesoris (Step 4). Resolve { base64, meta, landscape };
+// reject Error berisi pesan untuk user.
+async function rkPrepareFoto(file, setInfo) {
   setInfo('⏳ Membaca foto...');
   var device = '', takenAt = null;
   if (typeof exifr !== 'undefined') {
@@ -462,7 +468,7 @@ async function onRakFoto(key, input) {
   if (takenAt) {
     var ageMin = (Date.now() - takenAt.getTime()) / 60000;
     if (ageMin > FOTO_MAX_AGE_MIN || ageMin < -5) {
-      return fail('❌ Foto diambil ' + formatFotoAge(Math.abs(ageMin)) + (ageMin < 0 ? ' ke depan (jam HP salah?)' : ' lalu') +
+      throw new Error('❌ Foto diambil ' + formatFotoAge(Math.abs(ageMin)) + (ageMin < 0 ? ' ke depan (jam HP salah?)' : ' lalu') +
         '. Ambil foto baru langsung dari kamera (maks ' + formatFotoAge(FOTO_MAX_AGE_MIN) + ').');
     }
   }
@@ -471,20 +477,89 @@ async function onRakFoto(key, input) {
   var geo;
   try { geo = await getCurrentLocation(); }
   catch (err) {
-    return fail((err && err.code === 1)
+    throw new Error((err && err.code === 1)
       ? '❌ Izin lokasi ditolak. Aktifkan izin Lokasi untuk browser ini lalu coba lagi.'
       : '❌ Gagal ambil lokasi GPS. Pastikan GPS aktif & sinyal bagus.');
   }
   if (!device) device = parseUserAgentDevice(navigator.userAgent);
 
   setInfo('⏳ Memproses foto...');
-  rkCropCompress(file, function(res) {
-    s.file = { base64: res.base64, meta: { lat: geo.lat, lng: geo.lng, takenAt: (takenAt || new Date()).toISOString(), device: device || 'Unknown device' } };
-    s.url = ''; s.fileId = ''; s.err = '';
-    s.ok = s.ok.map(function() { return true; });
-    renderItems();
-    if (res.landscape) showToast('ℹ️ Foto landscape dipotong otomatis ke 3:4. Lain kali foto mode potret ya.');
-  });
+  var res = await new Promise(function(resolve) { rkCropCompress(file, resolve); });
+  return { base64: res.base64, landscape: res.landscape,
+           meta: { lat: geo.lat, lng: geo.lng, takenAt: (takenAt || new Date()).toISOString(), device: device || 'Unknown device' } };
+}
+
+async function onRakFoto(key, input) {
+  if (!input.files || !input.files[0]) return;
+  var file = input.files[0];
+  var s = _ef.st[key];
+  var box = document.getElementById('ri-' + key);
+  var setInfo = function(html) {
+    var el = box && box.querySelector('.rak-actions');
+    if (!el) return;
+    var old = el.querySelector('.rak-info'); if (old) old.remove();
+    el.insertAdjacentHTML('beforeend', '<span class="rak-info">' + html + '</span>');
+  };
+  var res;
+  try { res = await rkPrepareFoto(file, setInfo); }
+  catch (err) { input.value = ''; s.err = err.message; renderItems(); return; }
+  s.file = { base64: res.base64, meta: res.meta };
+  s.url = ''; s.fileId = ''; s.err = '';
+  s.ok = s.ok.map(function() { return true; });
+  renderItems();
+  if (res.landscape) showToast('ℹ️ Foto landscape dipotong otomatis ke 3:4. Lain kali foto mode potret ya.');
+}
+
+// ── Step 4: Foto Wall Aksesoris (opsional, maks WALL_MAX) ──
+function wallCount() { return _ef.wall.filter(function(w) { return w.file || w.url; }).length; }
+
+function renderWall() {
+  var grid = document.getElementById('wall-grid');
+  if (!_ef.store) { grid.innerHTML = '<div class="cl-empty" style="grid-column:1/-1">Verifikasi Plant Code terlebih dahulu</div>'; return; }
+  var show = WALL_MAX;   // selalu tampilkan 10 slot Wall 1..10
+  var html = '';
+  for (var i = 0; i < show; i++) {
+    var w = _ef.wall[i], has = !!(w.file || w.url);
+    var input = '<input type="file" id="wf-' + i + '" accept="image/*" style="display:none" onchange="onWallFoto(' + i + ',this)">';
+    if (has) {
+      html += '<div class="wall-slot filled' + (w.err ? ' err' : '') + '" id="ws-' + i + '"' + (w.err ? ' title="' + escHtml(w.err) + '"' : '') + '>' + input +
+        '<img src="' + rkThumbSrc(w) + '" alt="" onerror="this.replaceWith(document.createTextNode(\'📷\'))">' +
+        '<span class="wall-no">Wall ' + (i + 1) + '</span>' +
+        '<span class="wall-tag' + (w.file ? ' new' : '') + '">' + (w.file ? 'Baru' : '✓ Terkirim') + '</span>' +
+        '<div class="wall-acts"><button type="button" onclick="document.getElementById(\'wf-' + i + '\').click()">🔄 Ganti</button>' +
+        '<button type="button" class="del" onclick="removeWallFoto(' + i + ')">Hapus</button></div></div>';
+    } else {
+      html += '<div class="wall-slot' + (w.err ? ' err' : '') + '" id="ws-' + i + '" onclick="document.getElementById(\'wf-' + i + '\').click()">' + input +
+        '<span class="wall-plus">📷</span><span>+ Foto Wall ' + (i + 1) + '</span>' +
+        '<span class="wall-info">' + (w.err ? '<span class="wall-err">' + escHtml(w.err) + '</span>' : '') + '</span></div>';
+    }
+  }
+  grid.innerHTML = html;
+  document.getElementById('wall-badge').textContent = wallCount() + ' / ' + WALL_MAX + ' foto';
+  updateSummary();
+}
+
+async function onWallFoto(i, input) {
+  if (!input.files || !input.files[0]) return;
+  var file = input.files[0], w = _ef.wall[i];
+  var setInfo = function(html) {
+    var box = document.getElementById('ws-' + i);
+    var el = box && box.querySelector('.wall-info');
+    if (el) el.innerHTML = '<span style="font-size:11px">' + html + '</span>';
+  };
+  var res;
+  try { res = await rkPrepareFoto(file, setInfo); }
+  catch (err) { input.value = ''; w.err = err.message; renderWall(); return; }
+  _ef.wall[i] = { file: { base64: res.base64, meta: res.meta }, url: '', fileId: '', meta: null, err: '' };
+  renderWall();
+  if (res.landscape) showToast('ℹ️ Foto landscape dipotong otomatis ke 3:4. Lain kali foto mode potret ya.');
+}
+
+function removeWallFoto(i) {
+  // Geser foto berikutnya ke depan supaya tidak ada slot bolong di tengah
+  _ef.wall.splice(i, 1);
+  _ef.wall.push({ file: null, url: '', fileId: '', meta: null, err: '' });
+  renderWall();
 }
 
 // Potong tengah ke rasio 3:4 (potret) supaya pas di frame collage, lalu kompres ≤ ~500KB
@@ -534,6 +609,8 @@ function updateSummary() {
     '<div class="summary-row"><div class="summary-label">Brand Dipilih</div><div class="summary-value"><strong>' + picked.length + '</strong> dari ' + _ef.items.length + ' total brand</div></div>' +
     '<div class="summary-row"><div class="summary-label">Brand Ada Foto</div><div class="summary-value"><strong style="font-size:18px;color:var(--blue)">' + filled.length + '</strong> dari ' + picked.length + ' brand terpilih' +
       (rkPendingCount() ? ' <span style="color:var(--gray-400);font-size:12px">(' + rkPendingCount() + ' foto baru akan diupload)</span>' : '') + '</div></div>' +
+    '<div class="summary-row"><div class="summary-label">Foto Wall Aksesoris</div><div class="summary-value"><strong>' + wallCount() + '</strong> / ' + WALL_MAX + ' foto' +
+      (wallCount() === 0 ? ' <span style="color:var(--gray-400);font-size:12px">(belum ada — isi di Step 4)</span>' : '') + '</div></div>' +
     '<div class="summary-row"><div class="summary-label">Qty Display</div><div class="summary-value"><strong>' + actual + ' / ' + target + '</strong> unit (' + pct + '%)</div></div>' +
     (gudang.length ? '<div class="summary-row"><div class="summary-label">📦 Stock di Gudang</div><div class="summary-value"><div class="rak-miss">' +
       gudang.map(function(it) { return '<span>' + escHtml(it.name) + '</span>'; }).join('') + '</div></div></div>' : '') +
@@ -593,6 +670,30 @@ async function submitRak() {
       failed++;
     }
   }
+  var wallTodo = [];
+  _ef.wall.forEach(function(w, i) { if (w.file) wallTodo.push(i); });
+  for (var k = 0; k < wallTodo.length; k++) {
+    var wi = wallTodo[k], w = _ef.wall[wi];
+    txt.textContent = '⏳ Mengupload foto wall ' + (k + 1) + ' / ' + wallTodo.length + '...';
+    try {
+      var wres = await fetch(CONFIG.API_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({
+          action: 'uploadErafoneFoto', plantCode: _ef.store.code, storeName: _ef.store.name,
+          itemKey: 'wall-' + (wi + 1), itemName: 'Wall Aksesoris ' + (wi + 1), fileData: w.file.base64,
+          fileName: 'wall-' + (wi + 1) + '.jpg', meta: w.file.meta
+        })
+      });
+      var wraw = await wres.text(), wjson;
+      try { wjson = JSON.parse(wraw); } catch (pe) { throw new Error('Respon server tidak valid'); }
+      if (wjson.status !== 'success') throw new Error(rkServerMsg(wjson.message, 'Upload gagal'));
+      w.url = wjson.url; w.fileId = wjson.fileId || rkFileId(wjson.url); w.meta = wjson.meta || w.file.meta; w.file = null; w.err = '';
+    } catch (err) {
+      w.err = '❌ Upload gagal: ' + err.message;
+      failed++;
+    }
+  }
+  renderWall();
   if (failed > 0) {
     renderItems();
     btn.disabled = false; txt.textContent = 'Kirim Rak Aksesoris';
@@ -611,6 +712,9 @@ async function submitRak() {
                  selected: !!_ef.picked[it.key],
                  photoUrl: has ? s.url : '', fileId: has ? s.fileId : '', meta: has ? s.meta : null,
                  gudang: !!s.gudang, gudangQty: s.gudang ? (parseInt(s.gudangQty, 10) || 0) : 0 };
+      }),
+      wall: _ef.wall.filter(function(w) { return w.url; }).map(function(w) {
+        return { photoUrl: w.url, fileId: w.fileId, meta: w.meta };
       })
     };
     var r2 = await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(payload) });
@@ -619,7 +723,7 @@ async function submitRak() {
 
     _efSubmitted = true;
     document.getElementById('success-sub').textContent =
-      _ef.store.name + ' · ' + j2.fotoCount + ' foto · Qty display ' + j2.qtyActual + '/' + j2.qtyTarget + ' unit';
+      _ef.store.name + ' · ' + j2.fotoCount + ' foto brand · ' + wallCount() + ' foto wall · Qty display ' + j2.qtyActual + '/' + j2.qtyTarget + ' unit';
     document.getElementById('success-overlay').style.display = 'flex';
     if (typeof flowInjectNextButton === 'function') flowInjectNextButton('.success-actions');
     updateProgress(4);
@@ -641,7 +745,7 @@ function closeSuccess() {
 }
 
 function resetForm() {
-  _ef.store = null; _ef.items = []; _ef.picked = {}; _ef.alloc = null; _ef.showAll = false; _ef.st = {}; _efSubmitted = false;
+  _ef.store = null; _ef.items = []; _ef.picked = {}; _ef.alloc = null; _ef.showAll = false; _ef.st = {}; _ef.wall = []; _efSubmitted = false;
   document.getElementById('input-plant-code').value = '';
   document.getElementById('verify-result').style.display = 'none';
   document.getElementById('store-info').style.display = 'none';
@@ -653,7 +757,9 @@ function resetForm() {
   document.getElementById('pick-badge').textContent = '0 / 0 dipilih';
   document.getElementById('rak-list').innerHTML = '<div class="cl-empty">Verifikasi Plant Code terlebih dahulu</div>';
   document.getElementById('submit-summary').innerHTML = '';
+  document.getElementById('wall-badge').textContent = '0 / ' + WALL_MAX + ' foto';
   lockSteps();
+  renderWall();
   updateProgress(1);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -669,12 +775,14 @@ function showVerifyError(msg) {
 function unlockSteps() {
   document.getElementById('step-pick').classList.remove('form-card--disabled');
   document.getElementById('step-items').classList.remove('form-card--disabled');
+  document.getElementById('step-wall').classList.remove('form-card--disabled');
   document.getElementById('step-submit').classList.remove('form-card--disabled');
   document.getElementById('btn-submit').disabled = false;
 }
 function lockSteps() {
   document.getElementById('step-pick').classList.add('form-card--disabled');
   document.getElementById('step-items').classList.add('form-card--disabled');
+  document.getElementById('step-wall').classList.add('form-card--disabled');
   document.getElementById('step-submit').classList.add('form-card--disabled');
   document.getElementById('btn-submit').disabled = true;
   _ef.store = null;

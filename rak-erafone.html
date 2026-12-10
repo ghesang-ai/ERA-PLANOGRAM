@@ -24,6 +24,21 @@
     .bp-sep { flex-basis:100%; font-size:11.5px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:.04em; margin:8px 0 0; padding-top:10px; border-top:1px dashed #e2e8f0; }
     .bp-sep-note { text-transform:none; letter-spacing:0; font-weight:600; }
     .brand-chip.extra:not(.active) { border-style:dashed; color:#64748b; }
+    .wall-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+    @media (max-width:560px) { .wall-grid { grid-template-columns:repeat(2,1fr); } }
+    .wall-slot { position:relative; aspect-ratio:3/4; border-radius:12px; border:2px dashed #cbd5e1; background:#f8fafc; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; cursor:pointer; overflow:hidden; color:#64748b; font-size:12px; font-weight:700; text-align:center; transition:.12s; }
+    .wall-slot:hover { border-color:#93c5fd; background:#eff6ff; }
+    .wall-slot .wall-plus { font-size:26px; line-height:1; }
+    .wall-slot.filled { border:2px solid #22c55e; background:#000; cursor:default; }
+    .wall-slot.err { border-color:#ef4444; }
+    .wall-slot img { width:100%; height:100%; object-fit:cover; }
+    .wall-slot .wall-no { position:absolute; top:6px; left:6px; background:rgba(15,23,42,.75); color:#fff; font-size:11px; padding:2px 7px; border-radius:999px; }
+    .wall-slot .wall-tag { position:absolute; top:6px; right:6px; background:#16a34a; color:#fff; font-size:10.5px; padding:2px 7px; border-radius:999px; }
+    .wall-slot .wall-tag.new { background:#2563eb; }
+    .wall-slot .wall-acts { position:absolute; left:0; right:0; bottom:0; display:flex; gap:4px; padding:6px; background:linear-gradient(transparent,rgba(0,0,0,.7)); }
+    .wall-slot .wall-acts button { flex:1; font-size:11px; font-weight:700; padding:5px 0; border-radius:7px; border:none; cursor:pointer; background:#fff; color:#1e293b; }
+    .wall-slot .wall-acts button.del { background:#fee2e2; color:#b91c1c; }
+    .wall-slot .wall-err { padding:0 8px; color:#b91c1c; font-size:11px; font-weight:600; }
     .bp-empty-step3 { padding:28px 16px; text-align:center; color:#94a3b8; font-size:13.5px; }
     .rak-gudang { margin-top:8px; padding:8px 10px; border-radius:8px; background:#f8fafc; border:1px dashed #cbd5e1; }
     .rak-gudang.on { background:#fffbeb; border-color:#f59e0b; }
@@ -164,10 +179,33 @@
       </div>
     </div>
 
-    <!-- ── STEP 4: Konfirmasi ── -->
-    <div class="form-card form-card--disabled" id="step-submit">
+    <!-- ── STEP 4: Foto Wall Aksesoris (opsional, maks 10) ── -->
+    <div class="form-card form-card--disabled" id="step-wall">
       <div class="form-card-header">
         <div class="step-badge">4</div>
+        <div>
+          <div class="form-card-title">Foto Wall Aksesoris</div>
+          <div class="form-card-sub">Foto keseluruhan wall / rak / meja display aksesoris di toko · maks 10 foto</div>
+        </div>
+        <div class="ldu-total-badge" id="wall-badge">0 / 10 foto</div>
+      </div>
+
+      <div class="rak-guide">
+        <div class="rak-guide-title">📸 Panduan foto wall</div>
+        <ul>
+          <li>1 foto = 1 wall / rak / meja display, ambil <b>utuh dari depan</b> (mode potrait)</li>
+          <li>Foto semua area display aksesoris di toko, bukan per brand</li>
+          <li>Foto harus <b>baru diambil dari kamera</b> (maks 2 jam) dan izin lokasi harus aktif</li>
+        </ul>
+      </div>
+
+      <div class="wall-grid" id="wall-grid"></div>
+    </div>
+
+    <!-- ── STEP 5: Konfirmasi ── -->
+    <div class="form-card form-card--disabled" id="step-submit">
+      <div class="form-card-header">
+        <div class="step-badge">5</div>
         <div>
           <div class="form-card-title">Konfirmasi &amp; Kirim</div>
           <div class="form-card-sub">Periksa ringkasan sebelum mengirim</div>
@@ -214,6 +252,6 @@
   <script src="assets/js/vendor/exifr.min.js"></script>
   <script src="assets/js/foto-upload.js?v=4"></script>
   <script src="assets/js/flow-chain.js?v=2"></script>
-  <script src="assets/js/rak-erafone.js?v=8"></script>
+  <script src="assets/js/rak-erafone.js?v=10"></script>
 </body>
 </html>
