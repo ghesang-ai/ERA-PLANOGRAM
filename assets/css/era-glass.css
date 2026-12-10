@@ -1,0 +1,526 @@
+/* ============================================================
+   ERA-GLASS.CSS — Glassmorphism theme layer (Blue Technology)
+   Dimuat PALING AKHIR di setiap halaman (sebelum </head>).
+   Hanya mengubah tampilan: tidak ada perubahan struktur/logic.
+   Menimpa era-ui.css (halaman v2) dan style.css (halaman lama).
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+/* ── 1. TOKENS ── */
+:root {
+  /* era-ui (v2) */
+  --era-blue:        #0A6CFF;
+  --era-blue-action: #0A62F0;
+  --era-blue-hover:  #0750C8;
+  --era-cyan:        #22C3F5;
+  --era-ice:         #E6F2FF;
+  --era-bg:          #EEF6FF;
+  --era-surface:     #FFFFFF;
+  --era-navy:        #0E2240;
+  --era-text:        #1E3556;
+  --era-secondary:   #3F5675;
+  --era-muted:       #5B7190;
+  --era-border:      rgba(14,34,64,.09);
+  --era-border-soft: rgba(14,34,64,.06);
+  --era-radius:      12px;
+  --era-radius-md:   14px;
+  --era-radius-lg:   20px;
+  --era-radius-xl:   24px;
+  --era-shadow-xs:   0 6px 18px -10px rgba(20,90,180,.22);
+  --era-shadow-sm:   0 10px 26px -12px rgba(20,90,180,.28);
+  --era-shadow-md:   0 18px 40px -16px rgba(20,90,180,.35);
+  --era-font: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* style.css (legacy) */
+  --blue:       #0A6CFF;
+  --blue-light: #E6F2FF;
+  --blue-dark:  #0750C8;
+  --font: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius: 18px;
+  --shadow: 0 8px 22px -12px rgba(20,90,180,.25);
+  --shadow-md: 0 18px 40px -16px rgba(20,90,180,.35);
+
+  /* glass */
+  --glass-bg:      linear-gradient(150deg, rgba(255,255,255,.90) 0%, rgba(255,255,255,.66) 100%);
+  --glass-border:  rgba(255,255,255,.92);
+  --glass-inset:   inset 0 1px 0 rgba(255,255,255,.95);
+  --glass-shadow:  0 12px 30px -16px rgba(20,90,180,.32), 0 2px 6px rgba(20,90,180,.05);
+  --glass-grad-btn: linear-gradient(135deg, #2C97FF 0%, #0A62F0 100%);
+
+  /* module accents */
+  --mod-ldu: #0A6CFF;   --mod-ldu-2: #38A8FF;   --mod-ldu-tint: #E3F0FF;
+  --mod-wb:  #0FA37F;   --mod-wb-2:  #3DD9B0;   --mod-wb-tint:  #DDF8EF;
+  --mod-rak: #6D3BF0;   --mod-rak-2: #A57BFF;   --mod-rak-tint: #EEE6FF;
+  --mod-wbr: #E58A00;   --mod-wbr-2: #FFC24B;   --mod-wbr-tint: #FFF2D9;
+}
+
+/* ── 2. AMBIENT BACKGROUND ── */
+html { background: #EAF4FF; }
+body,
+body.submit-page {
+  font-family: var(--era-font);
+  color: var(--era-text);
+  background:
+    radial-gradient(1100px 560px at -10% -10%, #CDE8FF 0%, transparent 60%),
+    radial-gradient(900px 600px at 110% 0%, #D6F1FF 0%, transparent 55%),
+    radial-gradient(900px 700px at 50% 120%, #D3E6FF 0%, transparent 60%),
+    linear-gradient(180deg, #F3F9FF 0%, #E7F2FF 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: -1;
+  opacity: .5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 1l27 15.5v31L28 63 1 47.5v-31z M28 63v34' fill='none' stroke='%2390C2F5' stroke-opacity='.35' stroke-width='1'/%3E%3C/svg%3E");
+  -webkit-mask-image: radial-gradient(ellipse at 15% 0%, #000 0%, transparent 55%), radial-gradient(ellipse at 100% 100%, #000 0%, transparent 50%);
+          mask-image: radial-gradient(ellipse at 15% 0%, #000 0%, transparent 55%), radial-gradient(ellipse at 100% 100%, #000 0%, transparent 50%);
+}
+@media print {
+  body { background: #fff !important; }
+  body::before { display: none; }
+}
+
+/* ── 3. GLASS SURFACES (cards) ──
+   Catatan: kartu TIDAK memakai backdrop-filter (agar modal/fixed di dalamnya
+   tidak rusak & ringan di HP). Efek kaca dari gradient putih transparan. */
+.era-card,
+.era-kpi,
+.era-table-wrap,
+.era-list-card,
+.era-group,
+.era-empty,
+.hub-intro,
+.hub-summary-card,
+.hub-module,
+/* legacy */
+.chart-card,
+.brand-card,
+.table-wrap,
+.detail-header,
+.ldu-card,
+.form-card,
+.foto-gallery-brand-card,
+.foto-brand-item,
+.sd-head {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow), var(--glass-inset) !important;
+  border-radius: var(--era-radius-lg);
+}
+.era-card, .hub-module, .hub-summary-card, .era-kpi, .chart-card, .form-card { border-radius: 20px; }
+.era-kpi, a.hub-summary-card, .brand-card, .ldu-card--clickable {
+  transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s;
+}
+.era-kpi:hover, a.hub-summary-card:hover, .brand-card:hover, .ldu-card--clickable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px -16px rgba(20,90,180,.42), var(--glass-inset) !important;
+  border-color: #fff !important;
+}
+
+/* Table header row on glass */
+.era-table th,
+.data-table th { background: rgba(230,242,255,.75) !important; color: var(--era-secondary); }
+.era-table tbody tr:hover td,
+.data-table tbody tr:hover td { background: rgba(230,242,255,.55) !important; }
+.era-table td, .data-table td { border-color: var(--era-border) !important; }
+
+/* KPI icon chips */
+.era-kpi-icon, .hub-module-icon {
+  background: linear-gradient(145deg, #fff, #DCEBFF);
+  border: 1px solid #fff;
+  box-shadow: 0 6px 14px -8px rgba(10,108,255,.55);
+  border-radius: 12px;
+}
+.era-kpi-icon.danger  { background: linear-gradient(145deg,#FFF5F6,#FFD9DE); }
+.era-kpi-icon.warning { background: linear-gradient(145deg,#FFF8EC,#FFE3BF); }
+.era-kpi-icon.success { background: linear-gradient(145deg,#F1FCF6,#CDF3DE); }
+
+/* ── 4. HEADERS ── */
+.era-header,
+.topbar {
+  background: rgba(255,255,255,.62) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+          backdrop-filter: blur(20px) saturate(170%);
+  border-bottom: 1px solid rgba(255,255,255,.9) !important;
+  box-shadow: 0 8px 24px -16px rgba(20,90,180,.45) !important;
+}
+.era-header-logo {
+  background: var(--glass-grad-btn);
+  border-radius: 12px;
+  box-shadow: 0 8px 16px -6px rgba(10,108,255,.6), inset 0 1px 0 rgba(255,255,255,.4);
+  display: grid; place-items: center;
+}
+.era-header-logo svg { display: block; }
+.era-header-name { font-weight: 800; letter-spacing: .2px; }
+/* Legacy colored headers: tetap teks putih, gradient dibuat lebih terang */
+.header,
+.submit-header {
+  background: linear-gradient(120deg, #0A5BEA 0%, #1E8BFF 55%, #22C3F5 100%) !important;
+  box-shadow: 0 10px 28px -12px rgba(10,108,255,.55) !important;
+}
+.form-progress { background: rgba(255,255,255,.6); }
+.modbar {
+  background: rgba(255,255,255,.62) !important;
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  border-bottom-color: rgba(255,255,255,.9) !important;
+}
+
+/* ── 5. BUTTONS ── */
+.era-btn { border-radius: 12px; font-weight: 700; }
+.era-btn-primary,
+.hs-btn-save,
+.btn-blue {
+  background: var(--glass-grad-btn) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  box-shadow: 0 10px 20px -10px rgba(10,108,255,.8), inset 0 1px 0 rgba(255,255,255,.35);
+  transition: transform .18s, box-shadow .18s, filter .18s;
+}
+.era-btn-primary:hover:not(:disabled),
+.hs-btn-save:hover,
+.btn-blue:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow: 0 14px 24px -10px rgba(10,108,255,.85), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.era-btn-secondary {
+  background: rgba(255,255,255,.75);
+  border-color: rgba(10,108,255,.18);
+  color: var(--era-blue-action);
+}
+.era-btn-secondary:hover:not(:disabled) { background: #fff; border-color: rgba(10,108,255,.35); }
+.era-btn-icon {
+  background: rgba(255,255,255,.78);
+  border: 1px solid #fff;
+  color: var(--era-navy);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px -6px rgba(20,90,180,.35);
+}
+.era-btn-icon:hover:not(:disabled) { background: #fff; color: var(--era-blue); border-color: #fff; }
+.era-header-back { border-radius: 12px; }
+.era-header-back:hover { background: rgba(255,255,255,.8); }
+
+/* ── 6. FORM CONTROLS ── */
+.era-input, .era-select,
+.toolbar-select, .table-search-wrap input, .chart-select, .hs-input {
+  background-color: rgba(255,255,255,.82) !important;
+  border-color: rgba(14,34,64,.12) !important;
+  border-radius: 12px !important;
+}
+.era-input:focus, .era-select:focus,
+.toolbar-select:focus, .table-search-wrap input:focus, .hs-input:focus {
+  border-color: var(--era-blue) !important;
+  box-shadow: 0 0 0 4px rgba(10,108,255,.14) !important;
+  background-color: #fff !important;
+}
+.era-segments {
+  background: rgba(255,255,255,.6);
+  border: 1px solid #fff;
+  border-radius: 12px;
+}
+.era-segments-btn[aria-pressed="true"] {
+  background: var(--glass-grad-btn);
+  color: #fff;
+  box-shadow: 0 6px 14px -8px rgba(10,108,255,.8);
+}
+.era-chip { background: rgba(255,255,255,.75); border-color: rgba(14,34,64,.1); }
+.era-chip:hover, .era-chip[aria-pressed="true"] { background: #fff; }
+
+/* ── 7. PROGRESS / BADGES ── */
+.era-progress-wrap, .hub-track, .sc-bar, .brand-bar, .top-store-bar { background: rgba(14,34,64,.07) !important; }
+.era-progress-bar { background: linear-gradient(90deg, #0A6CFF, #38A8FF); box-shadow: 0 0 10px rgba(56,168,255,.45); }
+.era-progress-bar.success { background: linear-gradient(90deg, #0F8A4A, #34D399); box-shadow: none; }
+.era-progress-bar.warning { background: linear-gradient(90deg, #D97706, #FBBF24); box-shadow: none; }
+.era-progress-bar.danger  { background: linear-gradient(90deg, #DC2626, #FB7185); box-shadow: none; }
+.era-badge { font-weight: 700; padding: 4px 11px; }
+
+/* ── 8. MENUS / DIALOGS / TOAST ── */
+.era-menu-panel,
+.era-overflow-menu {
+  background: rgba(255,255,255,.85) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+          backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid #fff !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 44px -16px rgba(20,90,180,.4) !important;
+}
+.era-menu-item, .era-overflow-item { border-radius: 10px; }
+.era-menu-item:hover, .era-overflow-item:hover { background: rgba(230,242,255,.9); }
+.era-dialog, .device-modal-card, .hs-modal {
+  border-radius: 24px !important;
+  border: 1px solid #fff;
+  box-shadow: 0 30px 60px -20px rgba(14,34,64,.35) !important;
+}
+.era-dialog::backdrop { background: rgba(14,34,64,.35); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.era-toast { border-radius: 14px; }
+
+/* ── 9. BOTTOM NAV (mobile, floating glass) ── */
+@media (max-width: 767px) {
+  .era-bottom-nav {
+    left: 12px; right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    padding: 6px;
+    border-radius: 22px;
+    background: rgba(255,255,255,.7);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+            backdrop-filter: blur(22px) saturate(170%);
+    border: 1px solid #fff;
+    box-shadow: 0 16px 34px -14px rgba(20,90,180,.45), inset 0 1px 0 #fff;
+  }
+  .era-nav-btn { border-radius: 16px; font-weight: 700; color: var(--era-muted); }
+  .era-nav-btn.active,
+  .era-nav-btn[aria-current="page"] {
+    color: #fff;
+    background: var(--glass-grad-btn);
+    box-shadow: 0 8px 16px -8px rgba(10,108,255,.75);
+  }
+  .era-nav-btn:hover { background: rgba(230,242,255,.8); }
+  .era-nav-btn.active:hover,
+  .era-nav-btn[aria-current="page"]:hover { background: var(--glass-grad-btn); }
+  .era-page { padding-bottom: calc(var(--era-nav-h) + env(safe-area-inset-bottom) + 28px); }
+  .era-toast { bottom: calc(var(--era-nav-h) + env(safe-area-inset-bottom) + 24px); }
+  .era-header { padding-left: 14px; padding-right: 14px; }
+}
+
+/* ============================================================
+   10. HOME (index.html) — hub
+   ============================================================ */
+.era-hero-banner-inner {
+  border-radius: 24px !important;
+  border: 1px solid #fff !important;
+  box-shadow: 0 16px 36px -18px rgba(10,108,255,.45) !important;
+  position: relative;
+}
+.hub-intro { background: var(--glass-bg) !important; }
+.hub-intro-left h1 { font-weight: 800; color: var(--era-navy); }
+.hub-period {
+  background: rgba(255,255,255,.8);
+  border: 1px solid #fff;
+  border-radius: 999px;
+}
+.hub-section-head h2 { font-size: 20px; font-weight: 800; letter-spacing: -.2px; }
+.hub-summary-num { font-weight: 800; }
+.hub-summary-label svg {
+  width: 30px; height: 30px; padding: 6px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #fff, #DCEBFF);
+  box-shadow: 0 4px 10px -6px rgba(10,108,255,.6);
+}
+.hub-reminder {
+  background: rgba(255,255,255,.7);
+  border: 1px solid #fff;
+  border-radius: 16px;
+}
+
+/* Module card — per-module accent */
+.hub-module {
+  --c: var(--mod-ldu); --c2: var(--mod-ldu-2); --tint: var(--mod-ldu-tint);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 24px !important;
+  padding: 22px 24px 18px !important;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='150' viewBox='0 0 260 150' fill='none' stroke='%23ffffff' stroke-linecap='round'%3E%3Cpath d='M20 140 C 90 120, 140 60, 255 8' stroke-width='3' stroke-opacity='.9'/%3E%3Cpath d='M60 148 C 120 125, 170 80, 258 40' stroke-width='2' stroke-opacity='.7'/%3E%3Cpath d='M5 120 C 80 105, 120 40, 230 0' stroke-width='1.5' stroke-opacity='.55'/%3E%3C/svg%3E") right -10px top -6px / 260px 150px no-repeat,
+    linear-gradient(150deg, color-mix(in srgb, var(--tint) 35%, #fff) 0%, color-mix(in srgb, var(--tint) 80%, #fff) 60%, var(--tint) 100%) !important;
+  box-shadow: 0 14px 34px -16px color-mix(in srgb, var(--c) 45%, transparent), var(--glass-inset) !important;
+  transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s !important;
+}
+.hub-module--wb  { --c: var(--mod-wb);  --c2: var(--mod-wb-2);  --tint: var(--mod-wb-tint); }
+.hub-module--rak { --c: var(--mod-rak); --c2: var(--mod-rak-2); --tint: var(--mod-rak-tint); }
+.hub-module--wbr { --c: var(--mod-wbr); --c2: var(--mod-wbr-2); --tint: var(--mod-wbr-tint); }
+.hub-module::before {
+  content: ""; position: absolute; z-index: -1;
+  width: 260px; height: 260px; border-radius: 50%;
+  right: -90px; top: -110px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c2) 42%, transparent), transparent 70%);
+}
+.hub-module::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px;
+  background: linear-gradient(90deg, var(--c), var(--c2));
+}
+.hub-module:hover {
+  transform: translateY(-4px);
+  border-color: #fff !important;
+  box-shadow: 0 22px 44px -18px color-mix(in srgb, var(--c) 60%, transparent), var(--glass-inset) !important;
+}
+.hub-module:focus-visible { outline: 3px solid color-mix(in srgb, var(--c) 50%, transparent); outline-offset: 3px; }
+.hub-module .hub-module-icon {
+  width: 52px; height: 52px; border-radius: 15px;
+  color: var(--c);
+  background: linear-gradient(145deg, #fff, var(--tint));
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--c) 70%, transparent);
+}
+.hub-module .hub-module-icon svg { width: 26px; height: 26px; }
+.hub-module-title { font-size: 19px !important; font-weight: 800 !important; letter-spacing: -.2px; }
+.hub-module-title small { font-size: 12.5px !important; font-weight: 500 !important; }
+.hub-module-arrow {
+  box-sizing: content-box;
+  width: 17px !important; height: 17px !important;
+  padding: 9px;
+  border-radius: 11px;
+  color: var(--era-navy) !important;
+  background: rgba(255,255,255,.88);
+  border: 1px solid #fff;
+  box-shadow: 0 4px 10px -6px rgba(20,60,120,.35);
+  transition: background .2s, color .2s;
+}
+.hub-module:hover .hub-module-arrow { background: var(--c); color: #fff !important; }
+.hub-metric { margin-top: 16px !important; }
+.hub-metric-num,
+.hub-metric-num.success,
+.hub-metric-num.warning,
+.hub-metric-num.danger {
+  font-size: 40px !important; font-weight: 800 !important; letter-spacing: -1px;
+  background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 60%, var(--c2)));
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent !important;
+}
+.hub-metric-num.muted { color: var(--era-muted) !important; background: none; font-size: 28px !important; }
+.hub-track { height: 9px !important; margin-top: 12px !important; }
+.hub-fill,
+.hub-fill.success, .hub-fill.warning, .hub-fill.danger {
+  background: linear-gradient(90deg, var(--c), var(--c2)) !important;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--c2) 60%, transparent);
+}
+.hub-status {
+  display: inline-flex !important;
+  padding: 5px 11px; border-radius: 999px;
+  margin-top: 12px !important;
+  font-size: 12.5px !important; font-weight: 700 !important;
+}
+.hub-status svg { width: 14px !important; height: 14px !important; }
+.hub-status.success { background: #DDF7E8; color: #0F8A4A; }
+.hub-status.warning { background: #FFEBD9; color: #C2410C; }
+.hub-status.danger  { background: #FFE6E9; color: #E0263B; }
+.hub-status.muted   { background: rgba(14,34,64,.06); }
+.hub-support { margin-top: 14px !important; padding-top: 14px !important; border-top-color: var(--era-border) !important; }
+.hub-support > div + div { border-left: 1px solid var(--era-border); padding-left: 18px; }
+.hub-support strong { font-size: 22px !important; font-weight: 800 !important; }
+
+@media (max-width: 767px) {
+  .era-hero-banner-inner { border-radius: 18px !important; }
+  .hub-module { padding: 16px 16px 14px !important; border-radius: 20px !important; }
+  .hub-module .hub-module-icon { width: 44px; height: 44px; border-radius: 13px; }
+  .hub-module .hub-module-icon svg { width: 22px; height: 22px; }
+  .hub-module-title { font-size: 17px !important; }
+  .hub-metric-num, .hub-metric-num.success, .hub-metric-num.warning, .hub-metric-num.danger { font-size: 32px !important; }
+  .hub-support strong { font-size: 18px !important; }
+  .hub-summary-card { border-radius: 16px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-module, .era-kpi, a.hub-summary-card, .era-btn-primary { transition: none !important; }
+}
+
+
+/* ============================================================
+   11. AMBIENCE PER MODUL
+   <html data-era-theme="ldu|wb|rak|wbr"> — dipasang di halaman modul.
+   Di Home, atribut ini diset sesaat saat kartu diklik (transisi warna).
+   ============================================================ */
+html[data-era-theme="ldu"] {
+  --t-c: #0A6CFF; --t-c2: #38A8FF; --t-deep: #0A5BD6;
+  --t-a: #A9D4FF; --t-b: #C7E4FF; --t-base1: #EEF6FF; --t-base2: #D6EAFF;
+  --t-btn: linear-gradient(135deg, #2C97FF 0%, #0A62F0 100%);
+}
+html[data-era-theme="wb"] {
+  --t-c: #0FA37F; --t-c2: #3DD9B0; --t-deep: #0B7F63;
+  --t-a: #A3EAD0; --t-b: #C4F3E1; --t-base1: #ECFBF4; --t-base2: #D2F2E4;
+  --t-btn: linear-gradient(135deg, #22C39A 0%, #0B8A6B 100%);
+}
+html[data-era-theme="rak"] {
+  --t-c: #6D3BF0; --t-c2: #A57BFF; --t-deep: #5B2BD6;
+  --t-a: #CDB8FF; --t-b: #E2D5FF; --t-base1: #F5F0FF; --t-base2: #E4D9FF;
+  --t-btn: linear-gradient(135deg, #8B5CF6 0%, #5B2BD6 100%);
+}
+html[data-era-theme="wbr"] {
+  --t-c: #D97706; --t-c2: #FFC24B; --t-deep: #B45309;
+  --t-a: #FFD98A; --t-b: #FFEABB; --t-base1: #FFFAEB; --t-base2: #FFEEC8;
+  --t-btn: linear-gradient(135deg, #E58A00 0%, #B45309 100%);
+}
+
+/* Lapisan ambience di atas latar dasar (biru). Opacity → transisi halus. */
+body::after {
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: -2;
+  opacity: 0;
+  transition: opacity .45s ease;
+  background:
+    radial-gradient(1100px 560px at -10% -10%, var(--t-a, transparent) 0%, transparent 60%),
+    radial-gradient(900px 600px at 110% 0%, var(--t-b, transparent) 0%, transparent 55%),
+    radial-gradient(900px 700px at 50% 120%, var(--t-a, transparent) 0%, transparent 60%),
+    linear-gradient(180deg, var(--t-base1, transparent) 0%, var(--t-base2, transparent) 100%);
+}
+html[data-era-theme] body::after { opacity: 1; }
+html[data-era-theme] { background: var(--t-base2); }
+
+/* Aksen ikut warna modul */
+html[data-era-theme] {
+  --era-blue: var(--t-deep);
+  --era-blue-action: var(--t-deep);
+  --era-blue-hover: var(--t-deep);
+  --blue: var(--t-deep);
+  --blue-dark: var(--t-deep);
+  --glass-grad-btn: var(--t-btn);
+}
+html[data-era-theme] .era-header,
+html[data-era-theme] .topbar,
+html[data-era-theme] .modbar {
+  background: color-mix(in srgb, var(--t-base1) 70%, transparent) !important;
+  box-shadow: 0 8px 24px -16px color-mix(in srgb, var(--t-c) 55%, transparent) !important;
+}
+html[data-era-theme] .era-header-logo {
+  box-shadow: 0 8px 16px -6px color-mix(in srgb, var(--t-c) 60%, transparent), inset 0 1px 0 rgba(255,255,255,.4);
+}
+html[data-era-theme] .era-btn-primary,
+html[data-era-theme] .hs-btn-save,
+html[data-era-theme] .btn-blue {
+  box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--t-c) 80%, transparent), inset 0 1px 0 rgba(255,255,255,.35);
+}
+html[data-era-theme] .era-btn-secondary { border-color: color-mix(in srgb, var(--t-c) 25%, transparent); }
+html[data-era-theme] .era-progress-bar:not(.success):not(.warning):not(.danger) {
+  background: linear-gradient(90deg, var(--t-c), var(--t-c2));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--t-c2) 50%, transparent);
+}
+html[data-era-theme] .era-kpi-icon:not(.danger):not(.warning):not(.success) {
+  background: linear-gradient(145deg, #fff, var(--t-b));
+  color: var(--t-deep);
+}
+html[data-era-theme] .era-table th,
+html[data-era-theme] .data-table th { background: color-mix(in srgb, var(--t-b) 70%, transparent) !important; }
+html[data-era-theme] .era-table tbody tr:hover td,
+html[data-era-theme] .data-table tbody tr:hover td { background: color-mix(in srgb, var(--t-b) 50%, transparent) !important; }
+/* Kartu kaca diberi rona tipis warna modul */
+html[data-era-theme] .era-card,
+html[data-era-theme] .era-kpi,
+html[data-era-theme] .chart-card,
+html[data-era-theme] .form-card,
+html[data-era-theme] .era-list-card {
+  background: linear-gradient(150deg, rgba(255,255,255,.92) 0%, color-mix(in srgb, var(--t-base1) 75%, transparent) 100%) !important;
+  box-shadow: 0 12px 30px -16px color-mix(in srgb, var(--t-c) 32%, transparent), var(--glass-inset) !important;
+}
+/* Header berwarna (form input lama): gradient warna modul, teks tetap putih */
+html[data-era-theme] .header,
+html[data-era-theme] .submit-header {
+  background: var(--t-btn) !important;
+  box-shadow: 0 10px 28px -12px color-mix(in srgb, var(--t-c) 60%, transparent) !important;
+}
+@media (max-width: 767px) {
+  html[data-era-theme] .era-bottom-nav {
+    background: color-mix(in srgb, var(--t-base1) 72%, transparent);
+    box-shadow: 0 16px 34px -14px color-mix(in srgb, var(--t-c) 45%, transparent), inset 0 1px 0 #fff;
+  }
+  html[data-era-theme] .era-nav-btn.active,
+  html[data-era-theme] .era-nav-btn[aria-current="page"] {
+    box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--t-c) 75%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) { body::after { transition: none; } }
+
+/* Toast kosong jangan tampil (sebelumnya muncul sebagai titik hitam di pojok) */
+.era-toast:empty { display: none !important; }

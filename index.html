@@ -242,6 +242,7 @@
       .hub-support strong { font-size: 18px; }
     }
   </style>
+  <link rel="stylesheet" href="assets/css/era-glass.css?v=4">
 </head>
 <body>
 
@@ -301,7 +302,7 @@
   <!-- Intro strip -->
   <section class="hub-intro" aria-label="Ringkasan aplikasi">
     <div class="hub-intro-left">
-      <h1>Operational Overview</h1>
+      <h1>Dashboard</h1>
       <p>VMD &amp; Planogram Monitoring</p>
     </div>
     <div class="hub-period era-desktop-only">
@@ -325,7 +326,7 @@
         <div class="era-skeleton era-skel-line" style="width:70%"></div>
       </div>
       <div class="hub-summary-card">
-        <div class="hub-summary-label"><i data-lucide="clipboard-clock"></i>Belum submit LDU</div>
+        <div class="hub-summary-label"><i data-lucide="clipboard-list"></i>Belum submit LDU</div>
         <div class="era-skeleton hub-skel-num" style="margin:8px 0 4px"></div>
         <div class="era-skeleton era-skel-line" style="width:60%"></div>
       </div>
@@ -341,11 +342,7 @@
   </section>
 
   <!-- Module cards -->
-  <section aria-labelledby="hub-modules-title">
-    <div class="hub-section-head">
-      <h2 id="hub-modules-title">Modul VMD</h2>
-      <span class="era-caption">4 modul aktif</span>
-    </div>
+  <section aria-label="Modul VMD">
     <div class="hub-modules" id="hub-modules">
       <!-- 4 skeleton cards -->
       <div class="hub-module" aria-hidden="true" style="pointer-events:none">
@@ -417,8 +414,21 @@
 
 <script src="assets/js/config.js?v=4"></script>
 <script src="assets/js/era-ui.js"></script>
-<script src="assets/js/hub.js?v=6"></script>
+<script src="assets/js/hub.js?v=8"></script>
 <script>
+  /* ── AMBIENCE: saat kartu modul diklik, latar berubah ke warna modul ── */
+  (function() {
+    var root = document.documentElement;
+    document.addEventListener('click', function(e) {
+      var card = e.target.closest && e.target.closest('.hub-module');
+      if (!card || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      var m = card.className.match(/hub-module--(wb|rak|wbr)/);
+      root.setAttribute('data-era-theme', m ? m[1] : 'ldu');
+    });
+    /* Kembali via tombol Back (bfcache) → reset ke biru Home */
+    window.addEventListener('pageshow', function() { root.removeAttribute('data-era-theme'); });
+  })();
+
   /* ── MENU TOGGLE ── */
   (function() {
     var btn   = document.getElementById('hub-menu-btn');

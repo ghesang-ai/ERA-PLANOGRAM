@@ -73,10 +73,10 @@ function hubModuleCard(opts) {
   var statusIcon  = statusArr[2];
   var clamped = pct == null ? 0 : Math.max(0, Math.min(100, pct));
 
-  return '<a href="' + opts.href + '" class="hub-module" aria-label="Buka ' + opts.title + '">' +
+  return '<a href="' + opts.href + '" class="hub-module' + (opts.theme ? ' hub-module--' + opts.theme : '') + '" aria-label="Buka ' + opts.title + '">' +
     '<div class="hub-module-head">' +
       '<div class="hub-module-icon"><i data-lucide="' + opts.iconName + '"></i></div>' +
-      '<div class="hub-module-title">' + opts.title + '<small>Modul VMD</small></div>' +
+      '<div class="hub-module-title">' + opts.title + '</div>' +
       '<i class="hub-module-arrow" data-lucide="arrow-up-right"></i>' +
     '</div>' +
 
@@ -123,7 +123,7 @@ function renderSummary() {
     '</div>' +
 
     '<div class="hub-summary-card">' +
-      '<div class="hub-summary-label"><i data-lucide="clipboard-clock"></i>Belum submit LDU</div>' +
+      '<div class="hub-summary-label"><i data-lucide="clipboard-list"></i>Belum submit LDU</div>' +
       '<div class="hub-summary-num' + (belum > 0 ? ' warning' : '') + '">' +
         (belum != null ? hubFmt(belum) : '—') +
       '</div>' +
@@ -219,6 +219,7 @@ function renderGrid() {
     /* 2. Wallbay */
     hubModuleCard({
       href: 'wallbay-dashboard.html',
+      theme: 'wb',
       iconName: 'image',
       title: 'Wallbay',
       pct: wbPct,
@@ -234,6 +235,7 @@ function renderGrid() {
     /* 3. Rak Aksesoris */
     hubModuleCard({
       href: 'rak-dashboard.html',
+      theme: 'rak',
       iconName: 'box',
       title: 'Rak Aksesoris',
       pct: rakPct,
@@ -249,6 +251,7 @@ function renderGrid() {
     /* 4. Wall Branding */
     hubModuleCard({
       href: 'wall-branding-dashboard.html',
+      theme: 'wbr',
       iconName: 'layout',
       title: 'Wall Branding',
       pct: wbdPct,

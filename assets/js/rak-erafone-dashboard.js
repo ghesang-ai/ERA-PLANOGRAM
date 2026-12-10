@@ -7,7 +7,8 @@
 // dengan CONFIG.detectBrandToko(storeName) === 'Erafone', lalu digabung dengan data submit
 // Rak Erafone (action=getRakErafone, sheet RAK_ERAFONE).
 
-var _ef = { month: '', months: [], stores: [], filtered: [], qf: '', json: null, cfg: null, universe: {} };
+var _ef = { month: '', months: [], stores: [], filtered: [], qf: '', json: null, cfg: null, universe: {},
+            activeArea: '', page: 1, pageSize: 25 };
 
 document.addEventListener('DOMContentLoaded', function() {
   Promise.all([loadEfCfg(), loadErafoneUniverse()])
@@ -54,23 +55,49 @@ function erfApi(params) {
 }
 
 function showError(msg) {
-  document.getElementById('tb').innerHTML = '<tr><td colspan="8" class="state-cell">⚠️ ' + rakEsc(msg) + '</td></tr>';
+  document.getElementById('rk-tbody').innerHTML =
+    '<tr><td colspan="8" class="era-state-cell"><i data-lucide="wifi-off"></i> ' + rakEsc(msg) + '</td></tr>';
+  document.getElementById('rk-card-list').innerHTML =
+    '<div style="padding:32px 16px;text-align:center;color:var(--era-danger);font-size:13px">' + rakEsc(msg) + '</div>';
+  ['rk-kpi-grid', 'rk-area-grid', 'rk-acc-list', 'rk-gudang-list'].forEach(function(id) { document.getElementById(id).innerHTML = ''; });
+  document.getElementById('rk-donut').innerHTML =
+    '<div style="color:var(--era-danger);text-align:center;padding:20px;font-size:13px">' + rakEsc(msg) + '</div>';
+  if (window.lucide) lucide.createIcons();
+}
+
+function efShowSkeleton() {
+  document.getElementById('rk-kpi-grid').innerHTML =
+    '<div class="era-card era-skeleton" style="height:110px"></div>'.repeat(4);
+  document.getElementById('rk-tbody').innerHTML =
+    '<tr><td colspan="8" class="era-state-cell"><span class="era-spinner"></span> Memuat data...</td></tr>';
+  document.getElementById('rk-card-list').innerHTML = '';
 }
 
 function loadMonth(month) {
-  document.getElementById('tb').innerHTML = '<tr><td colspan="8" class="state-cell"><span class="spinner"></span>Memuat data...</td></tr>';
+  efShowSkeleton();
   erfApi({ month: month }).then(function(j) {
     _ef.json   = j;
     _ef.month  = j.month;
     _ef.months = j.availableMonths && j.availableMonths.length ? j.availableMonths.slice(0, 2) : [j.month];
     buildStores(j);
-    rakTopbarTime();
+    efUpdateHeader();
     renderAll();
   }).catch(function(err) {
     showError(err.message === RAK_OLD_BACKEND_MSG ? err.message : 'Gagal memuat data. ' + err.message);
-    ['kpis', 'area-cards', 'acc-chart', 'donut-card', 'period-row'].forEach(function(id) { document.getElementById(id).innerHTML = ''; });
     console.error('rak-erafone-dashboard load error:', err);
   });
+}
+
+// Header: label periode, jam update, daftar periode di popover kalender (sama seperti Samsung)
+function efUpdateHeader() {
+  document.getElementById('rk-period-label').textContent = rakMonthLabel(_ef.month);
+  var now = new Date();
+  document.getElementById('rk-updated').textContent =
+    'Diperbarui ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('rk-period-list').innerHTML = _ef.months.map(function(m) {
+    var on = m === _ef.month;
+    return '<button onclick="loadMonth(\'' + m + '\');document.getElementById(\'rk-period-popover\').style.display=\'none\'" style="display:block;width:100%;text-align:left;padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-size:14px;background:' + (on ? 'var(--era-ice)' : 'transparent') + ';color:' + (on ? 'var(--era-blue)' : 'var(--era-navy)') + ';font-weight:' + (on ? '600' : '400') + '">' + rakMonthLabel(m) + '</button>';
+  }).join('');
 }
 
 // Satu baris per toko Erafone (dari universe dinamis); digabung dengan data submit bulan terpilih
@@ -100,63 +127,144 @@ function buildStores(j) {
   });
 }
 
+// Warna ambang mengikuti dashboard Samsung / design system (≥90 hijau, ≥50 amber, <50 merah)
+function efColor(p) {
+  if (p == null) return 'var(--era-muted)';
+  if (p >= 90) return 'var(--era-success)';
+  if (p >= 50) return 'var(--era-warning)';
+  return 'var(--era-danger)';
+}
+function efCls(p) { return p == null ? 'muted' : p >= 90 ? 'success' : p >= 50 ? 'warning' : 'danger'; }
+
 function renderAll() {
   var S = _ef.stores, total = S.length, subs = S.filter(function(d) { return d.sub; });
   var nSub = subs.length, nPend = total - nSub, pct = rakPct(nSub, total);
   var tgt = rakSum(subs.map(function(d) { return d.target; })), act = rakSum(subs.map(function(d) { return d.actual; }));
-  var qtyPct = rakPct(act, tgt), gapStores = subs.filter(function(d) { return d.gaps > 0; }).length;
-  var bulan = rakMonthLabel(_ef.month);
+  var qtyPct = tgt ? rakPct(act, tgt) : null, gapStores = subs.filter(function(d) { return d.gaps > 0; }).length;
 
-  document.getElementById('kpis').innerHTML =
-    '<div class="summary-card sc--accent"><div class="sc-top"><div class="sc-icon">🗄️</div><div class="sc-badge">' + pct + '% Rate</div></div>' +
-      '<div class="sc-value">' + nSub + '<span>/' + total + '</span></div><div class="sc-label">Toko Sudah Submit Bulan Ini</div>' +
-      '<div class="sc-bar"><div class="sc-bar-fill" style="width:' + pct + '%"></div></div><div class="sc-foot">📆 ' + bulan + ' · ' + nPend + ' toko belum submit</div></div>' +
-    '<div class="summary-card sc--month"><div class="sc-top"><div class="sc-icon">📦</div><div class="sc-badge sc-badge--month">Target ≥ ' + RAK_TARGET_PCT + '%</div></div>' +
-      '<div class="sc-value sc-value--month">' + qtyPct + '<span>%</span></div><div class="sc-label">Pemenuhan Qty Display Acc</div>' +
-      '<div class="sc-bar"><div class="sc-bar-fill sc-bar-fill--month" style="width:' + qtyPct + '%"></div></div><div class="sc-foot">✅ ' + act + ' dari ' + tgt + ' unit terpajang (toko submit)</div></div>' +
-    '<div class="summary-card sc--pending"><div class="sc-top"><div class="sc-icon">⏳</div><div class="sc-badge">' + (100 - pct) + '%</div></div>' +
-      '<div class="sc-value">' + nPend + '</div><div class="sc-label">Toko Belum Submit Bulan Ini</div>' +
-      '<div class="sc-bar"><div class="sc-bar-fill" style="width:' + (100 - pct) + '%"></div></div><div class="sc-foot">📣 Bisa dikirim Auto Reminder WhatsApp</div></div>' +
-    '<div class="summary-card sc--rusak"><div class="sc-top"><div class="sc-icon">🧩</div><div class="sc-badge sc-badge--rusak">' + gapStores + ' toko</div></div>' +
-      '<div class="sc-value sc-value--rusak">' + (tgt - act) + '</div><div class="sc-label">Unit Belum Terpajang</div>' +
-      '<div class="sc-bar"><div class="sc-bar-fill sc-bar-fill--rusak" style="width:' + (tgt ? (tgt - act) / tgt * 100 : 0) + '%"></div></div><div class="sc-foot">⚠️ ' + gapStores + ' toko masih ada brand kurang</div></div>';
-
-  renderAreas(); renderAccChart(subs); renderGudangChart(subs); renderDonut(nSub, nPend, total, pct); renderPeriods(); populateAreaFilter();
+  renderKpi(nSub, total, pct, qtyPct, act, tgt, nPend, gapStores);
+  renderAreas(); renderAccChart(subs); renderGudangChart(subs); renderDonut(nSub, nPend, total, pct); renderBelum();
+  populateAreaFilter();
   document.getElementById('qc-all').textContent  = total;
   document.getElementById('qc-sub').textContent  = nSub;
   document.getElementById('qc-pend').textContent = nPend;
+  _ef.page = 1;
   applyFilters();
+  if (window.lucide) lucide.createIcons();
+}
+
+function renderKpi(nSub, total, pct, qtyPct, act, tgt, nPend, gapStores) {
+  function kpiCard(title, valueHtml, barPct, cls, foot, icon) {
+    var w = barPct != null && !isNaN(barPct) ? Math.min(100, barPct) : 0;
+    return '<div class="era-kpi era-kpi-' + cls + '">' +
+      '<div class="era-kpi-head"><span class="era-kpi-icon"><i data-lucide="' + icon + '"></i></span><span class="era-kpi-label">' + title + '</span></div>' +
+      '<div class="era-kpi-value">' + valueHtml + '</div>' +
+      (barPct != null
+        ? '<div class="era-progress-wrap"><div class="era-progress-bar ' + cls + '" style="width:' + w + '%"></div>' +
+          '<div class="era-progress-target" style="left:' + RAK_TARGET_PCT + '%"></div></div>'
+        : '') +
+      '<div class="era-kpi-foot">' + rakEsc(foot) + '</div></div>';
+  }
+  var missing = tgt - act;
+  var pendCls = nPend === 0 ? 'success' : nPend <= 5 ? 'warning' : 'danger';
+  var gapCls  = gapStores === 0 ? 'success' : 'warning';
+  document.getElementById('rk-kpi-grid').innerHTML =
+    kpiCard('Toko Submit Bulan Ini',
+      nSub + '<span class="era-kpi-denom">/' + total + '</span>', pct, efCls(pct),
+      pct + '% submission rate · ' + nPend + ' belum submit', 'store') +
+    kpiCard('Pemenuhan Qty Display',
+      qtyPct != null ? qtyPct + '<span class="era-kpi-denom">%</span>' : '<span style="font-size:22px">N/A</span>',
+      qtyPct, efCls(qtyPct),
+      qtyPct != null ? act + ' dari ' + tgt + ' unit terpajang · target ≥ ' + RAK_TARGET_PCT + '%' : 'Belum ada data submit',
+      'package') +
+    kpiCard('Toko Belum Submit',
+      nPend, nPend === 0 ? 100 : rakPct(nPend, total), pendCls,
+      nPend === 0 ? 'Semua toko sudah submit ✓' : 'Bisa dikirim Auto Reminder WA', 'clock') +
+    kpiCard('Unit Belum Terpajang',
+      missing, gapStores === 0 ? 100 : rakPct(gapStores, nSub || 1), gapCls,
+      gapStores === 0 ? 'Semua display lengkap ✓' : gapStores + ' toko masih ada brand kurang', 'package-open');
 }
 
 function renderAreas() {
-  var areas = [], S = _ef.stores;
-  S.forEach(function(d) { if (areas.indexOf(d.area) === -1) areas.push(d.area); });
-  areas.sort();
-  document.getElementById('area-cards').innerHTML = areas.map(function(a) {
-    var ds = S.filter(function(d) { return d.area === a; }), sd = ds.filter(function(d) { return d.sub; }).length, p = rakPct(sd, ds.length);
-    var bg = p >= 80 ? '#dcfce7' : p >= 50 ? '#fef9c3' : '#fee2e2', fg = p >= 80 ? '#15803d' : p >= 50 ? '#a16207' : '#b91c1c';
-    return '<div class="brand-card"><div class="brand-card-top"><div class="brand-avatar" style="background:var(--accent);font-size:18px">📍</div>' +
-      '<div class="brand-pct-badge" style="background:' + bg + ';color:' + fg + '">' + p + '%</div></div>' +
-      '<div class="brand-card-name">' + rakEsc(a) + '</div><div class="brand-card-count">' + sd + ' / ' + ds.length + ' toko submit</div>' +
-      '<div class="brand-bar"><div class="brand-bar-fill" style="width:' + p + '%;background:var(--accent)"></div></div></div>';
+  var areaMap = {};
+  _ef.stores.forEach(function(d) {
+    var r = areaMap[d.area] || (areaMap[d.area] = { tot: 0, sub: 0, act: 0, tgt: 0 });
+    r.tot++;
+    if (d.sub) { r.sub++; r.act += d.actual; r.tgt += d.target; }
+  });
+  var areas = Object.keys(areaMap).sort().map(function(a) {
+    var r = areaMap[a];
+    return { name: a, sub: r.sub, tot: r.tot, subPct: rakPct(r.sub, r.tot), dispPct: r.tgt ? rakPct(r.act, r.tgt) : null };
+  });
+  document.getElementById('rk-area-grid').innerHTML = areas.map(function(a) {
+    var color = efColor(a.subPct), active = _ef.activeArea === a.name;
+    return '<div class="rk-area-card' + (active ? ' active' : '') + '" onclick="efSetAreaFilter(\'' + rakEsc(a.name).replace(/'/g, "\\'") + '\')" role="button" tabindex="0" aria-pressed="' + active + '">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+        '<span style="font-size:12px;font-weight:600;color:var(--era-navy)">' + rakEsc(a.name) + '</span>' +
+        '<span class="rk-area-pct" style="color:' + color + '">' + a.subPct + '%</span>' +
+      '</div>' +
+      '<div style="height:6px;border-radius:3px;background:var(--era-ice);position:relative;overflow:visible">' +
+        '<div style="width:' + Math.min(100, a.subPct) + '%;height:100%;border-radius:3px;background:' + color + ';transition:width .4s"></div>' +
+      '</div>' +
+      '<div class="rk-area-sub" style="margin-top:6px">' + a.sub + '/' + a.tot + ' toko submit · display ' + (a.dispPct != null ? a.dispPct + '%' : 'N/A') + '</div>' +
+    '</div>';
   }).join('');
+}
+
+function efSetAreaFilter(area) {
+  _ef.activeArea = _ef.activeArea === area ? '' : area;
+  document.getElementById('rk-f-area').value = _ef.activeArea;
+  document.getElementById('rk-area-filter-active').style.display = _ef.activeArea ? 'inline-flex' : 'none';
+  renderAreas();
+  applyFilters();
+}
+function efClearAreaFilter() { efSetAreaFilter(''); }
+function efOnAreaSelect() {
+  _ef.activeArea = document.getElementById('rk-f-area').value;
+  document.getElementById('rk-area-filter-active').style.display = _ef.activeArea ? 'inline-flex' : 'none';
+  renderAreas();
+  applyFilters();
 }
 
 // Pemenuhan per brand aksesoris dari toko yang sudah submit
 function renderAccChart(subs) {
-  document.getElementById('acc-chart').innerHTML = _ef.cfg.items.map(function(it) {
+  var below = 0;
+  document.getElementById('rk-acc-list').innerHTML = _ef.cfg.items.map(function(it) {
     var t = subs.length * it.target, a = 0;
     subs.forEach(function(d) {
       var saved = (d.row.items || []).filter(function(x) { return x.key === it.key; })[0];
       a += saved ? Number(saved.qty) || 0 : 0;
     });
-    var p = rakPct(a, t), c = rakColor(p);
-    var none = subs.length === 0;
-    return '<div class="acc-row" title="' + rakEsc(it.name) + ': ' + a + ' dari ' + t + ' unit terpajang di ' + subs.length + ' toko">' +
-      '<div class="acc-name">' + rakEsc(it.name) + '</div>' +
-      '<div class="acc-bar"><div style="width:' + (none ? 0 : p) + '%;background:' + c + '"></div></div>' +
-      '<div class="acc-val" style="color:' + (none ? 'var(--gray-400)' : c) + '">' + (none ? '—' : p + '%') + '</div></div>';
+    var p = rakPct(a, t), none = subs.length === 0, c = none ? 'var(--era-muted)' : efColor(p);
+    if (!none && p < RAK_TARGET_PCT) below++;
+    return '<div class="rk-acc-row' + (!none && p < RAK_TARGET_PCT ? ' below-target' : '') + '" data-name="' + rakEsc(it.name.toLowerCase()) + '" title="' + rakEsc(it.name) + ': ' + a + ' dari ' + t + ' unit terpajang di ' + subs.length + ' toko">' +
+      '<div class="rk-acc-name">' + rakEsc(it.name) + '</div>' +
+      '<div class="rk-acc-bar"><div class="rk-acc-fill" style="width:' + (none ? 0 : Math.min(100, p)) + '%;background:' + c + '"></div>' +
+        '<div class="rk-acc-target" style="left:' + RAK_TARGET_PCT + '%"></div></div>' +
+      '<div class="rk-acc-val" style="color:' + c + '">' + (none ? '—' : p + '%') + '</div></div>';
   }).join('');
+  var sum = document.getElementById('rk-acc-summary');
+  if (below > 0) {
+    document.getElementById('rk-acc-summary-text').innerHTML =
+      '<strong>' + below + ' dari ' + _ef.cfg.items.length + ' brand</strong> di bawah target ' + RAK_TARGET_PCT + '%';
+    sum.style.display = 'flex';
+  } else {
+    sum.style.display = 'none';
+  }
+  efFilterAcc();
+}
+
+function efFilterAcc() {
+  var q = (document.getElementById('rk-acc-q').value || '').toLowerCase().trim(), shown = 0;
+  var rows = document.querySelectorAll('#rk-acc-list .rk-acc-row');
+  rows.forEach(function(r) {
+    var ok = !q || r.getAttribute('data-name').indexOf(q) !== -1;
+    r.style.display = ok ? '' : 'none';
+    if (ok) shown++;
+  });
+  var list = document.getElementById('rk-acc-list'), empty = list.querySelector('.rk-acc-empty');
+  if (rows.length && !shown && !empty) list.insertAdjacentHTML('beforeend', '<div class="rk-acc-empty">Brand tidak ditemukan</div>');
+  if (shown && empty) empty.remove();
 }
 
 // Brand yang ditandai "Gudang" (stock ada, belum dipajang) oleh toko yang sudah submit —
@@ -173,48 +281,71 @@ function computeGudangSummary(subs) {
 }
 
 function renderGudangChart(subs) {
-  var el = document.getElementById('gudang-chart');
+  var el = document.getElementById('rk-gudang-list');
   if (!el) return;
   var data = computeGudangSummary(subs);
   if (data.length === 0) {
-    el.innerHTML = '<div class="state-cell" style="color:var(--gray-400)">Belum ada brand yang ditandai stock Gudang bulan ini</div>';
+    el.innerHTML = '<div class="rk-acc-empty">Belum ada brand yang ditandai stock Gudang bulan ini</div>';
     return;
   }
   var max = data[0].stores;
   el.innerHTML = data.map(function(r) {
     var p = max ? Math.round(r.stores / max * 100) : 0;
-    return '<div class="acc-row" title="' + rakEsc(r.name) + ': ' + r.stores + ' toko ada stock gudang, total ' + r.qty + ' unit">' +
-      '<div class="acc-name">' + rakEsc(r.name) + '</div>' +
-      '<div class="acc-bar"><div style="width:' + p + '%;background:#d97706"></div></div>' +
-      '<div class="acc-val" style="color:#d97706">' + r.stores + ' toko</div></div>';
+    return '<div class="rk-acc-row" title="' + rakEsc(r.name) + ': ' + r.stores + ' toko ada stock gudang, total ' + r.qty + ' unit">' +
+      '<div class="rk-acc-name">' + rakEsc(r.name) + '</div>' +
+      '<div class="rk-acc-bar"><div class="rk-acc-fill" style="width:' + p + '%;background:var(--era-warning)"></div></div>' +
+      '<div class="rk-acc-val" style="color:var(--era-warning)">' + r.stores + ' toko</div></div>';
   }).join('');
 }
 
 function renderDonut(nSub, nPend, total, pct) {
-  var C = 2 * Math.PI * 62, dash = total ? C * nSub / total : 0;
-  document.getElementById('donut-card').innerHTML =
-    '<div class="chart-card" style="display:flex;flex-direction:column;align-items:center;height:100%">' +
-    '<div class="chart-card-header" style="width:100%"><div><div class="chart-title">📊 Status Submit</div><div class="chart-sub">Rak Aksesoris Erafone</div></div></div>' +
-    '<div class="donut-wrap"><svg width="160" height="160" viewBox="0 0 160 160">' +
-      '<circle cx="80" cy="80" r="62" fill="none" stroke="#f43f5e" stroke-width="18"/>' +
-      '<circle cx="80" cy="80" r="62" fill="none" stroke="var(--accent)" stroke-width="18" stroke-dasharray="' + dash + ' ' + C + '" transform="rotate(-90 80 80)"/></svg>' +
-      '<div class="donut-center"><div class="donut-total">' + total + '</div><div class="donut-label">Total Toko</div></div></div>' +
-    '<div class="donut-legend" style="width:100%">' +
-      '<div class="donut-legend-item"><span class="donut-dot" style="background:var(--accent)"></span>Sudah Submit (' + nSub + ')<b style="margin-left:auto;color:var(--accent)">' + pct + '%</b></div>' +
-      '<div class="donut-legend-item"><span class="donut-dot" style="background:#f43f5e"></span>Belum Submit (' + nPend + ')<b style="margin-left:auto;color:#f43f5e">' + (100 - pct) + '%</b></div>' +
-    '</div></div>';
+  var C = 2 * Math.PI * 56, dash = total ? C * nSub / total : 0;
+  document.getElementById('rk-donut').innerHTML =
+    '<div style="position:relative;width:140px;height:140px">' +
+      '<svg width="140" height="140" viewBox="0 0 140 140">' +
+        '<circle cx="70" cy="70" r="56" fill="none" stroke="var(--era-danger)" stroke-width="16"/>' +
+        '<circle cx="70" cy="70" r="56" fill="none" stroke="var(--era-blue)" stroke-width="16"' +
+          ' stroke-dasharray="' + dash.toFixed(2) + ' ' + C.toFixed(2) + '" transform="rotate(-90 70 70)"/>' +
+      '</svg>' +
+      '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">' +
+        '<div style="font-size:24px;font-weight:700;color:var(--era-navy);font-variant-numeric:tabular-nums">' + total + '</div>' +
+        '<div style="font-size:11px;color:var(--era-muted)">Toko</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="rk-donut-legend">' +
+      '<div class="rk-donut-legend-item"><span class="rk-donut-dot" style="background:var(--era-blue)"></span>Sudah Submit (' + nSub + ')<b style="margin-left:auto;color:var(--era-blue)">' + pct + '%</b></div>' +
+      '<div class="rk-donut-legend-item"><span class="rk-donut-dot" style="background:var(--era-danger)"></span>Belum Submit (' + nPend + ')<b style="margin-left:auto;color:var(--era-danger)">' + (100 - pct) + '%</b></div>' +
+    '</div>';
 }
 
-function renderPeriods() {
-  var row = document.getElementById('period-row');
-  row.style.display = 'flex';
-  row.innerHTML = '<span>Periode:</span>' + _ef.months.map(function(m) {
-    return '<button class="period-btn' + (m === _ef.month ? ' active' : '') + '" onclick="loadMonth(\'' + m + '\')">' + rakMonthLabel(m) + '</button>';
+function efDetailUrl(d) {
+  return 'rak-erafone-detail.html?code=' + encodeURIComponent(d.code) + '&month=' + encodeURIComponent(_ef.month);
+}
+
+function renderBelum() {
+  var belum = _ef.stores.filter(function(d) { return !d.sub; });
+  document.getElementById('rk-belum-count').textContent = belum.length;
+  document.getElementById('rk-belum-section').style.display = belum.length > 0 ? 'block' : 'none';
+  document.getElementById('rk-belum-list').innerHTML = belum.map(function(d) {
+    return '<div class="rk-belum-item">' +
+      '<div class="rk-belum-item-info">' +
+        '<div class="rk-belum-item-name">' + rakEsc(d.name) + '</div>' +
+        '<div class="rk-belum-item-meta"><code>' + rakEsc(d.code) + '</code> · ' + rakEsc(d.area) + (d.last ? ' · Last: ' + rakFmtDate(d.last) : '') + '</div>' +
+      '</div>' +
+      '<a href="' + efDetailUrl(d) + '" class="era-btn era-btn-ghost" style="font-size:12px;padding:4px 10px">Detail</a>' +
+    '</div>';
   }).join('');
 }
 
+function efToggleBelum() {
+  var body = document.getElementById('rk-belum-body'), open = body.classList.toggle('open');
+  document.getElementById('rk-belum-toggle').setAttribute('aria-expanded', open);
+  document.getElementById('rk-belum-icon').setAttribute('data-lucide', open ? 'chevron-up' : 'chevron-down');
+  if (window.lucide) lucide.createIcons();
+}
+
 function populateAreaFilter() {
-  var sel = document.getElementById('f-area'), cur = sel.value, areas = [];
+  var sel = document.getElementById('rk-f-area'), cur = sel.value, areas = [];
   _ef.stores.forEach(function(d) { if (areas.indexOf(d.area) === -1) areas.push(d.area); });
   areas.sort();
   sel.innerHTML = '<option value="">Semua Area</option>' + areas.map(function(a) {
@@ -224,56 +355,150 @@ function populateAreaFilter() {
 
 function setQf(v) {
   _ef.qf = v;
-  [['qf-all', ''], ['qf-sub', 'sub'], ['qf-pend', 'pend']].forEach(function(p) {
-    document.getElementById(p[0]).classList.toggle('active', p[1] === v);
+  document.querySelectorAll('#rk-qf-seg .era-segments-btn').forEach(function(b) {
+    b.classList.toggle('active', b.getAttribute('data-qf') === v);
   });
   applyFilters();
 }
 
 function applyFilters() {
-  var q = (document.getElementById('q').value || '').toLowerCase();
-  var area = document.getElementById('f-area').value, st = document.getElementById('f-status').value;
+  var q = (document.getElementById('rk-q').value || '').toLowerCase().trim();
+  var area = document.getElementById('rk-f-area').value, st = document.getElementById('rk-f-status').value;
   _ef.filtered = _ef.stores.filter(function(d) {
     if (_ef.qf === 'sub'  && !d.sub) return false;
     if (_ef.qf === 'pend' && d.sub)  return false;
     if (area && d.area !== area) return false;
     if (q && d.name.toLowerCase().indexOf(q) === -1 && d.code.toLowerCase().indexOf(q) === -1) return false;
+    if (st === 'sub'  && !d.sub) return false;
+    if (st === 'pend' && d.sub)  return false;
     if (st === 'full' && !(d.sub && d.gaps === 0)) return false;
     if (st === 'gap'  && !(d.sub && d.gaps > 0))   return false;
     return true;
   });
-  renderTable();
+  _ef.page = 1;
+  document.getElementById('rk-fc').textContent = _ef.filtered.length + ' toko';
+  renderTable(); renderCards(); renderPagination();
+}
+
+function efPageSlice() {
+  var from = (_ef.page - 1) * _ef.pageSize;
+  return _ef.filtered.slice(from, from + _ef.pageSize);
 }
 
 function renderTable() {
-  var bulan = rakMonthLabel(_ef.month), D = _ef.filtered;
-  document.getElementById('fc').textContent = D.length + ' toko';
-  document.getElementById('tb').innerHTML = D.length === 0
-    ? '<tr><td colspan="8" class="state-cell">Tidak ada data sesuai filter</td></tr>'
-    : D.map(function(d) {
-        var status = d.sub ? '<span class="badge badge-period badge-period--this">✅ Submit ' + bulan + '</span>'
-          : d.last ? '<span class="badge badge-period badge-period--last">⚠️ Belum Submit ' + bulan + '</span>'
-          : '<span class="badge badge-period badge-period--never">❌ Belum Submit</span>';
+  var bulan = rakMonthLabel(_ef.month), page = efPageSlice();
+  document.getElementById('rk-tbody').innerHTML = page.length === 0
+    ? '<tr><td colspan="8" class="era-state-cell"><i data-lucide="inbox"></i> Tidak ada data sesuai filter</td></tr>'
+    : page.map(function(d) {
+        var status = d.sub ? '<span class="era-badge success">Submit ' + bulan + '</span>'
+          : d.last ? '<span class="era-badge warning">Belum ' + bulan + '</span>'
+          : '<span class="era-badge danger">Belum Submit</span>';
+        var c = efColor(d.pct);
         var qty = d.sub
-          ? '<div class="score"><div class="score-bar"><div style="width:' + d.pct + '%;background:' + rakColor(d.pct) + '"></div></div>' +
-            '<b style="color:' + rakColor(d.pct) + ';font-size:12px;white-space:nowrap">' + d.actual + '<span class="muted" style="font-weight:600">/' + d.target + '</span></b></div>'
-          : '<span class="muted">—</span>';
-        var gap = !d.sub ? '<span class="muted">—</span>' : d.gaps === 0 ? '<span class="badge-ok">Lengkap</span>'
-          : '<span class="' + (d.gaps > 3 ? 'badge-bad' : 'badge-warn') + '">' + d.gaps + ' brand</span>';
-        return '<tr class="' + (d.sub ? '' : 'row-pending') + '"><td><code>' + rakEsc(d.code) + '</code></td>' +
-          '<td class="col-store">' + rakEsc(d.name) +
-            '<div style="font-size:11px;color:var(--gray-400);margin-top:2px;font-weight:500">📍 ' + rakEsc(d.area) + '</div></td>' +
-          '<td>' + status + '</td><td>' + qty + '</td><td style="text-align:center">' + gap + '</td>' +
-          '<td style="text-align:center">' + (d.sub ? '<span class="foto-chip">📷 ' + d.foto + '/' + d.frames + '</span>' : '<span class="muted">—</span>') + '</td>' +
-          '<td style="color:var(--gray-600);font-size:12px">' + (d.last ? rakFmtDate(d.last) : '-') + '</td>' +
-          '<td><a class="btn btn-xs" href="rak-erafone-detail.html?code=' + encodeURIComponent(d.code) + '&month=' + encodeURIComponent(_ef.month) + '">Detail</a></td></tr>';
+          ? '<div style="display:flex;align-items:center;gap:8px">' +
+              '<div style="flex:1;height:6px;border-radius:3px;background:var(--era-ice)">' +
+                '<div style="width:' + Math.min(100, d.pct) + '%;height:100%;border-radius:3px;background:' + c + '"></div>' +
+              '</div>' +
+              '<b style="color:' + c + ';font-size:12px;white-space:nowrap">' + d.actual + '/' + d.target + '</b>' +
+            '</div>'
+          : '<span style="color:var(--era-muted)">—</span>';
+        var gap = !d.sub ? '<span style="color:var(--era-muted)">—</span>'
+          : d.gaps === 0 ? '<span class="era-badge success">Lengkap</span>'
+          : '<span class="era-badge ' + (d.gaps > 3 ? 'danger' : 'warning') + '">' + d.gaps + ' brand</span>';
+        var foto = d.sub
+          ? '<span style="font-size:12px;color:var(--era-secondary)">' + d.foto + '/' + d.frames + '</span>'
+          : '<span style="color:var(--era-muted)">—</span>';
+        return '<tr class="' + (d.sub ? '' : 'row-pending') + '">' +
+          '<td style="font-family:monospace;font-size:12px;font-weight:600">' + rakEsc(d.code) + '</td>' +
+          '<td><div style="font-weight:600;color:var(--era-navy)">' + rakEsc(d.name) + '</div>' +
+            '<div style="font-size:11px;color:var(--era-muted)"><i data-lucide="map-pin" style="width:10px;height:10px"></i> ' + rakEsc(d.area) + '</div></td>' +
+          '<td>' + status + '</td><td>' + qty + '</td>' +
+          '<td style="text-align:center">' + gap + '</td>' +
+          '<td style="text-align:center">' + foto + '</td>' +
+          '<td style="color:var(--era-muted);font-size:12px">' + (d.last ? rakFmtDate(d.last) : '—') + '</td>' +
+          '<td><a class="era-btn era-btn-ghost" style="font-size:12px;padding:5px 10px" href="' + efDetailUrl(d) + '">Detail</a></td></tr>';
       }).join('');
+  if (window.lucide) lucide.createIcons();
+}
+
+function renderCards() {
+  var bulan = rakMonthLabel(_ef.month), page = efPageSlice();
+  document.getElementById('rk-card-list').innerHTML = page.length === 0
+    ? '<div style="padding:40px 16px;text-align:center;color:var(--era-muted)"><i data-lucide="inbox"></i><br>Tidak ada data</div>'
+    : page.map(function(d) {
+        var color = d.sub ? efColor(d.pct) : 'var(--era-muted)';
+        var badge = d.sub
+          ? '<span class="era-badge success" style="font-size:11px">Submit ' + bulan + '</span>'
+          : '<span class="era-badge ' + (d.last ? 'warning' : 'danger') + '" style="font-size:11px">Belum Submit</span>';
+        return '<div class="rk-store-card" id="efcard-' + rakEsc(d.code) + '">' +
+          '<div class="rk-store-card-head" onclick="efToggleCard(\'' + rakEsc(d.code) + '\')" role="button">' +
+            '<div class="rk-store-card-info">' +
+              '<div class="rk-store-card-name">' + rakEsc(d.name) + '</div>' +
+              '<div class="rk-store-card-meta"><code>' + rakEsc(d.code) + '</code> · ' + rakEsc(d.area) + '</div>' +
+            '</div>' +
+            '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">' + badge +
+              '<span class="rk-store-card-pct" style="color:' + color + '">' + (d.sub ? d.pct + '%' : '—') + '</span>' +
+            '</div>' +
+            '<i data-lucide="chevron-down" style="width:16px;height:16px;color:var(--era-muted);flex-shrink:0;margin-left:4px"></i>' +
+          '</div>' +
+          '<div class="rk-store-card-body">' +
+            (d.sub
+              ? '<div style="margin-bottom:8px">' +
+                  '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">' +
+                    '<span>Qty Display</span><b style="color:' + color + '">' + d.actual + '/' + d.target + ' (' + d.pct + '%)</b>' +
+                  '</div>' +
+                  '<div style="height:6px;border-radius:3px;background:var(--era-ice)">' +
+                    '<div style="width:' + Math.min(100, d.pct) + '%;height:100%;border-radius:3px;background:' + color + '"></div>' +
+                  '</div>' +
+                '</div>' +
+                '<div style="font-size:12px;color:var(--era-secondary);margin-bottom:6px">' +
+                  'Brand kurang: ' + (d.gaps === 0 ? '<span style="color:var(--era-success)">Lengkap ✓</span>' : '<b style="color:var(--era-warning)">' + d.gaps + ' brand</b>') +
+                  ' · Foto: ' + d.foto + '/' + d.frames +
+                '</div>'
+              : '') +
+            (d.last ? '<div style="font-size:11px;color:var(--era-muted);margin-bottom:8px">Last submit: ' + rakFmtDate(d.last) + '</div>' : '') +
+            '<a href="' + efDetailUrl(d) + '" class="era-btn era-btn-ghost" style="font-size:12px;width:100%;justify-content:center">Lihat Detail</a>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+  if (window.lucide) lucide.createIcons();
+}
+
+function efToggleCard(code) {
+  var card = document.getElementById('efcard-' + code);
+  if (card) card.classList.toggle('expanded');
+}
+
+function renderPagination() {
+  var pages = Math.ceil(_ef.filtered.length / _ef.pageSize), html = '', cur = _ef.page;
+  if (pages > 1) {
+    for (var i = 1; i <= pages; i++) {
+      if (i === 1 || i === pages || (i >= cur - 1 && i <= cur + 1)) {
+        html += '<button class="rk-page-btn' + (i === cur ? ' active' : '') + '" onclick="efGoPage(' + i + ')">' + i + '</button>';
+      } else if (i === cur - 2 || i === cur + 2) {
+        html += '<span class="rk-page-btn" style="cursor:default;border:none">…</span>';
+      }
+    }
+  }
+  document.getElementById('rk-pagination').innerHTML = html;
+  document.getElementById('rk-pagination-mobile').innerHTML = html;
+}
+
+function efGoPage(p) {
+  _ef.page = p;
+  renderTable(); renderCards(); renderPagination();
+  window.scrollTo({ top: document.getElementById('rk-qf-seg').getBoundingClientRect().top + window.scrollY - 140, behavior: 'smooth' });
+}
+
+function efSwitchBrand(brand) {
+  if (brand === 'samsung') window.location.href = 'rak-dashboard.html';
+  // erafone: sudah di halaman ini
 }
 
 // ── Export Excel: mengikuti tab (Sudah/Belum Submit) + filter yang sedang tampil ──
 function exportRakExcel() {
   var D = _ef.filtered;
-  if (!D.length) { alert('Tidak ada data untuk diexport.'); return; }
+  if (!D.length) { if (window.EraUI && EraUI.toast) EraUI.toast('Tidak ada data untuk diexport.'); else alert('Tidak ada data untuk diexport.'); return; }
   var bulan = rakMonthLabel(_ef.month);
 
   var rows = D.map(function(d) {

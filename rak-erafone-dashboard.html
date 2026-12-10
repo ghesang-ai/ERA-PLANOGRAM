@@ -1,106 +1,271 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-era-theme="rak" data-era-page="rak-aksesoris">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Rak Aksesoris Erafone — ERA-PLANOGRAM</title>
-  <link rel="stylesheet" href="assets/css/style.css?v=3">
-  <link rel="stylesheet" href="assets/css/rak.css?v=2">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="assets/css/era-ui.css?v=5">
+  <link rel="stylesheet" href="assets/css/rak-dashboard.css?v=1">
+  <link rel="stylesheet" href="assets/css/era-glass.css?v=4">
 </head>
 <body>
 
-  <!-- TOP BAR -->
-  <div class="topbar">
-    <div class="topbar-left">
-      <a class="topbar-back-btn" href="index.html" style="margin-right:8px">← Hub</a>
-      <div class="topbar-brand-pill"><span class="topbar-brand-full">ERAJAYA DIGITAL · REGION 5</span><span class="topbar-brand-short">ERAJAYA · R5</span></div>
-    </div>
-    <div class="topbar-right">
-      <span class="topbar-updated" id="topbar-updated">Last updated: —</span>
-      <button class="topbar-icon-btn" onclick="loadMonth(_ef.month)" title="Refresh Data">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+<!-- ═══ HEADER (sama dengan Rak Samsung) ═════════════════════════════ -->
+<header class="era-header" role="banner">
+  <a href="index.html" class="era-header-back" aria-label="Kembali ke Hub">
+    <i data-lucide="arrow-left"></i>
+  </a>
+  <div class="era-header-brand">
+    <span class="era-header-name">Rak Aksesoris</span>
+    <span class="era-header-sub" id="rk-period-label">Memuat...</span>
+  </div>
+  <div class="era-header-actions">
+    <span class="era-header-updated" id="rk-updated"></span>
+    <button class="era-btn era-btn-ghost era-btn-icon" id="btn-period" aria-label="Ganti periode" title="Ganti Periode">
+      <i data-lucide="calendar"></i>
+    </button>
+    <!-- Desktop brand seg -->
+    <div class="rk-brand-seg" role="group" aria-label="Pilih brand">
+      <button class="rk-brand-seg-btn" onclick="efSwitchBrand('samsung')" id="seg-samsung">
+        <img src="assets/img/brands/samsung.svg" alt="Samsung"> Samsung
       </button>
-      <a href="reminder.html?modul=rak-erafone" class="topbar-upload-btn" style="background:#7c3aed;margin-right:6px">🤖 Reminder</a>
-      <a href="issues.html" class="topbar-upload-btn" style="background:#dc2626;margin-right:6px">⚠️ Issues</a>
-      <a href="rak-erafone.html" class="topbar-upload-btn">↑ Input Rak</a>
+      <button class="rk-brand-seg-btn active" onclick="efSwitchBrand('erafone')" id="seg-erafone" aria-pressed="true">
+        <img src="assets/img/brands/erafone.svg" alt="Erafone"> Erafone
+      </button>
+    </div>
+    <a href="rak-erafone.html" class="era-btn era-btn-primary" id="btn-input" title="Input Rak Aksesoris Erafone">
+      <i data-lucide="upload"></i><span>Input Rak</span>
+    </a>
+    <div class="era-header-overflow">
+      <button class="era-btn era-btn-ghost era-btn-icon" id="btn-overflow" aria-label="Menu lainnya">
+        <i data-lucide="more-vertical"></i>
+      </button>
+      <div class="era-overflow-menu" id="overflow-menu" role="menu">
+        <a href="reminder.html?modul=rak-erafone" class="era-overflow-item" role="menuitem">
+          <i data-lucide="bell"></i>Kirim Reminder WA
+        </a>
+        <a href="issues.html" class="era-overflow-item" role="menuitem">
+          <i data-lucide="triangle-alert"></i>Device Issues
+        </a>
+        <button class="era-overflow-item" onclick="exportRakExcel()" role="menuitem">
+          <i data-lucide="download"></i>Export Excel
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ PERIOD PICKER ════════════════════════════════════════════════ -->
+<div id="rk-period-popover" style="display:none; position:fixed; top:60px; right:16px; z-index:300; background:var(--era-surface); border:1px solid var(--era-border); border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.12); padding:12px; min-width:200px;">
+  <div style="font-size:11px;font-weight:600;color:var(--era-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Pilih Periode</div>
+  <div id="rk-period-list" style="display:flex;flex-direction:column;gap:4px"></div>
+</div>
+
+<!-- ═══ MOBILE STICKY BRAND SEG ══════════════════════════════════════ -->
+<div class="rk-brand-sticky" id="rk-brand-sticky">
+  <div class="rk-brand-seg-m" role="group" aria-label="Pilih brand">
+    <button class="rk-brand-seg-btn" onclick="efSwitchBrand('samsung')" id="seg-samsung-m">
+      <img src="assets/img/brands/samsung.svg" alt="Samsung"> Samsung
+    </button>
+    <button class="rk-brand-seg-btn active" onclick="efSwitchBrand('erafone')" id="seg-erafone-m" aria-pressed="true">
+      <img src="assets/img/brands/erafone.svg" alt="Erafone"> Erafone
+    </button>
+  </div>
+</div>
+
+<!-- ═══ MAIN ═════════════════════════════════════════════════════════ -->
+<main id="rk-main">
+
+  <!-- KPI Grid (skeleton) -->
+  <div class="rk-kpi-grid" id="rk-kpi-grid">
+    <div class="era-card era-skeleton" style="height:110px"></div>
+    <div class="era-card era-skeleton" style="height:110px"></div>
+    <div class="era-card era-skeleton" style="height:110px"></div>
+    <div class="era-card era-skeleton" style="height:110px"></div>
+  </div>
+
+  <!-- Area compliance -->
+  <div class="rk-section-head">
+    <h2 class="rk-section-title"><i data-lucide="map-pin"></i> Compliance per Area</h2>
+    <span id="rk-area-filter-active" style="font-size:12px;color:var(--era-blue);font-weight:600;display:none">
+      Filter aktif · <button onclick="efClearAreaFilter()" style="background:none;border:none;color:var(--era-blue);font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline">Hapus</button>
+    </span>
+  </div>
+  <div class="rk-area-grid" id="rk-area-grid">
+    <div class="era-skeleton" style="height:90px;border-radius:12px"></div>
+    <div class="era-skeleton" style="height:90px;border-radius:12px"></div>
+    <div class="era-skeleton" style="height:90px;border-radius:12px"></div>
+  </div>
+
+  <!-- Charts row: Pemenuhan per brand + Donut -->
+  <div class="rk-charts-row">
+    <div class="era-card">
+      <div class="era-card-head">
+        <h3 class="era-card-title"><i data-lucide="package"></i> Pemenuhan Qty Display per Brand</h3>
+        <span style="font-size:11px;color:var(--era-muted)">% unit terpajang dari target, toko yang sudah submit</span>
+      </div>
+      <div class="rk-acc-search">
+        <i data-lucide="search" style="width:14px;height:14px;color:var(--era-muted);flex-shrink:0"></i>
+        <input id="rk-acc-q" type="search" placeholder="Cari brand aksesoris..." oninput="efFilterAcc()" aria-label="Cari brand aksesoris">
+      </div>
+      <div id="rk-acc-summary" style="display:none" class="rk-summary-banner">
+        <i data-lucide="alert-triangle" style="flex-shrink:0;width:16px;height:16px"></i>
+        <span id="rk-acc-summary-text"></span>
+      </div>
+      <div class="rk-acc-list" id="rk-acc-list">
+        <div class="era-skeleton" style="height:28px;border-radius:8px"></div>
+        <div class="era-skeleton" style="height:28px;border-radius:8px"></div>
+        <div class="era-skeleton" style="height:28px;border-radius:8px"></div>
+      </div>
+    </div>
+    <div class="era-card">
+      <div class="era-card-head">
+        <h3 class="era-card-title"><i data-lucide="pie-chart"></i> Status Submit</h3>
+      </div>
+      <div id="rk-donut" class="rk-donut-wrap">
+        <div class="era-skeleton" style="width:140px;height:140px;border-radius:50%"></div>
+      </div>
     </div>
   </div>
 
-  <div class="subbar"><div class="subbar-in">
-    <span class="subbar-label">Rak Aksesoris</span>
-    <a class="sub-pill" href="rak-dashboard.html"><img src="assets/img/brands/samsung.svg" alt=""> Samsung</a>
-    <a class="sub-pill active" href="rak-erafone-dashboard.html"><img src="assets/img/brands/erafone.svg" alt=""> Erafone</a>
-  </div></div>
-
-  <!-- BANNER -->
-  <div class="hero-banner-wrap"><div class="hero-banner">
-    <img src="assets/img/banner-default.jpg" alt="ERA-PLANOGRAM" class="hero-banner-img">
-  </div></div>
-
-  <div class="page-body">
-    <div class="rak-head">
-      <div class="rak-head-logo"><img src="assets/img/brands/erafone.svg" alt=""></div>
-      <div><h1>Rak Aksesoris Erafone</h1><p>Update Qty Display Acc &amp; foto rak aksesoris Erafone (Lamina, Loops, Anker, JBL, Marshall, Shokz) · Region 5</p></div>
+  <!-- Rekap Stock Gudang (khusus Erafone) -->
+  <div class="era-card rk-gudang-card">
+    <div class="era-card-head">
+      <h3 class="era-card-title"><i data-lucide="warehouse"></i> Rekap Stock Gudang per Brand</h3>
+      <span style="font-size:11px;color:var(--era-muted)">Brand yang ada stock di gudang toko tapi belum dipajang — toko yang sudah submit bulan ini</span>
     </div>
-
-    <div class="summary-grid" id="kpis"><div class="summary-card sc--accent"><div class="state-cell" style="color:#fff"><span class="spinner"></span></div></div></div>
-
-    <div class="section-label">Compliance per Area</div>
-    <div class="brand-scroll" id="area-cards"></div>
-
-    <div class="charts-row charts-row--rak">
-      <div class="chart-card">
-        <div class="chart-card-header"><div>
-          <div class="chart-title">📦 Pemenuhan Qty Display per Brand</div>
-          <div class="chart-sub">% unit terpajang dari target, semua toko yang sudah submit</div>
-        </div></div>
-        <div class="acc-grid" id="acc-chart"></div>
-      </div>
-      <div id="donut-card"></div>
+    <div class="rk-acc-list" id="rk-gudang-list">
+      <div class="era-skeleton" style="height:28px;border-radius:8px"></div>
     </div>
-
-    <div class="charts-row charts-row--rak">
-      <div class="chart-card" style="flex:1">
-        <div class="chart-card-header"><div>
-          <div class="chart-title">📦 Rekap Stock Gudang per Brand</div>
-          <div class="chart-sub">Brand yang ada stock di Gudang toko tapi belum dipajang — toko yang sudah submit bulan ini</div>
-        </div></div>
-        <div class="acc-grid" id="gudang-chart"></div>
-      </div>
-    </div>
-
-    <div class="period-row" id="period-row"></div>
-
-    <div class="quick-filter-bar">
-      <button class="qf-pill qf-pill--all active" id="qf-all" onclick="setQf('')">🏪 Semua Toko <span class="qf-count" id="qc-all">—</span></button>
-      <button class="qf-pill qf-pill--submitted" id="qf-sub" onclick="setQf('sub')">✅ Sudah Submit Bulan Ini <span class="qf-count" id="qc-sub">—</span></button>
-      <button class="qf-pill qf-pill--pending" id="qf-pend" onclick="setQf('pend')">⏳ Belum Submit Bulan Ini <span class="qf-count" id="qc-pend">—</span></button>
-    </div>
-
-    <div class="table-toolbar">
-      <span class="table-toolbar-title">Data Rak Aksesoris Erafone</span>
-      <div class="table-search-wrap"><span class="table-search-icon">🔍</span><input type="text" id="q" placeholder="Cari toko atau Plant Code..." oninput="applyFilters()"></div>
-      <select class="toolbar-select" id="f-area" onchange="applyFilters()"><option value="">Semua Area</option></select>
-      <select class="toolbar-select" id="f-status" onchange="applyFilters()">
-        <option value="">Semua Kondisi Display</option>
-        <option value="full">Lengkap (semua brand)</option>
-        <option value="gap">Ada brand kurang</option>
-      </select>
-      <span class="filter-count" id="fc">—</span>
-      <button class="btn btn-ghost" onclick="exportRakExcel()" style="height:36px;font-size:12px">📥 Export</button>
-    </div>
-
-    <div class="table-wrap"><table class="data-table">
-      <thead><tr><th>Plant Code</th><th>Nama Toko</th><th>Status</th><th>Qty Display Acc</th><th style="text-align:center">Brand Kurang</th><th style="text-align:center">Foto</th><th>Last Submit</th><th>Aksi</th></tr></thead>
-      <tbody id="tb"><tr><td colspan="8" class="state-cell"><span class="spinner"></span>Memuat data...</td></tr></tbody>
-    </table></div>
   </div>
 
-  <div id="toast"></div>
+  <!-- Belum submit -->
+  <div class="rk-belum-section" id="rk-belum-section" style="display:none">
+    <div class="rk-belum-toggle" onclick="efToggleBelum()" aria-expanded="false" id="rk-belum-toggle">
+      <span class="rk-belum-title">
+        <i data-lucide="clock"></i>
+        <span id="rk-belum-count">0</span> toko belum submit bulan ini
+      </span>
+      <div style="display:flex;align-items:center;gap:10px">
+        <a href="reminder.html?modul=rak-erafone" class="rk-wa-btn" onclick="event.stopPropagation()">
+          <i data-lucide="bell" style="width:14px;height:14px"></i> Reminder
+        </a>
+        <i data-lucide="chevron-down" id="rk-belum-icon"></i>
+      </div>
+    </div>
+    <div class="rk-belum-body" id="rk-belum-body">
+      <div class="rk-belum-list" id="rk-belum-list"></div>
+    </div>
+  </div>
 
-  <script src="assets/js/config.js?v=4"></script>
-  <script src="assets/js/rak-common.js?v=2"></script>
-  <script src="assets/js/rak-erafone-dashboard.js?v=4"></script>
+  <!-- Toolbar -->
+  <div class="rk-toolbar">
+    <div class="rk-toolbar-search">
+      <i data-lucide="search" style="width:16px;height:16px;color:var(--era-muted);flex-shrink:0"></i>
+      <input id="rk-q" type="search" placeholder="Cari toko atau kode..." oninput="applyFilters()" aria-label="Cari toko">
+    </div>
+    <select id="rk-f-area" class="rk-toolbar-select" onchange="efOnAreaSelect()" aria-label="Filter area">
+      <option value="">Semua Area</option>
+    </select>
+    <select id="rk-f-status" class="rk-toolbar-select" onchange="applyFilters()" aria-label="Filter kondisi display">
+      <option value="">Semua Kondisi Display</option>
+      <option value="sub">Sudah Submit</option>
+      <option value="pend">Belum Submit</option>
+      <option value="full">Lengkap (semua brand)</option>
+      <option value="gap">Ada brand kurang</option>
+    </select>
+    <div class="era-segments" id="rk-qf-seg">
+      <button class="era-segments-btn active" data-qf="" onclick="setQf('')">Semua <span id="qc-all">—</span></button>
+      <button class="era-segments-btn" data-qf="sub" onclick="setQf('sub')">Submit <span id="qc-sub">—</span></button>
+      <button class="era-segments-btn" data-qf="pend" onclick="setQf('pend')">Belum <span id="qc-pend">—</span></button>
+    </div>
+    <span class="rk-toolbar-count" id="rk-fc">— toko</span>
+  </div>
+
+  <!-- Desktop table -->
+  <div class="rk-table-wrap" id="rk-table-wrap">
+    <table class="rk-table" role="grid">
+      <thead>
+        <tr>
+          <th>Kode</th>
+          <th>Nama Toko</th>
+          <th>Status</th>
+          <th>Qty Display</th>
+          <th>Brand Kurang</th>
+          <th>Foto</th>
+          <th>Last Submit</th>
+          <th style="width:60px"></th>
+        </tr>
+      </thead>
+      <tbody id="rk-tbody">
+        <tr><td colspan="8" class="era-state-cell"><span class="era-spinner"></span> Memuat data...</td></tr>
+      </tbody>
+    </table>
+    <div class="rk-pagination" id="rk-pagination"></div>
+  </div>
+
+  <!-- Mobile card list -->
+  <div class="rk-card-list" id="rk-card-list"></div>
+  <div class="rk-pagination" id="rk-pagination-mobile"></div>
+
+</main>
+
+<!-- ═══ MOBILE BOTTOM NAV ═══════════════════════════════════════════ -->
+<nav class="era-bottom-nav" role="navigation" aria-label="Navigasi utama">
+  <a href="index.html" class="era-nav-btn">
+    <i data-lucide="home"></i><span>Hub</span>
+  </a>
+  <a href="ldu-dashboard.html" class="era-nav-btn">
+    <i data-lucide="clipboard-list"></i><span>LDU</span>
+  </a>
+  <a href="wallbay-dashboard.html" class="era-nav-btn">
+    <i data-lucide="image"></i><span>Wallbay</span>
+  </a>
+  <a href="rak-dashboard.html" class="era-nav-btn active" aria-current="page">
+    <i data-lucide="package"></i><span>Rak</span>
+  </a>
+  <a href="issues.html" class="era-nav-btn">
+    <i data-lucide="alert-triangle"></i><span>Issues</span>
+  </a>
+</nav>
+
+<!-- ═══ TOAST ═════════════════════════════════════════════════════════ -->
+<div id="era-toast" class="era-toast" role="status" aria-live="polite"></div>
+
+<!-- ═══ SCRIPTS ═══════════════════════════════════════════════════════ -->
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="assets/js/config.js?v=4"></script>
+<script src="assets/js/rak-common.js?v=2"></script>
+<script src="assets/js/era-ui.js"></script>
+<script src="assets/js/rak-erafone-dashboard.js?v=5"></script>
+<script>
+  lucide.createIcons();
+
+  // Overflow menu toggle
+  document.getElementById('btn-overflow').addEventListener('click', function(e) {
+    e.stopPropagation();
+    document.getElementById('overflow-menu').classList.toggle('open');
+  });
+  document.addEventListener('click', function() {
+    document.getElementById('overflow-menu').classList.remove('open');
+    document.getElementById('rk-period-popover').style.display = 'none';
+  });
+
+  // Period popover
+  document.getElementById('btn-period').addEventListener('click', function(e) {
+    e.stopPropagation();
+    var p = document.getElementById('rk-period-popover');
+    p.style.display = p.style.display === 'none' ? 'block' : 'none';
+  });
+
+  // ESC
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      document.getElementById('overflow-menu').classList.remove('open');
+      document.getElementById('rk-period-popover').style.display = 'none';
+    }
+  });
+</script>
 </body>
 </html>

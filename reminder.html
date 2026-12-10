@@ -145,7 +145,64 @@
     @media (min-width: 768px) {
       .rmd-bulk-bar { bottom:16px; }
     }
+    /* ── Layout & glass polish (era-glass) ── */
+    .rmd-page { padding: 28px 32px 48px; }
+    .rmd-page .era-kpi-grid { gap: 14px; }
+    .rmd-camp-btn, .rmd-level-card, .rmd-rec-card {
+      background: linear-gradient(150deg, rgba(255,255,255,.92), rgba(255,255,255,.66));
+      border: 1px solid #fff;
+      border-radius: 16px;
+      box-shadow: 0 10px 24px -16px rgba(20,90,180,.35), inset 0 1px 0 #fff;
+    }
+    .rmd-camp-btn { min-height: 64px; }
+    .rmd-camp-btn .camp-icon { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(145deg,#fff,#DCEBFF); color: var(--era-blue); }
+    .rmd-camp-btn.active { background: linear-gradient(150deg,#fff,#E3F0FF); border-color: var(--era-blue); box-shadow: 0 10px 24px -14px rgba(10,108,255,.55), inset 0 1px 0 #fff; }
+    .rmd-camp-btn.active .camp-icon { background: var(--era-blue); color: #fff; }
+    .rmd-camp-btn.active .rmd-camp-sub { color: var(--era-muted); }
+    .rmd-camp-new { border-radius: 999px; padding: 3px 8px; }
+    .rmd-level-card.active-l1 { background: linear-gradient(150deg,#fff,#E0F2FE); }
+    .rmd-level-card.active-l2 { background: linear-gradient(150deg,#fff,#FEF3C7); }
+    .rmd-level-card.active-l3 { background: linear-gradient(150deg,#fff,#FFE4E6); }
+    .rmd-table-wrap { border-radius: 18px; border: 1px solid #fff; box-shadow: 0 12px 30px -16px rgba(20,90,180,.32); }
+    .rmd-section-gap { margin-bottom: 20px; }
+    /* Search input dengan ikon di dalam */
+    .era-input-wrap { position: relative; }
+    .era-input-wrap .era-input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--era-muted); pointer-events: none; }
+    .era-input-wrap .era-input-with-icon { padding-left: 40px; }
+    .rmd-alert { border-radius: 16px; background: linear-gradient(150deg,#FFF7ED,#FFEDD5); border-color: #FED7AA; }
+    .rmd-alert-icon { border-radius: 11px; }
+    @media (max-width: 767px) {
+      .rmd-page { padding: 16px 16px calc(120px + env(safe-area-inset-bottom)); }
+      /* KPI: 3 kolom ringkas sejajar */
+      .rmd-page .era-kpi-grid-3 { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-bottom: 16px !important; }
+      .rmd-page .era-kpi { min-height: 0; padding: 12px; border-radius: 16px; gap: 4px; }
+      .rmd-page .era-kpi-label { font-size: 11px; line-height: 1.3; min-height: 2.6em; }
+      .rmd-page .era-kpi-value { font-size: 24px; }
+      .rmd-page .era-kpi-sub { font-size: 11px; line-height: 1.3; }
+      /* Campaign: list 1 kolom, tinggi seragam */
+      .rmd-campaigns { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 16px; }
+      .rmd-camp-btn { min-width: 0; min-height: 60px; padding: 10px 14px; }
+      .rmd-camp-label { flex: 1; min-width: 0; }
+      /* Level: baris horizontal ringkas (angka kiri, keterangan kanan) */
+      .rmd-levels { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 16px; }
+      .rmd-level-card { min-width: 0; display: grid; grid-template-columns: 52px 1fr; column-gap: 12px; align-items: center; padding: 12px 40px 12px 14px; }
+      .rmd-level-num { grid-row: 1 / span 2; font-size: 26px; text-align: center; }
+      .rmd-level-label { margin-top: 0; font-size: 13px; }
+      .rmd-level-desc { margin-top: 1px; }
+      .rmd-level-check { top: 50%; transform: translateY(-50%); right: 14px; }
+      .rmd-bulk-bar { bottom: calc(92px + env(safe-area-inset-bottom)); }
+      /* Banner: tombol turun ke bawah, teks lega */
+      .rmd-alert { flex-wrap: wrap; padding: 14px; }
+      .rmd-alert-text { flex: 1 1 0; min-width: 0; }
+      .rmd-alert #btn-scan { flex: 1 1 100%; }
+      /* Toolbar: cari penuh, filter 2 kolom */
+      .rmd-toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .rmd-toolbar-search { grid-column: 1 / -1; }
+      .rmd-toolbar .era-btn { min-height: 44px; }
+      .rmd-count { grid-column: 1 / -1; margin-left: 0; text-align: right; }
+    }
   </style>
+  <link rel="stylesheet" href="assets/css/era-glass.css?v=4">
 </head>
 <body>
 
@@ -174,7 +231,7 @@
   </header>
 
   <!-- ── Page body ── -->
-  <main class="era-page-body" style="padding-top:72px; padding-bottom:88px;">
+  <main class="era-page-body rmd-page">
     <div class="era-container" style="max-width:1240px; margin:0 auto;">
 
       <!-- Dry-run notice -->

@@ -1,0 +1,241 @@
+/* assets/css/rak-dashboard.css — layout bersama dashboard Rak Aksesoris (Samsung & Erafone)
+   Dipindah dari <style> di rak-dashboard.html supaya kedua halaman identik. */
+/* ── Page-specific ─────────────────────────────────────── */
+#rk-main { max-width: 1400px; margin: 0 auto; padding: 24px 32px 80px; }
+
+/* Brand segmented (desktop) */
+.rk-brand-seg, .rk-brand-seg-m { display: flex; gap: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--era-border); background: var(--era-bg); }
+.rk-brand-seg-btn {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 20px; font-size: 14px; font-weight: 600; border: none; cursor: pointer;
+  background: transparent; color: var(--era-secondary); transition: all .15s;
+}
+.rk-brand-seg-btn img { width: 20px; height: 20px; object-fit: contain; }
+.rk-brand-seg-btn.active { background: var(--era-blue); color: #fff; }
+.rk-brand-seg-btn:not(.active):hover { background: var(--era-ice); }
+
+/* Mobile sticky brand seg */
+.rk-brand-sticky {
+  display: none; position: sticky; top: 52px; z-index: 20;
+  background: var(--era-bg); border-bottom: 1px solid var(--era-border); padding: 8px 16px;
+}
+
+/* KPI Grid */
+.rk-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 20px 0; }
+
+/* Area compliance */
+.rk-area-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 16px 0; }
+.rk-area-card {
+  background: var(--era-surface); border: 1px solid var(--era-border); border-radius: 12px;
+  padding: 14px 16px; cursor: pointer; transition: box-shadow .15s, border-color .15s;
+}
+.rk-area-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,.08); border-color: var(--era-blue); }
+.rk-area-card.active { border-color: var(--era-blue); box-shadow: 0 0 0 2px var(--era-blue)33; }
+.rk-area-pct  { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rk-area-sub  { font-size: 11px; color: var(--era-muted); }
+
+/* Charts row */
+.rk-charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin: 20px 0; }
+
+/* Category accordion */
+.rk-cat-list { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
+.rk-cat {
+  background: var(--era-surface); border: 1px solid var(--era-border); border-radius: 12px; overflow: hidden;
+}
+.rk-cat-btn {
+  display: flex; align-items: center; gap: 10px; padding: 14px 16px; cursor: pointer; width: 100%;
+  background: none; border: none; text-align: left; transition: background .1s;
+}
+.rk-cat-btn:hover { background: var(--era-bg); }
+.rk-cat-icon { font-size: 18px; width: 28px; text-align: center; flex-shrink: 0; }
+.rk-cat-title { font-size: 14px; font-weight: 700; color: var(--era-navy); flex: 1; }
+.rk-cat-meta  { font-size: 12px; color: var(--era-muted); display: flex; align-items: center; gap: 10px; }
+.rk-cat-below { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+.rk-cat-below.has-gap { background: #fef2f2; color: var(--era-danger); }
+.rk-cat-below.ok       { background: #f0fdf4; color: var(--era-success); }
+.rk-cat-body { padding: 0 16px 12px; display: none; }
+.rk-cat.open .rk-cat-body { display: block; }
+
+/* Accessory search */
+.rk-acc-search {
+  display: flex; align-items: center; gap: 8px; background: var(--era-bg); border: 1px solid var(--era-border);
+  border-radius: 8px; padding: 8px 12px; margin-bottom: 12px;
+}
+.rk-acc-search input { flex: 1; border: none; background: transparent; font-size: 13px; outline: none; color: var(--era-navy); }
+.rk-acc-search input::placeholder { color: var(--era-muted); }
+
+/* Accessory row (inside category) */
+.rk-acc-row {
+  display: grid; grid-template-columns: 1fr 120px 50px 36px; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: 8px; cursor: pointer; transition: background .1s;
+}
+.rk-acc-row:hover { background: var(--era-ice); }
+.rk-acc-row.below-target { background: #fff9f9; }
+.rk-acc-name  { font-size: 13px; font-weight: 500; color: var(--era-navy); }
+.rk-acc-bar   { height: 8px; border-radius: 4px; background: var(--era-bg); position: relative; overflow: visible; }
+.rk-acc-fill  { height: 100%; border-radius: 4px; transition: width .4s; }
+.rk-acc-target { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--era-navy); opacity: .3; border-radius: 1px; }
+.rk-acc-val   { font-size: 12px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.rk-acc-drill { width: 24px; height: 24px; border-radius: 6px; background: var(--era-ice); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--era-muted); transition: all .15s; }
+.rk-acc-drill:hover { background: var(--era-blue); color: #fff; }
+
+/* Section toggle (show all/below only) */
+.rk-cat-toggle { font-size: 11px; color: var(--era-blue); font-weight: 600; cursor: pointer; border: none; background: none; padding: 4px 0; margin-top: 4px; }
+
+/* Summary banner */
+.rk-summary-banner {
+  background: #fffbeb; border: 1px solid #fcd34d; border-radius: 12px; padding: 12px 16px;
+  margin: 0 0 16px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--era-warning);
+}
+.rk-summary-banner strong { color: var(--era-navy); }
+
+/* Toolbar & table */
+.rk-toolbar {
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  background: var(--era-surface); border: 1px solid var(--era-border);
+  border-radius: 12px; padding: 12px 16px; margin: 16px 0;
+}
+.rk-toolbar-search {
+  flex: 1; min-width: 180px; display: flex; align-items: center; gap: 8px;
+  background: var(--era-bg); border: 1px solid var(--era-border); border-radius: 8px; padding: 8px 12px;
+}
+.rk-toolbar-search input { flex: 1; border: none; background: transparent; font-size: 14px; color: var(--era-navy); outline: none; }
+.rk-toolbar-search input::placeholder { color: var(--era-muted); }
+.rk-toolbar-select {
+  padding: 8px 12px; border: 1px solid var(--era-border); border-radius: 8px;
+  background: var(--era-bg); font-size: 13px; color: var(--era-navy); cursor: pointer; outline: none;
+}
+.rk-toolbar-count { margin-left: auto; font-size: 12px; color: var(--era-muted); font-weight: 500; white-space: nowrap; }
+
+.rk-table-wrap { background: var(--era-surface); border: 1px solid var(--era-border); border-radius: 12px; overflow: hidden; }
+.rk-table { width: 100%; border-collapse: collapse; }
+.rk-table th { padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 600; color: var(--era-muted); text-transform: uppercase; letter-spacing: .4px; border-bottom: 1px solid var(--era-border); background: var(--era-bg); white-space: nowrap; }
+.rk-table td { padding: 11px 14px; vertical-align: middle; border-bottom: 1px solid var(--era-border); font-size: 13px; }
+.rk-table tr:last-child td { border-bottom: none; }
+.rk-table tr.row-pending td { opacity: .75; }
+
+/* Donut */
+.rk-donut-wrap { display: flex; flex-direction: column; align-items: center; padding: 16px; gap: 12px; }
+.rk-donut-legend { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.rk-donut-legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--era-secondary); }
+.rk-donut-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* Drill-down modal (desktop) */
+#rk-modal {
+  display: none; position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,.5); align-items: flex-start; justify-content: center; padding-top: 60px;
+}
+#rk-modal.open { display: flex; }
+#rk-modal-panel {
+  background: var(--era-surface); border-radius: 16px; width: 100%; max-width: 560px;
+  max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+}
+#rk-modal-head { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--era-border); position: sticky; top: 0; background: var(--era-surface); }
+#rk-modal-title { font-size: 15px; font-weight: 700; color: var(--era-navy); flex: 1; }
+#rk-modal-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: var(--era-bg); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--era-muted); }
+#rk-modal-body { padding: 16px 20px; }
+
+/* Mobile bottom sheet (drill-down) */
+#rk-sheet { display: none; position: fixed; inset: 0; z-index: 500; }
+#rk-sheet.open { display: block; }
+#rk-sheet-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.5); }
+#rk-sheet-panel {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: var(--era-surface); border-radius: 20px 20px 0 0; padding: 20px;
+  max-height: 85vh; overflow-y: auto;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+#rk-sheet-handle { width: 40px; height: 4px; background: var(--era-border); border-radius: 2px; margin: 0 auto 16px; }
+#rk-sheet-title { font-size: 15px; font-weight: 700; color: var(--era-navy); margin-bottom: 4px; }
+#rk-sheet-sub { font-size: 12px; color: var(--era-muted); margin-bottom: 16px; }
+#rk-sheet-body { display: flex; flex-direction: column; gap: 8px; }
+
+/* Drill store item */
+.rk-drill-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--era-bg); border-radius: 10px; }
+.rk-drill-info { flex: 1; min-width: 0; }
+.rk-drill-name { font-size: 13px; font-weight: 600; color: var(--era-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk-drill-meta { font-size: 11px; color: var(--era-muted); }
+.rk-drill-qty  { font-size: 13px; font-weight: 700; color: var(--era-danger); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Section header */
+.rk-section-head { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 12px; }
+.rk-section-title { font-size: 15px; font-weight: 700; color: var(--era-navy); display: flex; align-items: center; gap: 8px; }
+
+/* ERA progress target marker */
+.era-progress-wrap { position: relative; }
+.era-progress-target {
+  position: absolute; top: 0; bottom: 0; width: 2px; background: var(--era-navy); opacity: .4; border-radius: 1px;
+}
+
+/* Mobile card list */
+.rk-card-list { display: none; gap: 12px; flex-direction: column; padding: 0 16px; }
+.rk-store-card { background: var(--era-surface); border: 1px solid var(--era-border); border-radius: 12px; overflow: hidden; }
+.rk-store-card-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; }
+.rk-store-card-info { flex: 1; min-width: 0; }
+.rk-store-card-name { font-size: 13px; font-weight: 700; color: var(--era-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk-store-card-meta { font-size: 11px; color: var(--era-muted); margin-top: 2px; }
+.rk-store-card-pct  { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rk-store-card-body { padding: 0 14px 12px; display: none; }
+.rk-store-card.expanded .rk-store-card-body { display: block; }
+
+/* Pagination */
+.rk-pagination { display: flex; justify-content: center; gap: 6px; padding: 16px; flex-wrap: wrap; }
+.rk-page-btn {
+  min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--era-border);
+  background: var(--era-surface); font-size: 13px; font-weight: 500; color: var(--era-secondary);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.rk-page-btn.active { background: var(--era-blue); color: #fff; border-color: var(--era-blue); }
+.rk-page-btn:hover:not(.active) { background: var(--era-ice); }
+
+/* Belum submit collapsible */
+.rk-belum-section { background: var(--era-surface); border: 1px solid var(--era-border); border-radius: 12px; overflow: hidden; margin: 16px 0; }
+.rk-belum-toggle { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; cursor: pointer; }
+.rk-belum-toggle:hover { background: var(--era-bg); }
+.rk-belum-title { font-size: 14px; font-weight: 600; color: var(--era-navy); display: flex; align-items: center; gap: 8px; }
+.rk-belum-body { padding: 0 16px 16px; display: none; }
+.rk-belum-body.open { display: block; }
+.rk-belum-list { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; }
+.rk-belum-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--era-bg); border-radius: 8px; }
+.rk-belum-item-info { flex: 1; min-width: 0; }
+.rk-belum-item-name { font-size: 13px; font-weight: 600; color: var(--era-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rk-belum-item-meta { font-size: 11px; color: var(--era-muted); }
+.rk-wa-btn { padding: 6px 12px; border-radius: 8px; background: #25D366; color: #fff; font-size: 12px; font-weight: 600; border: none; cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+
+/* ── Responsive ───────────────────────────────────────── */
+@media (max-width: 1279px) {
+  #rk-main { padding: 20px 24px 80px; }
+  .rk-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .rk-charts-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  #rk-main { padding: 8px 0 90px; overflow-x: hidden; }
+  .rk-brand-seg { display: none; }
+  .rk-brand-sticky { display: block; }
+  #btn-input { padding: 0; width: var(--era-touch); }
+  #btn-input span { display: none; }
+  .era-header-updated { display: none; }
+  .rk-kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 16px; }
+  .rk-area-grid { grid-template-columns: 1fr 1fr; padding: 0 16px; }
+  .rk-charts-row { grid-template-columns: 1fr; padding: 0 16px; }
+  .rk-toolbar { flex-direction: column; align-items: stretch; border-radius: 0; border-left: none; border-right: none; margin: 8px 0; }
+  .rk-toolbar-search { width: 100%; box-sizing: border-box; }
+  .rk-toolbar-select { width: 100%; box-sizing: border-box; }
+  .rk-toolbar-count { margin-left: 0; }
+  .rk-table-wrap { display: none; }
+  .rk-card-list { display: flex; }
+  .rk-section-head { padding: 0 16px; }
+  .rk-cat-list { padding: 0 16px; }
+  .rk-summary-banner { margin: 0 16px 16px; }
+  .rk-belum-section { margin: 8px 16px; }
+}
+
+/* ── Tambahan untuk Erafone (daftar brand panjang + stock gudang) ── */
+.rk-acc-list { display: flex; flex-direction: column; gap: 2px; max-height: 460px; overflow-y: auto; padding-right: 4px; }
+.rk-acc-list .rk-acc-row { grid-template-columns: 1fr 140px 56px; cursor: default; }
+.rk-acc-empty { padding: 20px; text-align: center; font-size: 13px; color: var(--era-muted); }
+.rk-gudang-card { margin: 0 0 20px; }
+@media (max-width: 767px) {
+  .rk-acc-list .rk-acc-row { grid-template-columns: 1fr 90px 48px; }
+  .rk-gudang-card { margin: 0 16px 16px; }
+}
