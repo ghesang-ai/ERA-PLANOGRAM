@@ -6,7 +6,7 @@
 // Verifikasi Plant Code di sini ASYNC — toko divalidasi langsung dari sheet master
 // (CONFIG.API_URL). Semua brand toko diterima (tidak dibatasi brand Erafone saja).
 //
-// Daftar brand ada 96 (rak-erafone.json), tidak semua toko punya semua brand, jadi ada Step
+// Daftar brand ada 116 (rak-erafone.json), tidak semua toko punya semua brand, jadi ada Step
 // "Pilih Brand" (_ef.picked) sebelum Step Qty & Foto supaya hanya brand relevan yang perlu
 // diisi/discroll. Brand yang dipilih ikut disimpan ke sheet (field "selected" per item) supaya
 // bulan berikutnya pilihan brand toko ini otomatis ter-ingat (lihat loadPreviousSubmit()).
@@ -15,7 +15,7 @@ var _ef = {
   cfg:    null,   // isi assets/data/rak-erafone.json ({ items: [...] })
   areas:  {},     // isi assets/data/store-areas.json (plantCode -> area)
   store:  null,   // { code, name, area }
-  items:  [],     // = _ef.cfg.items (semua 96 brand, dipakai sebagai master list Step 2)
+  items:  [],     // = _ef.cfg.items (semua 116 brand, dipakai sebagai master list Step 2)
   picked: {},     // key -> true (brand yang dicentang di Step 2)
   alokasi: null,  // isi assets/data/rak-aksesoris-alokasi.json ({ plants: { E281: [key,...] } })
   alloc:  null,   // key -> true: brand yang dialokasikan ke toko ini (null = toko tidak ada di file alokasi)
@@ -36,13 +36,13 @@ function rkMonthNow() {
 
 document.addEventListener('DOMContentLoaded', function() {
   updateProgress(1);
-  fetch('assets/data/rak-erafone.json')
+  fetch('assets/data/rak-erafone.json?v=2')
     .then(function(r) { return r.json(); })
     .then(function(cfg) { _ef.cfg = cfg; })
     .catch(function(err) { console.warn('rak-erafone.json gagal dimuat:', err); });
   // Alokasi brand aksesoris per toko (dari file LDU, lihat scripts/build-alokasi-aksesoris.py).
   // Opsional: kalau gagal dimuat, Step 2 kembali menampilkan semua brand seperti sebelumnya.
-  fetch('assets/data/rak-aksesoris-alokasi.json')
+  fetch('assets/data/rak-aksesoris-alokasi.json?v=2')
     .then(function(r) { return r.json(); })
     .then(function(a) { _ef.alokasi = a || null; })
     .catch(function() { /* opsional */ });
@@ -99,8 +99,11 @@ async function verifyPlantCode() {
   _ef.showAll = false;
   var allocKeys = _ef.alokasi && _ef.alokasi.plants && _ef.alokasi.plants[code];
   if (allocKeys && allocKeys.length) {
-    _ef.alloc = {};
-    allocKeys.forEach(function(k) { _ef.alloc[k] = true; });
+    var known = {};
+    _ef.items.forEach(function(it) { known[it.key] = true; });
+    var a = {};
+    allocKeys.forEach(function(k) { if (known[k]) a[k] = true; });   // abaikan key yang tak ada di daftar brand
+    if (Object.keys(a).length) _ef.alloc = a;
   }
   _ef.st = {};
   _ef.items.forEach(function(it) { _ef.st[it.key] = { ok: it.types.map(function() { return true; }), file: null, url: '', fileId: '', meta: null, err: '', gudang: false, gudangQty: 0 }; });
@@ -232,7 +235,7 @@ function isAlloc(key)  { return !!(_ef.alloc && _ef.alloc[key]); }
 
 // Brand yang tampil sebagai chip: kalau toko punya data alokasi, default hanya brand alokasi
 // (+ brand non-alokasi yang sudah terpilih/ada foto, supaya tidak hilang diam-diam).
-// Tombol "Tampilkan brand lain" membuka seluruh daftar 96 brand.
+// Tombol "Tampilkan brand lain" membuka seluruh daftar 116 brand.
 function chipBrandList() {
   if (!_ef.alloc) return _ef.items;
   var inAlloc = _ef.items.filter(function(it) { return isAlloc(it.key); });

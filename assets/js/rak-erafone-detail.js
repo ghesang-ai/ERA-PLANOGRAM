@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function() {
   _d.tab   = q.get('tab') === 'qty' ? 'qty' : 'foto';
 
   Promise.all([
-    fetch('assets/data/rak-erafone.json').then(function(r) { return r.json(); }),
+    fetch('assets/data/rak-erafone.json?v=2').then(function(r) { return r.json(); }),
     lookupErafoneStore(_d.code)
   ]).then(function(res) {
     _d.cfg = res[0];

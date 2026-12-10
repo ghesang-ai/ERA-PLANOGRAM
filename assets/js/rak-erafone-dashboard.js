@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function loadEfCfg() {
-  return fetch('assets/data/rak-erafone.json').then(function(r) { return r.json(); }).then(function(c) { _ef.cfg = c; return c; });
+  return fetch('assets/data/rak-erafone.json?v=2').then(function(r) { return r.json(); }).then(function(c) { _ef.cfg = c; return c; });
 }
 
 // Toko Erafone = semua Plant Code di sheet master yang nama tokonya dideteksi brand "Erafone"
