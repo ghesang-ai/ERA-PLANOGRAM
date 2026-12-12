@@ -1,5 +1,5 @@
 // assets/js/input-toko.js — ERA-PLANOGRAM Input Data Toko (halaman status toko)
-// Requires: config.js, lucide.
+// Requires: config.js, store-status.js, lucide.
 //
 // Masukkan Plant Code → tampilkan modul mana yang belum / sebagian / lengkap bulan ini, lalu
 // buka form aslinya dengan ?code= terisi (lihat flow-chain.js). Halaman ini HANYA MEMBACA data:
@@ -67,40 +67,25 @@ function stSamsungStores() {
   return _stSamsung;
 }
 
-// ── Aturan status ─────────────────────────────────────────────────────
-// LDU & Wallbay satu baris di sheet master, jadi kolom Status saja tidak cukup: submit Wallbay
-// juga menandai baris "Submitted" walau LDU kosong. Yang dinilai isi kolomnya.
+// ── Status (aturannya di store-status.js) ─────────────────────────────
 function stStatusMaster(json) {
   var row = json.data && json.data[0];
   // Backend mengembalikan data bulan lama kalau bulan ini kosong → activeMonth wajib dicocokkan.
   var now = row && json.activeMonth === stMonth() ? row : null;
-  var unit = now ? CONFIG.calcTotalLDU(now) : 0;
-  var isi = 0, foto = 0;
-  // Tidak semua toko punya wallbay semua brand: brand dianggap terisi kalau punya minimal 1 foto.
-  if (now) CONFIG.BRAND_WALLBAY_COLUMNS.forEach(function(b) {
-    var n = (now[b + '_Wallbay_Foto'] ? 1 : 0) + (now[b + '_Wallbay2_Foto'] ? 1 : 0);
-    if (n) isi++;
-    foto += n;
-  });
+  var ldu = StoreStatus.ldu(now), wb = StoreStatus.wallbay(now);
   return {
-    ldu: unit
-      ? { s: 'done',  d: unit.toLocaleString('id-ID') + ' unit tercatat' + stUpdated(now['Last Submit']) }
-      : { s: 'belum', d: 'Belum ada unit LDU yang tercatat bulan ini' },
-    wallbay: isi
-      ? { s: 'done',  d: isi + ' brand terisi · ' + foto + ' foto' }
-      : { s: 'belum', d: 'Belum ada foto bulan ini' }
+    ldu: { s: ldu.s, d: ldu.unit
+      ? ldu.unit.toLocaleString('id-ID') + ' unit tercatat' + stUpdated(now['Last Submit'])
+      : 'Belum ada unit LDU yang tercatat bulan ini' },
+    wallbay: { s: wb.s, d: wb.brand
+      ? wb.brand + ' brand terisi · ' + wb.foto + ' foto'
+      : 'Belum ada foto bulan ini' }
   };
 }
 
-// Rak Aksesoris & Wall Branding: lengkap hanya kalau qty mencapai target.
 function stStatusTarget(json, unit) {
-  var r = json.data;
-  if (!r) return { s: 'belum', d: 'Belum ada data bulan ini' };
-  var actual = Number(r.qtyActual) || 0, target = Number(r.qtyTarget) || 0;
-  return {
-    s: actual === 0 ? 'belum' : actual < target ? 'part' : 'done',
-    d: actual + ' dari ' + target + ' ' + unit + stUpdated(r.lastUpdated)
-  };
+  var r = json.data, t = StoreStatus.target(r);
+  return { s: t.s, d: r ? t.actual + ' dari ' + t.target + ' ' + unit + stUpdated(r.lastUpdated) : 'Belum ada data bulan ini' };
 }
 
 // ── Verifikasi ────────────────────────────────────────────────────────

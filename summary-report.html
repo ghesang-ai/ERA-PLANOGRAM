@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id" data-era-page="summary-report">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Summary Report — ERA-PLANOGRAM</title>
+  <link rel="stylesheet" href="assets/css/era-ui.css?v=5">
+  <link rel="stylesheet" href="assets/css/era-glass.css?v=4">
+  <style>
+    .sr-page { max-width:1180px; margin:0 auto; padding:28px 16px 64px; display:grid; grid-template-columns:minmax(0,1fr); gap:20px; }
+    .sr-card { background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:20px; box-shadow:var(--glass-shadow),var(--glass-inset); padding:24px; }
+    .sr-card h1 { font-size:22px; font-weight:800; color:var(--era-navy); margin:0 0 4px; }
+    .sr-card h2 { font-size:17px; font-weight:800; color:var(--era-navy); margin:0 0 14px; }
+    .sr-sub { font-size:14px; color:var(--era-muted); margin:0; }
+    .sr-top { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; justify-content:space-between; }
+    .sr-ctl { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; }
+    .sr-ctl label { display:grid; gap:5px; font-size:13px; font-weight:700; color:var(--era-navy); }
+    .sr-in { min-height:44px; padding:0 14px; font:600 15px var(--era-font); color:var(--era-navy); background:#fff; border:1.5px solid rgba(14,34,64,.16); border-radius:12px; min-width:170px; }
+    .sr-in:focus { outline:none; border-color:var(--era-blue); box-shadow:0 0 0 4px rgba(10,108,255,.14); }
+    .sr-ctl .era-btn { min-height:44px; }
+    .sr-err { padding:14px 16px; border-radius:14px; background:#FDECEE; color:#B4232F; font-size:14px; display:flex; gap:12px; align-items:center; justify-content:space-between; }
+
+    .sr-saved { padding:14px 16px; border-radius:14px; background:#D5F5E3; color:#0B5D37; font-size:14px; line-height:1.5; overflow-wrap:anywhere; } .sr-saved.bad { background:#FDECEE; color:#B4232F; }
+    .sr-total { font-size:15px; color:var(--era-secondary); margin:0 0 12px; }
+    .sr-total b { font-size:28px; font-weight:800; color:var(--era-navy); font-variant-numeric:tabular-nums; }
+    .sr-bar { display:flex; height:12px; border-radius:12px; overflow:hidden; background:rgba(14,34,64,.1); gap:2px; }
+    .sr-bar i { display:block; } .sr-bar .done { background:#12935A; } .sr-bar .part { background:#E08A00; } .sr-bar .belum { background:#D6455A; }
+    .sr-legend { display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:12px; font-size:14px; color:var(--era-secondary); }
+    .sr-legend span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:7px; background:var(--d); }
+    .sr-legend b { color:var(--era-navy); font-variant-numeric:tabular-nums; }
+
+    .sr-mods { display:grid; gap:16px; }
+    .sr-modrow { display:grid; grid-template-columns:175px 1fr 330px; gap:18px; align-items:center; }
+    .sr-modrow strong { font-size:15px; color:var(--era-navy); display:block; } .sr-modrow small { font-size:13px; color:var(--era-muted); }
+    .sr-nums { display:flex; gap:16px; font-size:14px; color:var(--era-secondary); justify-content:flex-end; font-variant-numeric:tabular-nums; } .sr-nums b { color:var(--era-navy); }
+
+    .sr-tools { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; align-items:center; }
+    .sr-tools .sr-in[type=search] { flex:1; min-width:200px; }
+    .sr-tab { min-height:44px; padding:0 14px; border-radius:12px; border:1px solid rgba(14,34,64,.12); background:rgba(255,255,255,.8); font:700 14px var(--era-font); color:var(--era-secondary); cursor:pointer; }
+    .sr-tab[aria-pressed=true] { background:var(--era-navy); color:#fff; border-color:var(--era-navy); }
+    .sr-scroll { overflow-x:auto; }
+    .sr-table { width:100%; border-collapse:collapse; font-size:14px; }
+    .sr-table th { text-align:left; font-size:13px; font-weight:700; color:var(--era-secondary); padding:10px 12px; border-bottom:1.5px solid rgba(14,34,64,.14); white-space:nowrap; }
+    .sr-table td { padding:10px 12px; border-bottom:1px solid rgba(14,34,64,.07); vertical-align:middle; color:var(--era-text); }
+    .sr-table .area td { background:#E6F2FF; font-weight:800; color:var(--era-navy); padding:8px 12px; }
+    .sr-table td b { color:var(--era-navy); display:block; } .sr-table td small { color:var(--era-muted); font-size:13px; }
+    .sr-pill { display:inline-block; font-size:13px; font-weight:700; padding:4px 10px; border-radius:999px; white-space:nowrap; }
+    .sr-pill.done { background:#D5F5E3; color:#0B6B3F; } .sr-pill.part { background:#FFEBCB; color:#8A4B00; } .sr-pill.belum { background:#FDE4E7; color:#B4232F; } .sr-pill.na { color:var(--era-muted); font-weight:500; }
+    .sr-empty { padding:28px; text-align:center; color:var(--era-muted); font-size:14px; }
+    .sr-skel { height:120px; border-radius:20px; }
+    [hidden] { display:none !important; }
+    @media (max-width:760px) {
+      .sr-page { padding-top:16px; } .sr-card { padding:18px; }
+      .sr-ctl { width:100%; } .sr-ctl label { flex:1 1 100%; } .sr-in { min-width:0; width:100%; font-size:16px; } .sr-ctl .era-btn { width:100%; justify-content:center; }
+      .sr-modrow { grid-template-columns:1fr; gap:8px; } .sr-nums { justify-content:flex-start; flex-wrap:wrap; gap:4px 16px; }
+      .sr-tab { flex:1 1 calc(50% - 5px); padding:6px 8px; } .sr-tools .sr-in[type=search] { flex-basis:100%; }
+      .sr-table thead { display:none; } .sr-table, .sr-table tbody { display:block; }
+      .sr-table tr { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:14px 0; border-bottom:1px solid rgba(14,34,64,.1); }
+      .sr-table td { border:0; padding:0; } .sr-table td.name { grid-column:1/-1; }
+      .sr-table td[data-l]::before { content:attr(data-l); display:block; font-size:12px; color:var(--era-muted); margin-bottom:3px; }
+      .sr-table td.none { display:none; }
+      .sr-table tr.area { display:block; padding:0; border:0; } .sr-table .area td { display:block; border-radius:10px; padding:8px 12px; margin-top:10px; }
+    }
+  </style>
+</head>
+<body>
+<header class="era-header"><div class="era-header-inner">
+  <a href="index.html" class="era-header-back" aria-label="Kembali ke Home"><i data-lucide="arrow-left"></i></a>
+  <div class="era-header-title"><span class="era-header-label">Summary Report</span><span class="era-header-sub">Region 5</span></div><span></span>
+</div></header>
+
+<main class="sr-page">
+  <section class="sr-card sr-top">
+    <div><h1>Summary Report</h1><p class="sr-sub">Status submit semua toko untuk LDU, Wallbay, Rak Aksesoris, dan Wall Branding.</p></div>
+    <div class="sr-ctl">
+      <label>Bulan<select id="month" class="sr-in"></select></label>
+      <label>Toko<select id="grp" class="sr-in"><option value="">Semua toko</option><option value="erafone">Erafone (non-Samsung)</option><option value="samsung">Samsung</option></select></label>
+      <label>Area<select id="area" class="sr-in"><option value="">Semua area</option></select></label>
+      <button id="pdf" class="era-btn era-btn-primary" disabled><i data-lucide="file-down"></i> Export All PDF</button>
+    </div>
+  </section>
+  <div id="saved" class="sr-saved" role="status" hidden></div>
+  <div id="err" class="sr-err" role="alert" hidden><span></span><button class="era-btn era-btn-secondary" onclick="load()">Coba Lagi</button></div>
+  <div id="loading" style="display:grid;gap:20px"><div class="era-skeleton sr-skel"></div><div class="era-skeleton sr-skel" style="height:220px"></div></div>
+  <div id="body" style="display:grid;grid-template-columns:minmax(0,1fr);gap:20px" hidden>
+    <section class="sr-card" id="total"></section>
+    <section class="sr-card"><h2>Status per modul</h2><div id="mods" class="sr-mods"></div></section>
+    <section class="sr-card"><h2>Daftar toko</h2>
+      <div class="sr-tools"><span id="tabs" style="display:contents"></span><input id="q" type="search" class="sr-in" placeholder="Cari kode atau nama toko" aria-label="Cari toko"></div>
+      <div class="sr-scroll"><table class="sr-table"><thead id="cols"></thead><tbody id="rows"></tbody></table></div>
+    </section>
+  </div>
+</main>
+
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="assets/js/config.js?v=4"></script>
+<script src="assets/js/store-status.js?v=1"></script>
+<script src="assets/js/summary-report.js?v=1"></script>
+</body>
+</html>
