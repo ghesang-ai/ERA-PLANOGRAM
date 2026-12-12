@@ -6,480 +6,89 @@
   <title>Input Data Toko — ERA-PLANOGRAM</title>
   <link rel="stylesheet" href="assets/css/era-ui.css?v=5">
   <style>
-    /* ── Wizard-specific styles ─────────────────────────────────────── */
-    body { background: var(--era-bg); }
+    .st-page { max-width:760px; margin:0 auto; padding:28px 16px 64px; display:grid; grid-template-columns:minmax(0,1fr); gap:20px; }
+    .st-card { background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:20px; box-shadow:var(--glass-shadow),var(--glass-inset); padding:24px; }
+    .st-card h1 { font-size:22px; font-weight:800; color:var(--era-navy); margin:0 0 4px; }
+    .st-sub { font-size:14px; color:var(--era-muted); margin:0 0 18px; }
+    .st-label { display:block; font-size:13px; font-weight:700; color:var(--era-navy); margin-bottom:6px; }
+    .st-row { display:flex; gap:10px; }
+    .st-input { flex:1; min-width:0; min-height:48px; padding:0 16px; font:600 16px var(--era-font); text-transform:uppercase; color:var(--era-navy); background:#fff; border:1.5px solid rgba(14,34,64,.16); border-radius:12px; }
+    .st-input::placeholder { text-transform:none; font-weight:400; color:var(--era-muted); }
+    .st-input:focus { outline:none; border-color:var(--era-blue); box-shadow:0 0 0 4px rgba(10,108,255,.14); }
+    .st-err { margin-top:12px; padding:12px 14px; border-radius:12px; background:#FDECEE; color:#B4232F; font-size:14px; }
 
-    /* Layout: max 720px form + sticky sidebar desktop */
-    #wz-layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 24px 24px 120px;
-      gap: 24px;
-      align-items: start;
-    }
+    .st-store { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; }
+    .st-store h2 { font-size:19px; font-weight:800; color:var(--era-navy); margin:0 0 3px; overflow-wrap:anywhere; }
+    .st-store p { margin:0; font-size:14px; color:var(--era-muted); }
+    .st-count { font-size:14px; color:var(--era-secondary); text-align:right; }
+    .st-count b { font-size:26px; font-weight:800; color:var(--era-navy); font-variant-numeric:tabular-nums; }
+    .st-segs { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:16px; }
+    .st-segs i { height:8px; border-radius:8px; background:rgba(14,34,64,.1); }
+    .st-segs i.done { background:#12935A; } .st-segs i.part { background:#E08A00; }
 
-    /* Progress bar (4 steps) */
-    .wz-progress {
-      display: flex; align-items: center; justify-content: center;
-      gap: 0; padding: 10px 24px; background: var(--era-surface);
-      border-bottom: 1px solid var(--era-border); position: sticky; top: 60px; z-index: 100;
-    }
-    .wz-step {
-      display: flex; align-items: center; gap: 8px; padding: 8px 16px;
-      font-size: 12px; font-weight: 600; color: var(--era-muted); white-space: nowrap;
-    }
-    .wz-step-num {
-      width: 24px; height: 24px; border-radius: 50%; background: var(--era-border);
-      color: var(--era-muted); font-size: 11px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .wz-step.active .wz-step-num { background: var(--era-blue); color: #fff; }
-    .wz-step.active { color: var(--era-blue); }
-    .wz-step.done .wz-step-num { background: var(--era-success); color: #fff; }
-    .wz-step.done { color: var(--era-success); }
-    .wz-step-sep { flex: 1; height: 1px; background: var(--era-border); min-width: 20px; }
+    .st-group { font-size:15px; font-weight:800; color:var(--era-navy); margin:22px 0 10px; }
+    .st-group:first-child { margin-top:0; }
+    .st-mod { --c:var(--mod-ldu); --tint:var(--mod-ldu-tint); display:grid; grid-template-columns:48px 1fr auto; gap:4px 16px; align-items:center; padding:18px 20px; margin-bottom:12px;
+      background:linear-gradient(150deg,#fff,color-mix(in srgb,var(--tint) 55%,#fff)); border:1px solid #fff; border-radius:18px; box-shadow:var(--glass-shadow); }
+    .st-mod.wallbay { --c:var(--mod-wb); --tint:var(--mod-wb-tint); }
+    .st-mod.rak { --c:var(--mod-rak); --tint:var(--mod-rak-tint); }
+    .st-mod.wbr { --c:#B86E00; --tint:var(--mod-wbr-tint); }
+    .st-ico { width:48px; height:48px; display:grid; place-items:center; border-radius:14px; background:#fff; color:var(--c); box-shadow:0 6px 14px -8px var(--c); }
+    .st-ico svg { width:22px; height:22px; }
+    .st-name { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; font-size:16px; font-weight:800; color:var(--era-navy); }
+    .st-detail { font-size:14px; color:var(--era-secondary); margin-top:4px; line-height:1.45; }
+    .st-mod .era-btn { min-height:44px; text-decoration:none; min-width:132px; justify-content:center; }
+    .st-pill { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; }
+    .st-pill svg { width:13px; height:13px; }
+    .st-pill.belum { background:#FDE4E7; color:#B4232F; } .st-pill.part { background:#FFEBCB; color:#8A4B00; }
+    .st-pill.done { background:#D5F5E3; color:#0B6B3F; } .st-pill.err { background:#E6ECF4; color:#3F5675; }
+    .st-all { display:flex; gap:12px; align-items:center; padding:16px 20px; border-radius:16px; background:#D5F5E3; color:#0B5D37; font-size:15px; font-weight:700; }
+    .st-skel { height:86px; border-radius:18px; margin-bottom:12px; }
+    .st-wait { font-size:14px; color:var(--era-muted); margin:0 0 12px; }
 
-    /* Form card */
-    .wz-card {
-      background: var(--era-surface); border: 1px solid var(--era-border); border-radius: 16px;
-      padding: 24px; max-width: 720px;
-    }
-    .wz-card-title { font-size: 18px; font-weight: 700; color: var(--era-navy); margin-bottom: 4px; display: flex; align-items: center; gap: 10px; }
-    .wz-card-sub   { font-size: 13px; color: var(--era-muted); margin-bottom: 20px; }
-
-    /* Field groups */
-    .wz-field { margin-bottom: 16px; }
-    .wz-label { font-size: 13px; font-weight: 600; color: var(--era-secondary); margin-bottom: 6px; display: block; }
-    .wz-label span { color: var(--era-danger); }
-    .wz-input {
-      width: 100%; padding: 12px 14px; border: 1.5px solid var(--era-border); border-radius: 10px;
-      font-size: 16px; color: var(--era-navy); background: var(--era-surface); outline: none;
-      transition: border-color .15s;
-    }
-    .wz-input:focus { border-color: var(--era-blue); box-shadow: 0 0 0 3px var(--era-blue)20; }
-    .wz-input.error { border-color: var(--era-danger); }
-    .wz-err { font-size: 12px; color: var(--era-danger); margin-top: 4px; display: flex; align-items: center; gap: 4px; }
-    .wz-err-ok { font-size: 12px; color: var(--era-success); margin-top: 4px; }
-
-    /* Store verified card */
-    .wz-store-card {
-      display: flex; align-items: center; gap: 12px; padding: 14px 16px;
-      background: var(--era-ice); border: 1.5px solid var(--era-blue); border-radius: 12px; margin-top: 12px;
-    }
-    .wz-store-icon { font-size: 28px; }
-    .wz-store-name { font-size: 15px; font-weight: 700; color: var(--era-navy); }
-    .wz-store-meta { font-size: 12px; color: var(--era-muted); margin-top: 2px; }
-    .wz-verified-check { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; background: var(--era-success); display: flex; align-items: center; justify-content: center; }
-
-    /* Module list (Step 2) */
-    .wz-mod-list { display: flex; flex-direction: column; gap: 8px; }
-    .wz-mod-row {
-      display: flex; align-items: center; gap: 12px; padding: 12px 14px;
-      background: var(--era-bg); border: 1px solid var(--era-border); border-radius: 10px;
-    }
-    .wz-mod-icon { font-size: 20px; flex-shrink: 0; }
-    .wz-mod-name { flex: 1; font-size: 14px; font-weight: 600; color: var(--era-secondary); }
-    .wz-mod-status { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
-    .wz-mod-status.na      { background: var(--era-muted-bg); color: var(--era-muted); }
-    .wz-mod-status.pending { background: var(--era-warning-bg); color: var(--era-warning); }
-    .wz-mod-status.draft   { background: var(--era-info-bg); color: var(--era-info); }
-    .wz-mod-status.done    { background: var(--era-success-bg); color: var(--era-success); }
-
-    /* Module nav (Step 3 sub-tabs) */
-    .wz-mod-nav {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 20px;
-      scrollbar-width: none;
-    }
-    .wz-mod-nav::-webkit-scrollbar { display: none; }
-    .wz-mod-tab {
-      flex-shrink: 0; padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 600;
-      border: 1.5px solid var(--era-border); background: var(--era-surface); color: var(--era-secondary);
-      cursor: pointer; white-space: nowrap; transition: all .15s;
-    }
-    .wz-mod-tab.active { background: var(--era-blue); color: #fff; border-color: var(--era-blue); }
-    .wz-mod-tab.done   { border-color: var(--era-success); color: var(--era-success); }
-
-    /* LDU brand grid */
-    .wz-ldu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-    .wz-ldu-brand {
-      background: var(--era-bg); border: 1px solid var(--era-border); border-radius: 10px;
-      padding: 12px 14px;
-    }
-    .wz-ldu-brand-name { font-size: 12px; font-weight: 700; color: var(--era-secondary); margin-bottom: 8px; }
-    .wz-ldu-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .wz-ldu-label { font-size: 11px; color: var(--era-muted); min-width: 44px; }
-    .wz-qty-input {
-      width: 60px; text-align: center; padding: 5px 8px; border: 1px solid var(--era-border);
-      border-radius: 6px; font-size: 14px; font-weight: 600; color: var(--era-navy); background: var(--era-surface);
-    }
-    .wz-qty-input:focus { border-color: var(--era-blue); outline: none; }
-    .wz-status-btns { display: flex; gap: 4px; flex-wrap: wrap; }
-    .wz-st-btn {
-      padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 600; cursor: pointer;
-      border: 1px solid var(--era-border); background: var(--era-surface); color: var(--era-muted); transition: all .1s;
-    }
-    .wz-st-btn.s-display { background: var(--era-success-bg); color: var(--era-success); border-color: var(--era-success); }
-    .wz-st-btn.s-tidak   { background: var(--era-warning-bg); color: var(--era-warning); border-color: #d97706; }
-    .wz-st-btn.s-rusak   { background: var(--era-danger-bg);  color: var(--era-danger);  border-color: var(--era-danger); }
-
-    /* Wallbay brand slots */
-    .wz-wb-brand {
-      background: var(--era-bg); border: 1px solid var(--era-border); border-radius: 12px;
-      padding: 14px; margin-bottom: 10px;
-    }
-    .wz-wb-brand-head { font-size: 13px; font-weight: 700; color: var(--era-secondary); margin-bottom: 10px; }
-    .wz-foto-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    /* Photo slot */
-    .wz-foto-slot {
-      border: 2px dashed var(--era-border); border-radius: 10px; min-height: 100px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 6px; cursor: pointer; position: relative; overflow: hidden; transition: border-color .15s;
-      background: var(--era-bg);
-    }
-    .wz-foto-slot:hover, .wz-foto-slot.has-photo { border-color: var(--era-blue); border-style: solid; }
-    .wz-foto-slot img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; border-radius: 8px; }
-    .wz-foto-slot-label { font-size: 11px; color: var(--era-muted); font-weight: 600; }
-    .wz-foto-overlay {
-      position: absolute; inset: 0; background: rgba(0,0,0,.45);
-      display: flex; align-items: center; justify-content: center; gap: 6px; opacity: 0; transition: opacity .15s;
-      border-radius: 8px;
-    }
-    .wz-foto-slot:hover .wz-foto-overlay { opacity: 1; }
-    .wz-foto-action { padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; border: none; cursor: pointer; }
-    .wz-foto-action.replace { background: var(--era-blue); color: #fff; }
-    .wz-foto-action.del     { background: var(--era-danger); color: #fff; }
-    input.wz-foto-input { display: none; }
-
-    /* Rak Samsung items */
-    .wz-rak-cat { margin-bottom: 16px; }
-    .wz-rak-cat-head {
-      font-size: 12px; font-weight: 700; color: var(--era-muted); text-transform: uppercase;
-      letter-spacing: .5px; padding: 8px 0 6px; border-bottom: 1px solid var(--era-border); margin-bottom: 8px;
-      display: flex; align-items: center; gap: 6px;
-    }
-    .wz-rak-item {
-      display: flex; align-items: center; gap: 10px; padding: 8px 0;
-      border-bottom: 1px solid var(--era-border-soft);
-    }
-    .wz-rak-item:last-child { border-bottom: none; }
-    .wz-rak-name { flex: 1; font-size: 13px; color: var(--era-secondary); }
-    .wz-rak-target { font-size: 11px; color: var(--era-muted); white-space: nowrap; }
-    .wz-qty-stepper { display: flex; align-items: center; gap: 0; border: 1px solid var(--era-border); border-radius: 8px; overflow: hidden; }
-    .wz-qty-step-btn { width: 32px; height: 32px; border: none; background: var(--era-bg); font-size: 16px; cursor: pointer; color: var(--era-secondary); display: flex; align-items: center; justify-content: center; }
-    .wz-qty-step-btn:hover { background: var(--era-ice); }
-    .wz-qty-step-val { width: 40px; text-align: center; border: none; border-left: 1px solid var(--era-border); border-right: 1px solid var(--era-border); font-size: 14px; font-weight: 600; color: var(--era-navy); padding: 4px 0; background: var(--era-surface); outline: none; }
-
-    /* Wall Branding items */
-    .wz-wb-titik {
-      background: var(--era-bg); border: 1px solid var(--era-border); border-radius: 12px; padding: 14px; margin-bottom: 10px;
-    }
-    .wz-wb-titik-head { font-size: 14px; font-weight: 700; color: var(--era-secondary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
-    .wz-dim-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .wz-dim-input { width: 100%; padding: 8px 10px; border: 1px solid var(--era-border); border-radius: 8px; font-size: 14px; color: var(--era-navy); background: var(--era-surface); }
-    .wz-dim-input:focus { border-color: var(--era-blue); outline: none; }
-    .wz-status-toggle { display: flex; gap: 8px; margin-bottom: 10px; }
-    .wz-toggle-btn {
-      flex: 1; padding: 8px; border-radius: 8px; border: 1.5px solid var(--era-border);
-      background: var(--era-surface); font-size: 12px; font-weight: 600; cursor: pointer; color: var(--era-muted);
-      transition: all .15s;
-    }
-    .wz-toggle-btn.on { background: var(--era-success-bg); border-color: var(--era-success); color: var(--era-success); }
-    .wz-toggle-btn.off { background: var(--era-danger-bg); border-color: var(--era-danger); color: var(--era-danger); }
-
-    /* Review summary (Step 4) */
-    .wz-review-mod { margin-bottom: 16px; background: var(--era-bg); border-radius: 10px; padding: 14px; }
-    .wz-review-mod-head { font-size: 13px; font-weight: 700; color: var(--era-secondary); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-    .wz-review-row { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; border-bottom: 1px solid var(--era-border-soft); }
-    .wz-review-row:last-child { border-bottom: none; }
-    .wz-review-key { color: var(--era-muted); }
-    .wz-review-val { font-weight: 600; color: var(--era-navy); }
-
-    /* Sticky action bar */
-    .wz-action-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
-      background: var(--era-surface); border-top: 1px solid var(--era-border);
-      padding: 12px 20px; padding-bottom: calc(12px + env(safe-area-inset-bottom));
-      display: flex; gap: 10px; align-items: center;
-    }
-    .wz-btn-back {
-      padding: 12px 20px; border-radius: 10px; border: 1.5px solid var(--era-border);
-      background: var(--era-surface); font-size: 14px; font-weight: 600; color: var(--era-secondary);
-      cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 6px;
-    }
-    .wz-btn-next {
-      flex: 1; padding: 12px 20px; border-radius: 10px; border: none;
-      background: var(--era-blue); color: #fff; font-size: 15px; font-weight: 700;
-      cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px;
-      transition: background .15s;
-    }
-    .wz-btn-next:hover { background: var(--era-blue-action); }
-    .wz-btn-next:disabled { background: var(--era-muted); cursor: not-allowed; }
-    .wz-btn-next.danger { background: var(--era-danger); }
-
-    /* Upload progress */
-    .wz-upload-bar { height: 4px; border-radius: 2px; background: var(--era-ice); margin-top: 12px; overflow: hidden; }
-    .wz-upload-fill { height: 100%; background: var(--era-blue); border-radius: 2px; transition: width .3s; }
-    .wz-upload-fill.indeterminate { animation: wz-indeterminate 1.4s infinite linear; }
-    @keyframes wz-indeterminate {
-      0%   { transform: translateX(-100%); width: 50%; }
-      100% { transform: translateX(200%);  width: 50%; }
-    }
-
-    /* Draft badge */
-    .wz-draft-badge {
-      display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600;
-      padding: 2px 8px; border-radius: 6px; background: var(--era-info-bg); color: var(--era-blue);
-    }
-
-    /* Success overlay */
-    #wz-success {
-      display: none; position: fixed; inset: 0; z-index: 500; background: var(--era-bg);
-      align-items: center; justify-content: center;
-    }
-    #wz-success.open { display: flex; }
-    .wz-success-card {
-      background: var(--era-surface); border-radius: 20px; padding: 32px; text-align: center;
-      max-width: 420px; width: 90%; box-shadow: var(--era-shadow-md);
-    }
-    .wz-success-icon { font-size: 56px; margin-bottom: 12px; }
-    .wz-success-title { font-size: 20px; font-weight: 700; color: var(--era-navy); margin-bottom: 6px; }
-    .wz-success-sub   { font-size: 13px; color: var(--era-muted); margin-bottom: 20px; }
-    .wz-success-ref   { font-size: 12px; color: var(--era-blue); font-weight: 600; margin-bottom: 20px; }
-    .wz-success-actions { display: flex; flex-direction: column; gap: 8px; }
-
-    /* Desktop summary sidebar */
-    @media (min-width: 1024px) {
-      #wz-layout { grid-template-columns: 1fr 320px; }
-      .wz-summary-panel {
-        background: var(--era-surface); border: 1px solid var(--era-border); border-radius: 16px;
-        padding: 20px; position: sticky; top: 100px; max-height: calc(100vh - 120px); overflow-y: auto;
-      }
-      .wz-summary-title { font-size: 14px; font-weight: 700; color: var(--era-navy); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
-    }
-    @media (max-width: 1023px) {
-      .wz-summary-panel { display: none; }
-      #wz-layout { padding: 12px 0 120px; overflow-x: hidden; }
-      .wz-card { border-radius: 0; border-left: none; border-right: none; max-width: 100%; width: 100%; box-sizing: border-box; }
-      .wz-progress { top: 52px; }
-      .wz-step-label { display: none; }
-    }
-    @media (max-width: 767px) {
-      .wz-ldu-grid { grid-template-columns: 1fr 1fr; overflow-x: hidden; }
-      .wz-ldu-brand { min-width: 0; overflow: hidden; }
-      .wz-status-btns { gap: 2px; }
-      .wz-st-btn { font-size: 9px; padding: 3px 5px; }
+    [hidden] { display:none !important; }
+    @media (max-width:600px) {
+      .st-page { padding-top:16px; } .st-card { padding:18px; }
+      .st-count { text-align:left; }
+      .st-mod { grid-template-columns:48px 1fr; padding:16px; }
+      .st-mod .era-btn { grid-column:1/-1; width:100%; margin-top:12px; }
     }
   </style>
   <link rel="stylesheet" href="assets/css/era-glass.css?v=4">
 </head>
 <body>
 
-<!-- ═══ HEADER ════════════════════════════════════════════ -->
 <header class="era-header" role="banner">
   <div class="era-header-inner">
-    <a href="index.html" class="era-header-back" aria-label="Kembali">
-      <i data-lucide="arrow-left"></i>
-    </a>
+    <a href="index.html" class="era-header-back" aria-label="Kembali ke Home"><i data-lucide="arrow-left"></i></a>
     <div class="era-header-title">
       <span class="era-header-label">Input Data Toko</span>
-      <span class="era-header-sub" id="wz-header-sub">Region 5</span>
+      <span class="era-header-sub" id="st-header-sub">Region 5</span>
     </div>
-    <div style="display:flex;align-items:center;gap:8px">
-      <span class="wz-draft-badge" id="wz-draft-indicator" style="display:none">
-        <i data-lucide="save" style="width:10px;height:10px"></i> Draft tersimpan
-      </span>
-    </div>
+    <span></span>
   </div>
 </header>
 
-<!-- ═══ WIZARD PROGRESS BAR ═══════════════════════════════ -->
-<div class="wz-progress" id="wz-progress" role="list" aria-label="Langkah wizard">
-  <div class="wz-step active" id="wz-prog-1" role="listitem">
-    <div class="wz-step-num">1</div>
-    <span class="wz-step-label">Verifikasi</span>
-  </div>
-  <div class="wz-step-sep"></div>
-  <div class="wz-step" id="wz-prog-2" role="listitem">
-    <div class="wz-step-num">2</div>
-    <span class="wz-step-label">Konfirmasi</span>
-  </div>
-  <div class="wz-step-sep"></div>
-  <div class="wz-step" id="wz-prog-3" role="listitem">
-    <div class="wz-step-num">3</div>
-    <span class="wz-step-label">Isi Data</span>
-  </div>
-  <div class="wz-step-sep"></div>
-  <div class="wz-step" id="wz-prog-4" role="listitem">
-    <div class="wz-step-num">4</div>
-    <span class="wz-step-label">Submit</span>
-  </div>
-</div>
-
-<!-- ═══ MAIN LAYOUT ════════════════════════════════════════ -->
-<div id="wz-layout">
-  <main id="wz-main">
-
-    <!-- ───────────── STEP 1: VERIFIKASI TOKO ──────────────── -->
-    <section class="wz-card" id="wz-s1">
-      <h2 class="wz-card-title"><i data-lucide="search"></i> Verifikasi Toko</h2>
-      <p class="wz-card-sub">Masukkan Plant Code — sistem akan menentukan modul yang perlu diisi.</p>
-
-      <div class="wz-field">
-        <label class="wz-label" for="wz-plant-code">Plant Code <span>*</span></label>
-        <div style="display:flex;gap:8px">
-          <input
-            type="text"
-            id="wz-plant-code"
-            class="wz-input"
-            placeholder="Contoh: E646"
-            maxlength="20"
-            autocomplete="off"
-            inputmode="text"
-            style="text-transform:uppercase;flex:1"
-            aria-describedby="wz-pc-err"
-          >
-          <button
-            id="wz-btn-verify"
-            class="era-btn era-btn-primary"
-            onclick="wzVerify()"
-            style="padding:0 20px;min-height:48px;flex-shrink:0"
-            aria-label="Verifikasi Plant Code"
-          >
-            <i data-lucide="check-circle" style="width:16px;height:16px"></i>
-            <span>Verifikasi</span>
-          </button>
-        </div>
-        <div id="wz-pc-err" class="wz-err" style="display:none" role="alert">
-          <i data-lucide="alert-circle" style="width:12px;height:12px"></i>
-          <span id="wz-pc-err-msg"></span>
-        </div>
+<main class="st-page">
+  <section class="st-card">
+    <h1>Cek status toko</h1>
+    <p class="st-sub">Masukkan Plant Code untuk melihat modul yang sudah dan belum disubmit bulan ini.</p>
+    <form id="st-form">
+      <label class="st-label" for="st-code">Plant Code</label>
+      <div class="st-row">
+        <input id="st-code" class="st-input" placeholder="Contoh: E281" maxlength="20" autocomplete="off" autocapitalize="characters" aria-describedby="st-err">
+        <button id="st-btn" class="era-btn era-btn-primary" style="min-height:48px;padding:0 22px">Verifikasi</button>
       </div>
+    </form>
+    <div id="st-err" class="st-err" role="alert" hidden></div>
+  </section>
 
-      <!-- Store info card (after verify) -->
-      <div id="wz-store-card" style="display:none" class="wz-store-card" role="status">
-        <div class="wz-store-icon">🏪</div>
-        <div style="flex:1;min-width:0">
-          <div class="wz-store-name" id="wz-sn"></div>
-          <div class="wz-store-meta" id="wz-sm"></div>
-        </div>
-        <div class="wz-verified-check" aria-label="Terverifikasi">
-          <i data-lucide="check" style="width:16px;height:16px;color:#fff"></i>
-        </div>
-      </div>
+  <section id="st-store" class="st-card" hidden></section>
+  <section id="st-list" aria-live="polite"></section>
+</main>
 
-      <!-- Draft detected banner -->
-      <div id="wz-draft-banner" style="display:none;margin-top:12px;padding:12px 14px;background:var(--era-info-bg);border:1px solid var(--era-blue);border-radius:10px;font-size:13px;color:var(--era-secondary)">
-        <strong style="color:var(--era-blue)">📋 Draft ditemukan</strong> — terdapat data yang belum terkirim untuk toko ini.
-        <div style="display:flex;gap:8px;margin-top:8px">
-          <button class="era-btn era-btn-primary" onclick="wzLoadDraft()" style="font-size:12px;padding:6px 14px">Lanjutkan Draft</button>
-          <button class="era-btn era-btn-ghost"   onclick="wzClearDraft()" style="font-size:12px;padding:6px 14px">Mulai Baru</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ───────────── STEP 2: KONFIRMASI TOKO & MODUL ──────── -->
-    <section class="wz-card" id="wz-s2" style="display:none">
-      <h2 class="wz-card-title"><i data-lucide="layout-list"></i> Konfirmasi Toko &amp; Modul</h2>
-      <p class="wz-card-sub">Periksa data toko dan modul yang perlu diisi.</p>
-
-      <!-- Store detail -->
-      <div id="wz-s2-store" style="margin-bottom:20px;padding:14px;background:var(--era-bg);border-radius:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
-
-      <!-- Module list -->
-      <div style="font-size:13px;font-weight:600;color:var(--era-secondary);margin-bottom:8px">Modul yang perlu diisi:</div>
-      <div class="wz-mod-list" id="wz-mod-list"></div>
-
-      <!-- Periode info -->
-      <div style="margin-top:16px;padding:10px 14px;background:var(--era-warning-bg);border-radius:8px;font-size:12px;color:var(--era-warning)">
-        <strong>⚠️ Periode:</strong> <span id="wz-s2-period"></span> — data sebelumnya (jika ada) akan diperbarui.
-      </div>
-    </section>
-
-    <!-- ───────────── STEP 3: ISI DATA (per modul) ─────────── -->
-    <section class="wz-card" id="wz-s3" style="display:none">
-      <h2 class="wz-card-title"><i data-lucide="edit-3"></i> Isi Data</h2>
-      <p class="wz-card-sub" id="wz-s3-sub">Lengkapi setiap modul satu per satu.</p>
-
-      <!-- Module sub-tabs -->
-      <div class="wz-mod-nav" id="wz-mod-nav" role="tablist"></div>
-
-      <!-- Module panels -->
-      <div id="wz-mod-panels"></div>
-    </section>
-
-    <!-- ───────────── STEP 4: REVIEW & SUBMIT ──────────────── -->
-    <section class="wz-card" id="wz-s4" style="display:none">
-      <h2 class="wz-card-title"><i data-lucide="send"></i> Review &amp; Submit</h2>
-      <p class="wz-card-sub">Periksa ringkasan data sebelum mengirim.</p>
-
-      <!-- Review content -->
-      <div id="wz-review-content"></div>
-
-      <!-- Double-submit guard -->
-      <div id="wz-submit-guard" style="display:none;margin-top:12px;padding:12px 14px;background:var(--era-warning-bg);border-radius:10px;font-size:13px;color:var(--era-warning)">
-        ⚠️ Data sedang dikirim. Jangan tutup halaman ini.
-      </div>
-
-      <!-- Upload progress -->
-      <div id="wz-upload-wrap" style="display:none;margin-top:12px">
-        <div style="font-size:12px;color:var(--era-muted);margin-bottom:4px" id="wz-upload-label">Mengupload foto...</div>
-        <div class="wz-upload-bar"><div class="wz-upload-fill indeterminate" id="wz-upload-fill"></div></div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ═══ DESKTOP SUMMARY SIDEBAR ═══════════════════════════ -->
-  <aside class="wz-summary-panel" id="wz-summary-panel" aria-label="Ringkasan pengisian">
-    <div class="wz-summary-title"><i data-lucide="clipboard-list"></i> Ringkasan</div>
-    <div id="wz-sidebar-content" style="font-size:12px;color:var(--era-muted)">Verifikasi toko untuk memulai.</div>
-  </aside>
-</div>
-
-<!-- ═══ STICKY ACTION BAR ══════════════════════════════════ -->
-<div class="wz-action-bar" id="wz-action-bar">
-  <button class="wz-btn-back" id="wz-btn-back" onclick="wzBack()" style="display:none">
-    <i data-lucide="arrow-left" style="width:16px;height:16px"></i> Kembali
-  </button>
-  <button class="wz-btn-next" id="wz-btn-next" onclick="wzNext()" disabled>
-    Verifikasi dulu
-  </button>
-</div>
-
-<!-- ═══ SUCCESS OVERLAY ═══════════════════════════════════ -->
-<div id="wz-success" role="dialog" aria-modal="true" aria-label="Berhasil submit">
-  <div class="wz-success-card">
-    <div class="wz-success-icon">✅</div>
-    <div class="wz-success-title">Data Berhasil Dikirim!</div>
-    <div class="wz-success-sub" id="wz-success-sub"></div>
-    <div class="wz-success-ref" id="wz-success-ref"></div>
-    <div class="wz-success-actions">
-      <button class="era-btn era-btn-primary" onclick="wzReset()" style="justify-content:center">
-        <i data-lucide="plus-circle"></i> Input Toko Lain
-      </button>
-      <a href="index.html" class="era-btn era-btn-ghost" style="justify-content:center">
-        <i data-lucide="home"></i> Kembali ke Hub
-      </a>
-      <a href="ldu-dashboard.html" class="era-btn era-btn-ghost" style="justify-content:center">
-        <i data-lucide="bar-chart-2"></i> Lihat Dashboard
-      </a>
-    </div>
-  </div>
-</div>
-
-<!-- ═══ TOAST ════════════════════════════════════════════════ -->
-<div id="era-toast" class="era-toast" role="status" aria-live="polite"></div>
-
-<!-- ═══ SCRIPTS ═══════════════════════════════════════════════ -->
 <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
-<script src="assets/js/config.js"></script>
-<script src="assets/js/era-ui.js"></script>
-<script src="assets/js/input-toko.js"></script>
-<script>
-  lucide.createIcons();
-</script>
+<script src="assets/js/config.js?v=4"></script>
+<script src="assets/js/input-toko.js?v=2"></script>
 </body>
 </html>
