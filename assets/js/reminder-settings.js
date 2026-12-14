@@ -369,4 +369,9 @@ async function saveClosedStores() {
   } catch (err) { setMsg('cs-msg', err.message, false); el('btn-cs').disabled = false; }
 }
 
-document.addEventListener('DOMContentLoaded', loadSettings);
+document.addEventListener('DOMContentLoaded', async function () {
+  await loadSettings();
+  // Dibuka lewat tautan langsung (mis. #store-leader): isi halaman baru lengkap setelah data termuat, jadi scroll ulang.
+  var target = location.hash && el(location.hash.slice(1));
+  if (target) target.scrollIntoView();
+});

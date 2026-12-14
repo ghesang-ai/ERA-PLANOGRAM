@@ -39,7 +39,7 @@
     .msg-ok  { color:#15803d; font-size:12px; font-weight:600; margin-top:8px; }
     .msg-bad { color:#b91c1c; font-size:12px; font-weight:600; margin-top:8px; }
 
-    .drop { border:2px dashed #c4b5fd; background:#faf5ff; border-radius:10px; padding:20px; text-align:center; font-size:13px; color:#6d28d9; cursor:pointer; }
+    .drop { display:block; border:2px dashed #c4b5fd; background:#faf5ff; border-radius:10px; padding:20px; text-align:center; font-size:13px; color:#6d28d9; cursor:pointer; }
     .drop input { display:none; }
 
     .prev-table { width:100%; border-collapse:collapse; margin-top:12px; font-size:12px; }
@@ -142,8 +142,8 @@
       <div id="master-msg"></div>
     </div>
 
-    <!-- STORE LEADER -->
-    <div class="card">
+    <!-- STORE LEADER (tujuan menu "Import Store Leader" di LDU Monitoring) -->
+    <div class="card" id="store-leader" style="scroll-margin-top:84px">
       <div class="card-h">👤 Database Store Leader <span class="badge-pill" id="sl-count">—</span></div>
       <div class="card-d">Upload Excel berisi kolom <b>Plant Code</b> (atau <b>SAP Code</b>), <b>Nama Toko</b>, <b>Store Leader</b> (atau <b>SL / JSL</b>), <b>No HP</b> (atau <b>Contact</b>); opsional City, Region.</div>
       <div class="modes">
@@ -175,6 +175,6 @@
   </div>
 
   <script src="assets/js/config.js"></script>
-  <script src="assets/js/reminder-settings.js?v=5"></script>
+  <script src="assets/js/reminder-settings.js?v=6"></script>
 </body>
 </html>
