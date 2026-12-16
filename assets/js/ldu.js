@@ -84,10 +84,29 @@ function lduFotoCount(row) {
 
 /* ── FETCH ── */
 function lduFetch() {
-  fetch(CONFIG.API_URL)
+  /* Daftar toko tutup (sheet CLOSED_STORE, dikelola di Reminder Settings).
+     Kalau gagal dimuat, dashboard tetap tampil tanpa filter. */
+  var closedReq = fetch(CONFIG.API_URL + '?action=getReminderSettings')
     .then(function(r) { return r.json(); })
     .then(function(j) {
+      var set = {};
+      (j.closedList || []).forEach(function(o) {
+        var pc = String(o.plant_code || '').trim().toUpperCase();
+        if (pc) set[pc] = true;
+      });
+      return set;
+    })
+    .catch(function() { return {}; });
+
+  Promise.all([fetch(CONFIG.API_URL).then(function(r) { return r.json(); }), closedReq])
+    .then(function(res) {
+      var j = res[0], closed = res[1];
       if (j.status !== 'success' || !Array.isArray(j.data)) throw new Error(j.message || 'API error');
+
+      /* Sembunyikan toko yang sudah tutup */
+      j.data = j.data.filter(function(d) {
+        return !closed[String(d['Plant Code'] || '').trim().toUpperCase()];
+      });
       _lduActiveMonth = j.activeMonth || _lduActiveMonth;
       _lduAvailMonths = j.availableMonths || [];
 
